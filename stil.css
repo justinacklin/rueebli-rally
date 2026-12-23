@@ -156,4 +156,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 .hoch #set .reiter{flex-wrap:wrap}.hoch #set .tafel{height:auto;min-height:min(560px,100%)}.hoch #kb,.hoch #labs,.hoch #s-tipps{grid-template-columns:1fr}.hoch #s-fahr{grid-template-columns:1fr;gap:12px}.hoch #labg{grid-template-columns:repeat(3,1fr)}.hoch #labg .wahl{justify-content:center}.hoch .regler{grid-template-columns:auto 1fr 46px}.hoch .regler input{grid-column:1/-1;grid-row:2}
 .hoch .karte svg{height:92px}.hoch #cfuss{flex-wrap:wrap}.hoch #cfuss .p{flex-basis:100%}.hoch .viele{grid-template-columns:1fr 1fr}.hoch .viele div{font-size:13px}.hoch #go2{font-size:15px;padding:6px 8px}
 .hoch #rb{grid-template-rows:none;grid-auto-flow:row}
-@media(prefers-reduced-motion:reduce){#item,#ti,#rank,#rank span,#coins,#start,#start b,#kb button{animation:none!important}#board div{transition:none}}
+
+/* ---------- Bewegung ---------- */
+#tempo{position:absolute;inset:-60%;pointer-events:none;opacity:0;background:repeating-conic-gradient(#fff8e600 0 4deg,#fff8e6b0 4.6deg 5.2deg,#fff8e600 5.8deg 11deg,#fff8e690 11.4deg 11.8deg,#fff8e600 12.4deg 17deg);-webkit-mask:radial-gradient(closest-side,#0000 36%,#000 68%);mask:radial-gradient(closest-side,#0000 36%,#000 68%)}
+@keyframes hoch{0%{transform:translateY(46px);opacity:0}}@keyframes links{0%{transform:translateX(-60px);opacity:0}}@keyframes plopp{0%{transform:scale(.6);opacity:0}}
+.scr:not([hidden])>.tafel{animation:hoch .32s cubic-bezier(.2,1.35,.45,1)}#pause:not([hidden])>.tafel{animation:plopp .25s cubic-bezier(.2,1.7,.4,1)}
+#menu:not([hidden]) .links>*{animation:links .4s cubic-bezier(.2,1.4,.45,1) backwards}#menu .links>:nth-child(2){animation-delay:.06s}#menu .links>:nth-child(3){animation-delay:.12s}#menu .links>:nth-child(4){animation-delay:.18s}
+@keyframes wackeln{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(-.8deg) scale(1.015)}}#menu:not([hidden]) .logo{animation:links .4s cubic-bezier(.2,1.4,.45,1),wackeln 3.4s .4s ease-in-out infinite}
+@media(hover:hover){button:hover [data-s] svg{animation:hupf .4s ease-out}#bSet:hover svg{animation:dreher .8s ease-in-out}}@keyframes hupf{40%{transform:translateY(-5px) rotate(-8deg)}}@keyframes dreher{to{transform:rotate(180deg)}}
+@keyframes slot{0%{transform:translateY(-55%);opacity:.2}}#item.dreh svg{animation:slot .08s linear}@keyframes neu{0%{transform:scale(1.9) rotate(25deg)}60%{transform:scale(.88)}}#item.neu svg{animation:neu .38s ease-out}
+@keyframes auf{0%{transform:scale(2.1);opacity:0}55%{transform:scale(.93);opacity:1}}#msg.auf{animation:auf .32s ease-out}#sub{animation:none}
+@keyframes zitter{0%{margin-top:0}50%{margin-top:3px}}#start.gas i,#start.gas b{animation:zitter .07s linear infinite}
+@keyframes reihe{0%{transform:translateX(70px);opacity:0}}#rb.rein div{animation:reihe .35s cubic-bezier(.2,1.3,.5,1) backwards}#rb.rein div:nth-child(1){animation-delay:0.07s}#rb.rein div:nth-child(2){animation-delay:0.14s}#rb.rein div:nth-child(3){animation-delay:0.21s}#rb.rein div:nth-child(4){animation-delay:0.28s}#rb.rein div:nth-child(5){animation-delay:0.35s}#rb.rein div:nth-child(6){animation-delay:0.42s}#rb.rein div:nth-child(7){animation-delay:0.49s}#rb.rein div:nth-child(8){animation-delay:0.56s}
+@media(prefers-reduced-motion:reduce){.scr>*,.logo,.links>*,#msg,#item svg,#rb div{animation:none!important}#tempo{display:none}#item,#ti,#rank,#rank span,#coins,#start,#start b,#kb button{animation:none!important}#board div{transition:none}}

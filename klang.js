@@ -62,9 +62,15 @@ return store=>({ac:null,vm:store.get('vm',.7),vs:store.get('vs',.85),bufs:{},job
    if(s.ft){const f=a.createBiquadFilter();f.type=s.ft;f.Q.value=s.q||1;f.frequency.setValueAtTime(s.ff[0],t);f.frequency.exponentialRampToValueAtTime(s.ff[1],t+s.d);o.connect(f).connect(v)}else o.connect(v);
    s.w==='noise'?o.start(t,Math.random()):o.start(t);o.stop(t+s.d+.02)}},
  duck(d=1.6){if(!this.ac)return;const g=this.du.gain,t=this.ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.28,t,.04);g.setTargetAtTime(1,t+d,.25)},
- loops(k,on){if(!this.ac)return;const t=this.ac.currentTime,S=(p,v,c=.06)=>p.setTargetAtTime(v,t,c),v=on?Math.abs(k.v):0,air=on&&k.air,f=(44+v*4.4)*(air?1.12:1)*(k&&k.boostT>0?1.14:1);
-  for(const[o,m]of this.eo)S(o.frequency,f*m,.05);S(this.el.frequency,f/4,.05);S(this.ef.frequency,240+v*30);S(this.eg.gain,on?.085:0);
+ // Motor: Drehzahl folgt dem Gas. Beim Fahren vier Gänge, im Countdown heult er im Stand auf
+ loops(k,on,gas,stand){if(!this.ac)return;const a=this.ac,t=a.currentTime,S=(p,v,c=.06)=>p.setTargetAtTime(v,t,c),v=on?Math.abs(k.v):0,air=on&&k.air,bo=on&&k.boostT>0;
+  let u;if(stand)u=gas?.92+Math.sin(t*47)*.05:.12;else{const x=Math.min(3.99,v/31*4),g=Math.floor(x);u=v>31?.9+(v-31)*.012:.26+g*.09+(x-g)*(.62-g*.09);if(!gas)u*=.72;if(air&&gas)u=Math.min(1.15,u+.22);if(bo)u+=.12;if(v<2)u=gas?.6:.1}
+  if(gas&&!this.og&&on){this.stoss=t;const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='bandpass';x.frequency.setValueAtTime(320,t);x.frequency.exponentialRampToValueAtTime(1500,t+.16);x.Q.value=1.6;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.32,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.24);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.26)}
+  if(!gas&&this.og&&on&&(stand||v>12))for(const d of[.05,.13])this.knall(t+d);this.og=gas;
+  const st=Math.max(0,1-(t-(this.stoss??-9))/.35),f=42+u*118,la=gas?1:0;for(const[o,m]of this.eo)S(o.frequency,f*m,stand?.09:.045);S(this.el.frequency,f/4,.05);S(this.ef.frequency,220+u*900+la*620+st*900,.05);S(this.ef.Q,2+la*2.5);S(this.eg.gain,on?.045+la*.05+st*.05+(bo?.02:0):0,.05);
   const sl=on&&!air?Math.max(k.drift?.55:0,Math.min(1,Math.max(0,Math.abs(k.slip)-.15)*3)):0;S(this.lt.g.gain,sl*.13,.04);S(this.lt.x.frequency,1250+v*18+Math.abs(k?.slip||0)*500);S(this.lg.g.gain,on&&k.off?Math.min(1,v/14)*.34:0);S(this.lw.g.gain,on?(k.glide?.3:k.wind>0?.24:k.boostT>0?.12:v>24?.03:0):0,.12);S(this.lw.x.frequency,k?.glide?900-(k.pitch||0)*450:650+v*12,.1)},
+ // Fehlzündung beim Gaswegnehmen
+ knall(t){const a=this.ac,s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='lowpass';x.frequency.value=700;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.07)},
  // Ein Lied im Voraus berechnen, damit es am Start sofort da ist. Eines nach dem andern, das schont schwache Geräte
  vor(n){const a=this.ac;if(!n||!a||this.jobs[n])return;this.jobs[n]=1;this.q=(this.q||Promise.resolve()).then(()=>lied(window.NOTEN.find(s=>s.id===n))).then(r=>{const b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i));this.bufs[n]=b}).catch(e=>console.error(e))},
  // Wird in jedem Bild aufgerufen: sorgt dafür, dass genau ein Lied läuft
