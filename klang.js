@@ -1,0 +1,76 @@
+/* Ton von Rüebli Rally. Es gibt keine Audiodateien: Lieder (noten.js) und Effekte (effekte.js) werden im Browser selber erzeugt.
+   Es klingt immer nur ein Lied. Vor jedem Wechsel wird das alte ausgeblendet. */
+window.Klang=(()=>{
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=n=>{const o=n.match(/-?\d+$/)[0];let s=SEMI[n[0]]+(+o+1)*12;for(const c of n.slice(1,-o.length))s+=c==='#'?1:-1;return s},hz=n=>440*Math.pow(2,(n-69)/12);
+const AK={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus4:[0,5,7]},akkord=s=>{const m=s.match(/^([A-G][#b]?)(.*)$/),r=midi(m[1]+'4');return(AK[m[2]]||AK['']).map(i=>{let n=r+i;while(n>70)n-=12;return n})};
+const rausch=(a,d)=>{const b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;return b};
+const SR=32000;
+/* ---------- Ein Lied als Schleife berechnen ---------- */
+async function lied(S){
+ const st=60/S.bpm/4,len=S.takte.length*16*st,tail=1.6,a=new OfflineAudioContext(2,Math.ceil((len+tail)*SR),SR),nb=rausch(a,2);
+ const out=a.createDynamicsCompressor();out.threshold.value=-15;out.ratio.value=4;out.attack.value=.004;out.release.value=.16;const mg=a.createGain();mg.gain.value=.8;mg.connect(out).connect(a.destination);
+ // Kleiner Raum
+ const hall=a.createConvolver(),ir=a.createBuffer(2,SR*1.1,SR);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,3.2)}hall.buffer=ir;const hg=a.createGain();hg.gain.value=.5;hall.connect(hg).connect(mg);
+ const bus=(g,pan,send)=>{const n=a.createGain(),p=a.createStereoPanner();n.gain.value=g;p.pan.value=pan;n.connect(p).connect(mg);if(send){const s=a.createGain();s.gain.value=send;p.connect(s).connect(hall)}return n};
+ const at=(b,s)=>(b*16+s+(s%4===2?S.swing*2:s%2?S.swing:0))*st;
+ const env=(t,d,g,at_,dec,sus,rel)=>{const v=a.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+at_);v.gain.setTargetAtTime(g*sus,t+at_,dec);v.gain.setTargetAtTime(0,t+Math.max(d,at_),rel);return v};
+ const osc=(ty,f,t,e,dst,g=1,det=0,vib)=>{const o=a.createOscillator();o.type=ty;o.frequency.value=f;o.detune.value=det;if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib[0];lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(vib[1],t+.25);l.connect(lg).connect(o.detune);l.start(t);l.stop(e)}if(g!==1){const v=a.createGain();v.gain.value=g;o.connect(v).connect(dst)}else o.connect(dst);o.start(t);o.stop(e)};
+ const flt=(ty,f0,f1,t,tc,q,dst)=>{const f=a.createBiquadFilter();f.type=ty;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.setTargetAtTime(f1,t,tc);f.connect(dst);return f};
+ const I={
+  brass(f,t,d,g,o){const v=env(t,d*.9,g*.34,.02,.12,.7,.05);v.connect(o);const x=flt('lowpass',900,Math.min(6000,f*5),t,.03,1.2,v);osc('sawtooth',f,t,t+d+.4,x,1,-7);osc('sawtooth',f,t,t+d+.4,x,1,7);osc('square',f/2,t,t+d+.4,x,.3)},
+  accordion(f,t,d,g,o){const v=env(t,d*.92,g*.24,.018,.2,.8,.04);v.connect(o);const x=flt('lowpass',3800,2800,t,.2,.7,v);osc('square',f,t,t+d+.3,x,.7,-9);osc('sawtooth',f,t,t+d+.3,x,.8,10);osc('square',f*2,t,t+d+.3,x,.28,4)},
+  bell(f,t,d,g,o){const e=t+Math.max(d,.3)+.9,v=env(t,.01,g*.55,.003,.3,0,.34);v.connect(o);osc('sine',f,t,e,v);osc('triangle',f*2,t,e,v,.22,3);const w=env(t,.01,g*.2,.002,.08,0,.09);w.connect(o);osc('sine',f*3.98,t,t+.6,w)},
+  synth(f,t,d,g,o){const v=env(t,d*.95,g*.25,.012,.25,.75,.09);v.connect(o);const x=flt('lowpass',5200,Math.max(1400,f*2.4),t,.16,3,v);osc('sawtooth',f,t,t+d+.6,x,1,-11);osc('sawtooth',f,t,t+d+.6,x,1,11);osc('square',f/2,t,t+d+.6,x,.4)},
+  whistle(f,t,d,g,o){const v=env(t,d*.92,g*.5,.03,.3,.85,.05);v.connect(o);osc('sine',f,t,t+d+.3,v,1,0,[5.6,16]);osc('triangle',f*2,t,t+d+.3,v,.1)},
+  organ(f,t,d,g,o){const v=env(t,d*.8,g*.3,.008,.1,.8,.03);v.connect(o);for(const[m,q]of[[.5,.4],[1,1],[2,.5],[3,.25]])osc('sine',f*m,t,t+d+.2,v,q)},
+  pluck(f,t,d,g,o){const v=env(t,.02,g*.5,.003,.14,0,.13);v.connect(o);const x=flt('lowpass',5000,500,t,.07,4,v);osc('sawtooth',f,t,t+.9,x);osc('square',f,t,t+.9,x,.4,8)},
+  guitar(f,t,d,g,o){const v=env(t,.02,g*.6,.003,.2,0,.2);v.connect(o);const x=flt('lowpass',3600,900,t,.1,1.5,v);osc('triangle',f,t,t+1.1,x);osc('sawtooth',f,t,t+1.1,x,.35,5)}};
+ const nz=(t,d,ty,f,q,g,dst)=>{const s=a.createBufferSource(),x=a.createBiquadFilter(),v=a.createGain();s.buffer=nb;x.type=ty;x.frequency.value=f;x.Q.value=q;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(x).connect(v).connect(dst);s.start(t,Math.random()*1.5,d+.02)};
+ const swp=(t,d,f0,f1,g,dst)=>{const o=a.createOscillator(),v=a.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.45);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(v).connect(dst);o.start(t);o.stop(t+d)};
+ const L=bus(.92,0,.22),H=bus(.42,-.32,.25),B=bus(.62,0,0),D=bus(.85,0,.05),C=bus(.2,.34,.3),X=bus(.4,.25,.12);
+ const takt=(z,b)=>{const[ch,l,h,ba,k,s,hh,p]=z.split('|').map(x=>x.split(' ').filter(Boolean));
+  const no=(e,f)=>{const[q,d,n]=e.split(',');f(at(b,+q),+d*st,hz(midi(n)))};
+  l.forEach(e=>no(e,(t,d,f)=>I[S.lead](f,t,d,1,L)));h.forEach(e=>no(e,(t,d,f)=>I[S.harm](f,t,d,1,H)));
+  ba.forEach(e=>no(e,(t,d,f)=>{const v=env(t,d*.86,.62,.006,.18,.6,.03);v.connect(B);const x=flt('lowpass',f*9,f*3.2,t,.07,2.5,v);osc('sawtooth',f,t,t+d+.2,x,.7);osc('sine',f,t,t+d+.2,v,.8)}));
+  // Akkorde als kurze Schläge auf den Nebenzeiten
+  const ak=ch.map(c=>{const m=c.match(/^(\d+)([A-G].*)$/);return[+m[1],akkord(m[2])]});for(const q of[2,6,10,14]){const c=ak.filter(x=>x[0]<=q).pop();c&&c[1].forEach(n=>I.organ(hz(n),at(b,q),st*1.2,1,C))}
+  k.forEach(q=>{const t=at(b,+q);swp(t,.24,165,46,.95,D);nz(t,.012,'highpass',2500,.7,.25,D)});
+  s.forEach(q=>{const t=at(b,+q),g=+q%4?.32:.55;nz(t,.17,'bandpass',2100,.7,g*1.5,D);swp(t,.11,260,170,g*.7,D)});
+  hh.forEach(e=>{const[q,v]=e.split(':');nz(at(b,+q),+q%4===2?.07:.04,'highpass',7800,.8,+v/100*.24,D)});
+  p.forEach(q=>swp(at(b,+q),.09,+q%8<4?620:470,+q%8<4?540:400,.34,X));
+  if(b%8===0)nz(at(b,0),1.1,'highpass',5200,.5,.2,D)};
+ // Takt für Takt planen, damit nie alle Noten gleichzeitig rechnen. Firefox kennt suspend hier nicht und plant alles auf einmal
+ takt(S.takte[0],0);for(let b=1;b<S.takte.length;b++)if(a.suspend)a.suspend(b*16*st-.05).then(()=>{takt(S.takte[b],b);a.resume()});else takt(S.takte[b],b);
+ const r=await a.startRendering(),n=Math.round(len*SR),d=[0,1].map(c=>{const x=r.getChannelData(c),y=x.slice(0,n);for(let i=n;i<x.length;i++)y[i-n]+=x[i];return y});
+ // Alle Lieder gleich laut
+ let e=0;for(let i=0;i<n;i+=7)e+=d[0][i]*d[0][i]+d[1][i]*d[1][i];const g=Math.min(4,.15/Math.sqrt(e/(n/7*2)+1e-9));return{d:d.map(x=>x.map(v=>Math.tanh(v*g))),n}}
+
+return store=>({ac:null,vm:store.get('vm',.7),vs:store.get('vs',.85),bufs:{},jobs:{},want:null,cur:null,last:{},
+ init(){if(this.ac)return;try{const a=this.ac=new(window.AudioContext||webkitAudioContext)();this.out=a.createDynamicsCompressor();this.out.threshold.value=-10;this.out.ratio.value=5;this.out.connect(a.destination);
+  this.m=a.createGain();this.mu=a.createGain();this.du=a.createGain();this.m.connect(this.out);this.mu.connect(this.du).connect(this.out);this.nb=rausch(a,2);this.vol();
+  const lp=(ty,f,q)=>{const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;s.loop=true;x.type=ty;x.frequency.value=f;x.Q.value=q;g.gain.value=0;s.connect(x).connect(g).connect(this.m);s.start();return{x,g}};
+  // Motor: zwei Zylinder plus Knattern, dazu Schleifen für Reifen, Wiese und Fahrtwind
+  this.ef=a.createBiquadFilter();this.ef.type='lowpass';this.ef.Q.value=2;this.eg=a.createGain();this.eg.gain.value=0;this.es=a.createGain();this.es.gain.value=.75;this.el=a.createOscillator();const lg=a.createGain();lg.gain.value=.25;this.el.type='square';this.el.connect(lg).connect(this.es.gain);this.el.start();
+  this.eo=[['sawtooth',1,.8],['square',.5,.7],['triangle',2.01,.3]].map(([t,m,g])=>{const o=a.createOscillator(),v=a.createGain();o.type=t;v.gain.value=g;o.connect(v).connect(this.ef);o.start();return[o,m]});this.ef.connect(this.es).connect(this.eg).connect(this.m);
+  this.lt=lp('bandpass',1700,3);this.lg=lp('lowpass',420,1);this.lw=lp('bandpass',700,.8)}catch{this.ac=null}},
+ vol(){if(!this.ac)return;const t=this.ac.currentTime;this.m.gain.setTargetAtTime(this.vs,t,.02);this.mu.gain.setTargetAtTime(this.vm*.8,t,.02)},
+ set(k,v){this[k]=v;store.set(k,v);this.vol()},
+ // Einen Effekt spielen. g Lautstärke, r Tonhöhe
+ play(n,g=1,r=1){const a=this.ac,E=window.EFFEKTE[n];if(!a||!E||a.state!=='running'||this.vs<=0)return;const now=a.currentTime;if(now-(this.last[n]??-9)<.035)return;this.last[n]=now;
+  for(const s of E){const t=now+s.t,v=a.createGain(),A=Math.min(s.a||.003,s.d*.5);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(s.g*g,t+A);v.gain.exponentialRampToValueAtTime(.0006,t+s.d);v.connect(this.m);let o;
+   if(s.w==='noise'){o=a.createBufferSource();o.buffer=this.nb;o.loop=true}else{o=a.createOscillator();o.type=s.w;o.frequency.setValueAtTime(s.f[0]*r,t);o.frequency.exponentialRampToValueAtTime(s.f[1]*r,t+s.d);if(s.v){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=s.v[0];lg.gain.value=s.v[1];l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+s.d)}}
+   if(s.ft){const f=a.createBiquadFilter();f.type=s.ft;f.Q.value=s.q||1;f.frequency.setValueAtTime(s.ff[0],t);f.frequency.exponentialRampToValueAtTime(s.ff[1],t+s.d);o.connect(f).connect(v)}else o.connect(v);
+   s.w==='noise'?o.start(t,Math.random()):o.start(t);o.stop(t+s.d+.02)}},
+ duck(d=1.6){if(!this.ac)return;const g=this.du.gain,t=this.ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.28,t,.04);g.setTargetAtTime(1,t+d,.25)},
+ loops(k,on){if(!this.ac)return;const t=this.ac.currentTime,S=(p,v,c=.06)=>p.setTargetAtTime(v,t,c),v=on?Math.abs(k.v):0,air=on&&k.air,f=(44+v*4.4)*(air?1.12:1)*(k&&k.boostT>0?1.14:1);
+  for(const[o,m]of this.eo)S(o.frequency,f*m,.05);S(this.el.frequency,f/4,.05);S(this.ef.frequency,240+v*30);S(this.eg.gain,on?.085:0);
+  const sl=on&&!air?Math.max(k.drift?.55:0,Math.min(1,Math.max(0,Math.abs(k.slip)-.15)*3)):0;S(this.lt.g.gain,sl*.13,.04);S(this.lt.x.frequency,1250+v*18+Math.abs(k?.slip||0)*500);S(this.lg.g.gain,on&&k.off?Math.min(1,v/14)*.34:0);S(this.lw.g.gain,on?(k.glide?.3:k.wind>0?.24:k.boostT>0?.12:v>24?.03:0):0,.12);S(this.lw.x.frequency,k?.glide?900-(k.pitch||0)*450:650+v*12,.1)},
+ // Ein Lied im Voraus berechnen, damit es am Start sofort da ist. Eines nach dem andern, das schont schwache Geräte
+ vor(n){const a=this.ac;if(!n||!a||this.jobs[n])return;this.jobs[n]=1;this.q=(this.q||Promise.resolve()).then(()=>lied(window.NOTEN.find(s=>s.id===n))).then(r=>{const b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i));this.bufs[n]=b}).catch(e=>console.error(e))},
+ // Wird in jedem Bild aufgerufen: sorgt dafür, dass genau ein Lied läuft
+ lied(n,rate=1){this.want=n;const a=this.ac;if(!a)return;
+  this.vor(n);
+  const c=this.cur,t=a.currentTime;if(c&&c.n!==n){c.g.gain.setTargetAtTime(0,t,.07);c.s.stop(t+.4);this.free=t+.42;this.cur=null}
+  if(this.cur){if(this.cur.r!==rate){this.cur.r=rate;this.cur.s.playbackRate.setTargetAtTime(rate,t,.25)}return}
+  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain();s.buffer=this.bufs[n];s.loop=true;s.playbackRate.value=rate;s.connect(g).connect(this.mu);s.start();this.cur={n,s,g,r:rate}},
+ render:lied})})();

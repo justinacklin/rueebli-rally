@@ -1,0 +1,159 @@
+/* Oberfläche von Rüebli Rally. Idee: Startnummerntafel eines Bergrennens trifft Marktplakat.
+   Tafeln mit grüner Kopfkante, dicke Tuschekontur, harter Schatten. Farben und Symbole entworfen mit Gemini.
+   Klassen am body, gesetzt in layout(): .low flacher Bildschirm (Handy quer), .hoch hochkant, .touch Finger, .pad Controller */
+:root{--creme:#fff8e6;--sand:#efe2c2;--tinte:#1c1917;--orange:#ff7417;--tanne:#12633a;--kraut:#b8e04a;--gold:#ffc629;--blau:#2589c8;--rot:#d93829;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#7cc7ea;color:var(--tinte);font:600 15px/1.35 Barlow,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+/* Spielfläche: im Rennen dreht .rot sie auf dem hochkant gehaltenen Handy um 90 Grad */
+#app{position:fixed;inset:0;overflow:hidden;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--st:env(safe-area-inset-top,0px);--sb:env(safe-area-inset-bottom,0px)}
+#app.rot{inset:auto;top:0;transform:rotate(90deg);transform-origin:0 0;--sl:env(safe-area-inset-top,0px);--sr:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-left,0px)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+h1,h2,.big{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1;margin:0;text-transform:uppercase}
+h2{font-size:22px;letter-spacing:.02em}
+button,input,select,textarea{font:inherit;color:inherit}
+[data-s]{display:inline-grid;flex:none}[data-s] svg{width:1.7em;height:1.7em;display:block}
+
+/* ---------- Bausteine ---------- */
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;min-height:44px;padding:6px 14px;background:var(--creme);color:var(--tinte);border:3px solid var(--tinte);border-radius:10px;box-shadow:0 4px 0 var(--tinte);font-weight:800;font-size:15px;line-height:1.1;white-space:nowrap;transition:transform .09s,box-shadow .09s}
+@media(hover:hover){button:hover{transform:translateY(-1px);box-shadow:0 5px 0 var(--tinte)}}
+button:active{transform:translateY(4px);box-shadow:0 0 0 var(--tinte)}
+button:disabled{opacity:.45;pointer-events:none}
+button.p{background:var(--orange);font:400 17px/1.1 "Bowlby One",Impact,sans-serif;text-transform:uppercase;min-height:50px;box-shadow:0 5px 0 var(--tinte)}
+button.rund{width:48px;height:48px;padding:0;border-radius:50%}button.rund svg{width:30px;height:30px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.pad button:focus,.pad input:focus,.pad select:focus{outline:4px solid var(--gold);outline-offset:2px;box-shadow:0 0 0 8px var(--tinte)}
+.tafel{background:var(--creme);border:3px solid var(--tinte);border-radius:12px;box-shadow:inset 0 7px 0 var(--tanne),0 6px 0 var(--tinte);padding:20px 16px 14px;display:grid;gap:12px;align-content:start}
+.kopf{display:flex;align-items:center;gap:12px}.kopf h2{flex:1}
+.reihe{display:flex;gap:10px;align-items:center}.reihe>button{flex:1 1 auto}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:13px;font-weight:600;line-height:1.35}.note:empty{display:none}
+.feld{display:grid;gap:3px;font-size:13px;font-weight:700}
+input[type=text],select,textarea{background:#fff;border:3px solid var(--tinte);border-radius:8px;padding:5px 10px;min-height:42px;width:100%;font-size:16px;user-select:text;-webkit-user-select:text}
+textarea{resize:none}
+input[type=color]{width:100%;height:36px;border:3px solid var(--tinte);border-radius:8px;padding:2px;background:#fff}
+/* Regler: Rille mit Startnummer als Griff */
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:none;border-radius:8px;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:12px;border:3px solid var(--tinte);border-radius:7px;background:linear-gradient(90deg,var(--orange) var(--p),var(--sand) var(--p))}
+input[type=range]::-moz-range-track{height:6px;border:3px solid var(--tinte);border-radius:7px;background:linear-gradient(90deg,var(--orange) var(--p),var(--sand) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:26px;margin-top:-10px;background:var(--creme);border:3px solid var(--tinte);border-radius:6px;box-shadow:0 2px 0 var(--tinte)}
+input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--creme);border:3px solid var(--tinte);border-radius:6px;box-shadow:0 2px 0 var(--tinte)}
+/* Umschalter: mehrere Möglichkeiten nebeneinander, das versteckte select hält den Wert */
+.seg{display:flex;border:3px solid var(--tinte);border-radius:9px;overflow:hidden;background:var(--sand)}
+.seg button{flex:1 1 auto;min-height:36px;padding:2px 11px;border:0;border-radius:0;box-shadow:none;background:none;font-size:14px;transform:none}
+.seg button+button{border-left:2px solid var(--tinte)}.seg button.on{background:var(--kraut)}
+.seg button:focus-visible,.pad .seg button:focus{outline-offset:-4px;box-shadow:none}
+/* Reiter und Auswahlknöpfe */
+.wahl{min-height:38px;padding:4px 10px;background:var(--sand);border-radius:8px;box-shadow:0 3px 0 var(--tinte);font-size:14px}
+.wahl.on{background:var(--kraut);box-shadow:inset 0 0 0 2px var(--creme),0 3px 0 var(--tinte)}
+.reiter{display:flex;gap:8px;flex:1}.reiter .wahl{flex:1 1 auto}
+
+/* ---------- Bildschirme ---------- */
+.scr{position:absolute;inset:0;overflow:auto;touch-action:pan-x pan-y;padding:calc(20px + var(--st)) calc(22px + var(--sr)) calc(24px + var(--sb)) calc(22px + var(--sl));display:flex}
+.mitte{margin:auto;width:min(720px,100%)}
+#menu .links{width:min(340px,100%);display:grid;gap:13px;margin:auto 0}
+.logo{justify-self:start;background:var(--tanne);color:var(--creme);border:4px solid var(--tinte);border-radius:14px;box-shadow:inset 0 -8px 0 var(--kraut),0 7px 0 var(--tinte);padding:12px 22px 20px;font-size:clamp(40px,5.4vw,64px);line-height:.92;text-shadow:0 4px 0 var(--tinte);transform:rotate(-2.5deg);transform-origin:0 100%;margin-bottom:10px}
+.logo b{font-weight:400;color:var(--orange)}
+#menu .g2{grid-template-columns:auto 1fr}#menu .links>button{justify-content:flex-start;font-size:17px;min-height:52px}#menu .links>.p{font-size:20px;min-height:62px}
+#bSet{position:absolute;right:calc(22px + var(--sr));top:calc(20px + var(--st));width:54px;height:54px}
+#solo{flex-direction:column;gap:14px}#solo .kopf h2{color:var(--creme);background:var(--tanne);border:3px solid var(--tinte);border-radius:10px;box-shadow:0 4px 0 var(--tinte);padding:12px 16px;flex:none}
+.karten{display:flex;gap:12px;align-items:stretch}
+.karte{flex:1 1 0;max-width:250px;flex-direction:column;gap:4px;padding:0 0 8px;overflow:hidden;white-space:normal;text-align:center;font-size:15px;background:var(--creme)}
+.karte .band{align-self:stretch;height:14px;border-bottom:3px solid var(--tinte)}.karte svg{width:100%;height:112px;padding:6px 10px 0}.karte small{font:700 13px/1 "Barlow Condensed",Barlow,sans-serif}
+.karte.on{background:var(--kraut);box-shadow:inset 0 0 0 3px var(--creme),0 5px 0 var(--tinte);transform:translateY(-3px)}
+.karten .blatt{flex:none;align-self:center}
+.leiste{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;align-self:center}.leiste .p{margin-left:auto}
+#net .tafel{gap:14px}#net .g2{gap:22px}#net .g2>div{display:grid;gap:10px;align-content:start}
+#code{text-transform:uppercase;font:400 22px/1 "Bowlby One",sans-serif;letter-spacing:.12em}#code::placeholder{font:600 15px Barlow,sans-serif;letter-spacing:0;text-transform:none}
+#lobby .zwei{display:grid;grid-template-columns:1fr 1.25fr;gap:18px}#lobby .zwei>div{display:grid;gap:10px;align-content:start}
+#rc{display:inline-block;background:var(--gold);border:3px solid var(--tinte);border-radius:8px;padding:5px 10px;letter-spacing:.1em;transform:rotate(-2deg)}
+#lp{display:grid;gap:5px}#lp div{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;background:var(--sand);border:2px solid var(--tinte);border-radius:7px;white-space:nowrap;overflow:hidden}
+#tList2{gap:8px;flex-wrap:wrap}#tList2 .karte{flex:1 1 40%;max-width:none;min-height:38px;padding:4px 8px;border-radius:8px;box-shadow:0 3px 0 var(--tinte);justify-content:center}#tList2 .karte .band,#tList2 .karte svg,#tList2 .karte small{display:none}
+#chars .tafel{width:min(430px,56%);margin:auto 0}
+#cList{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#cList .blatt{justify-self:center}
+.werte{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 10px;align-items:center;font-size:13px}.werte i{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.werte i b{height:11px;border:2px solid var(--tinte);border-radius:3px;background:var(--sand)}.werte i b.an{background:var(--orange)}
+#c-wahl:not([hidden])~#cfuss button:not(.p){display:none}
+.farben{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#set .tafel{height:min(440px,100%);grid-template-rows:auto 1fr}
+#s-ton{display:grid;gap:18px;align-content:center;max-width:480px;width:100%;margin:0 auto}
+.regler{display:grid;grid-template-columns:auto 110px 1fr 46px;gap:12px;align-items:center;font-size:17px;font-weight:800}.regler output,#labs output{font:800 17px/1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+#s-tasten{display:grid;gap:8px;align-content:start}
+#kb{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px}#kb div{display:grid;grid-template-columns:1fr 82px 82px;gap:6px;align-items:center;font-size:14px;font-weight:700}
+#kb button{min-height:34px;padding:2px 4px;font-size:13px;border-radius:7px;box-shadow:0 2px 0 var(--tinte);overflow:hidden}#kb button.leer{background:var(--sand);opacity:.7}#kb button.wart{background:var(--gold);animation:wart .5s infinite alternate}@keyframes wart{to{background:var(--creme)}}
+#s-fahr{display:grid;grid-template-columns:128px 1fr;gap:18px}#labg{display:grid;gap:7px;align-content:start}#labg .wahl{justify-content:flex-start}#labg hr{border:0;margin:0}#labg .leise{min-height:32px;font-size:13px;box-shadow:0 2px 0 var(--tinte);background:none}
+#labs{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;align-content:start}#labs label{display:grid;grid-template-columns:1fr auto;font-size:13px;font-weight:700;line-height:1.2;align-content:start}#labs input{grid-column:1/-1;height:26px}
+#s-tipps{display:grid;grid-template-columns:1fr 1fr;gap:9px 26px;align-content:start;font-size:14px;line-height:1.3}#s-tipps b{display:block;color:var(--tanne);font-weight:800}
+#pause .tafel{margin:auto;width:min(460px,100%);text-align:center}#pause h2{font-size:28px}.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.drei button{flex-direction:column;gap:3px;padding:8px 4px;font-size:14px}
+#res .tafel{margin:auto 0 0 auto;width:min(620px,100%)}#rb{display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:5px 12px}
+#rb div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;background:var(--sand);border:2px solid var(--tinte);border-radius:7px;padding:2px 9px 2px 2px;white-space:nowrap;overflow:hidden}#rb b{font:400 14px/24px "Bowlby One",sans-serif;text-align:center;background:var(--creme);border-radius:4px}#rb span{overflow:hidden;text-overflow:ellipsis}#rb em{font:800 16px "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+#rb .me{background:var(--orange)}#rb .r1 b{background:var(--gold)}#rb .r2 b{background:#d5dee6}#rb .r3 b{background:#e08a45}
+#ecode .tafel{margin:auto;width:min(480px,100%)}
+
+/* ---------- Anzeigen im Rennen ---------- */
+#hud.aus{visibility:hidden}
+#hud{position:absolute;inset:var(--st) var(--sr) var(--sb) var(--sl);pointer-events:none}
+.schild{background:var(--creme);border:3px solid var(--tinte);border-radius:8px;box-shadow:0 4px 0 var(--tinte);font:800 21px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#pbtn{position:absolute;left:14px;top:14px;pointer-events:auto}
+#tl{position:absolute;left:74px;top:14px;display:flex;align-items:stretch;gap:8px;height:42px}
+#tl>*{display:flex;align-items:center;gap:6px;padding:0 11px}#lap{background:var(--tanne);color:var(--creme)}#time{min-width:88px}#coins{position:fixed;right:calc(186px + var(--sr));top:calc(14px + var(--st));height:42px}#coins svg{width:25px;height:25px}
+#coins.max{background:var(--gold)}#coins.up{animation:cu .3s ease-out}#coins.down{animation:cd .5s ease-out}
+@keyframes cu{40%{transform:scale(1.22)}}@keyframes cd{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}30%{background:var(--rot)}}
+#board{position:absolute;left:14px;top:76px;font-size:14px}
+#board div{position:absolute;display:flex;align-items:center;gap:7px;height:25px;width:142px;padding-right:8px;background:var(--creme);border:2px solid var(--tinte);border-radius:6px;overflow:hidden;white-space:nowrap;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}#board b{width:21px;text-align:right;font:800 17px/1 "Barlow Condensed",sans-serif}#board i{width:8px;height:100%;flex:none;border:solid var(--tinte);border-width:0 2px}#board div.me{background:var(--orange);width:160px}
+#item{position:absolute;left:50%;top:12px;margin-left:-41px;width:82px;height:82px;border-radius:14px;background:var(--tanne);border:4px solid var(--tinte);box-shadow:inset 0 0 0 4px var(--creme),0 5px 0 var(--tinte);display:grid;place-items:center;transform:rotate(-3deg);pointer-events:auto;cursor:pointer}
+#item svg,#ti svg{width:60px;height:60px;display:block}
+#item.rdy{animation:rdy .5s ease-in-out infinite alternate}@keyframes rdy{to{box-shadow:inset 0 0 0 4px var(--gold),0 5px 0 var(--tinte),0 0 0 6px var(--gold)}}
+#ikey{position:absolute;left:50%;top:104px;transform:translateX(-50%);background:var(--gold);border:3px solid var(--tinte);border-radius:8px;padding:2px 12px;font-weight:800;white-space:nowrap}
+#map{position:absolute;right:14px;top:12px;width:156px;height:156px}
+/* Startbrücke: drei Lampen, darunter die Zahl auf einer Startnummer */
+#start{position:absolute;left:50%;top:0;margin-left:-110px;width:220px;padding:12px 0 10px;display:flex;justify-content:center;gap:16px;background:var(--tanne);border:4px solid var(--tinte);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 5px 0 var(--tinte);z-index:3;animation:rein .3s cubic-bezier(.2,1.4,.5,1)}
+#start i{width:38px;height:38px;border-radius:50%;background:#0b2b1b;border:4px solid var(--tinte);box-shadow:0 0 0 3px var(--creme)}#start.c3 i:nth-child(1),#start.c2 i:nth-child(-n+2),#start.c1 i{background:var(--rot)}#start.c0 i{background:var(--kraut)}
+#start b{position:absolute;top:calc(100% + 8px);left:50%;min-width:104px;margin-left:-52px;padding:8px 0 10px;text-align:center;background:var(--creme);border:4px solid var(--tinte);border-radius:12px;box-shadow:0 6px 0 var(--tinte);font:400 58px/1 "Bowlby One",Impact,sans-serif;animation:stempel .16s ease-out}
+#start.c0 b{background:var(--orange);min-width:170px;margin-left:-85px;font-size:50px}#start.weg{transform:translateY(-220%);transition:transform .25s ease-in}
+@keyframes rein{0%{transform:translateY(-100%)}}@keyframes stempel{0%{transform:scale(1.35)}}
+#msg{position:absolute;left:0;right:0;top:27%;text-align:center;font-size:clamp(32px,6.5vw,68px);color:var(--creme);-webkit-text-stroke:10px var(--tinte);paint-order:stroke fill}
+#sub{position:absolute;left:50%;top:22%;transform:translateX(-50%);max-width:90%;background:var(--creme);border:3px solid var(--tinte);border-radius:8px;padding:4px 14px;font-weight:800;text-align:center}#sub:empty{display:none}
+/* Platz: gekippte Startnummer, Farbe je nach Rang */
+#rank{--rc:var(--tanne);--rt:var(--creme);position:absolute;right:24px;bottom:24px;min-width:1.6em;padding:.12em .2em .14em;font-size:72px;text-align:center;color:var(--rt);background:var(--rc);border:.06em solid var(--tinte);border-radius:.17em;box-shadow:inset 0 0 0 .055em var(--creme),0 .08em 0 var(--tinte);transform:rotate(-6deg);transition:background .25s,color .25s}
+#rank span{display:block}#rank small{display:block;font:800 .22em/1 Barlow,sans-serif;text-transform:none;margin-top:.1em}
+#rank.p1{--rc:var(--gold);--rt:var(--tinte)}#rank.p2{--rc:#d5dee6;--rt:var(--tinte)}#rank.p3{--rc:#e08a45;--rt:var(--tinte)}
+#rank.gain{animation:rg .5s cubic-bezier(.2,1.6,.4,1)}#rank.loss{animation:rl .45s ease-out}#rank.gain span{animation:rgn .35s ease-out}#rank.loss span{animation:rln .35s ease-out}
+@keyframes rg{35%{transform:rotate(4deg) scale(1.38)}}@keyframes rl{30%{transform:rotate(-13deg) scale(.82)}}
+@keyframes rgn{0%{transform:translateY(.6em);opacity:0}}@keyframes rln{0%{transform:translateY(-.6em);opacity:0}}
+#toast{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);z-index:9;background:var(--tinte);color:var(--creme);border-radius:10px;padding:10px 18px}
+
+/* ---------- Finger ---------- */
+#tc{position:absolute;inset:var(--st) var(--sr) var(--sb) var(--sl);pointer-events:none}
+#tc div{touch-action:none;position:absolute;pointer-events:auto;border-radius:50%;background:#fff8e6b8;border:3px solid var(--tinte);display:grid;place-items:center;font-weight:800;font-size:15px}
+#st{left:0;bottom:0;width:45%;height:62%;border-radius:0!important;border:0!important;background:none!important}
+#kn{width:88px;height:88px;left:76px;bottom:44px;pointer-events:none!important}#kn svg{width:62px;height:62px}
+#td{width:116px;height:116px;right:24px;bottom:24px;background:var(--orange)!important;box-shadow:0 5px 0 var(--tinte)}#ti{width:84px;height:84px;right:146px;bottom:92px}#tb{width:66px;height:66px;right:154px;bottom:16px}
+#ti.rdy{background:var(--gold)!important;animation:rdyb .5s ease-in-out infinite alternate}@keyframes rdyb{to{transform:scale(1.12)}}
+.touch #board{display:none}.touch #map{width:118px;height:118px}.touch #rank{bottom:auto;top:76px;right:auto;left:18px;font-size:46px}
+
+/* ---------- Strecken Editor ---------- */
+#ed{background:#2c7a4b;padding:0;overflow:hidden}#ed canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#ed .bar{position:absolute;left:calc(10px + var(--sl));right:calc(10px + var(--sr));top:calc(10px + var(--st));display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}#ed .bar *{pointer-events:auto}
+#ed .bar button,#ed .bar select,#ed .bar input{min-height:40px;font-size:14px;padding:3px 11px;width:auto;box-shadow:0 3px 0 var(--tinte)}#ed .bar button.on{background:var(--kraut)}#ed .bar .p{font-size:14px}#ed .bar select,#ed .bar input{max-width:150px;box-shadow:none}
+#ed .side{position:absolute;left:calc(10px + var(--sl));bottom:calc(14px + var(--sb));width:min(300px,calc(100% - 20px));gap:4px;font-size:14px}#ed .side label{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px}#ed .side .hak{grid-template-columns:auto 1fr}#pd{width:100%;min-height:36px;margin-top:4px}
+
+/* ---------- Handy quer: alles muss ohne Scrollen auf 340 Pixel Höhe passen ---------- */
+.low .scr{padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl))}
+.low .tafel{padding:15px 13px 11px;gap:9px}.low h2{font-size:19px}.low button{min-height:40px}.low button.p{min-height:44px;font-size:16px}.low button.rund{width:42px;height:42px;min-height:0}
+.low #menu .links{gap:10px;width:330px}.low .logo{font-size:32px;padding:8px 16px 14px;margin-bottom:6px}.low .logo br{display:none}.low #menu .links>button{min-height:46px;font-size:16px}.low #menu .links>.p{min-height:54px;font-size:18px}
+.low #solo{gap:10px}.low .karten{gap:9px}.low .karte{font-size:13px}.low .karte svg{height:78px}.low #solo .kopf h2{padding:9px 13px}.low .leiste{gap:8px 12px}
+.low .seg button{min-height:34px;padding:2px 9px;font-size:13px}.low .wahl{min-height:34px;font-size:13px}.low input[type=text],.low select{min-height:38px}
+.low #lp div{padding:2px 9px;font-size:14px}.low #kb button{min-height:30px}.low #kb{gap:4px 20px}.low #s-tipps{font-size:13px;line-height:1.22;gap:6px 22px}.low #labs{gap:3px 20px}.low #labs input{height:23px}.low #labg{gap:5px}.low #labg .wahl{min-height:29px;padding:1px 10px}.low #labg .leise{min-height:25px;padding:1px 6px;font-size:12px}
+.low #coins{right:calc(140px + var(--sr));top:calc(9px + var(--st));height:38px}.touch:not(.low) #coins{right:calc(148px + var(--sr))}.low .viele{grid-template-columns:1fr 1fr}.low .viele div{padding:2px 6px!important;font-size:12px!important}.low #c-bau{gap:7px!important}.low #c-bau .g2{gap:7px 10px}.low #c-bau input,.low #c-bau select{min-height:34px;padding:2px 8px}.low #c-bau input[type=color]{height:30px;min-height:0;padding:1px}.low #cfuss button{padding:4px 9px;font-size:14px}.low #start{width:180px;margin-left:-90px}
+.low #rank{font-size:52px}.low.touch #rank{font-size:42px;top:68px}.low #item{width:70px;height:70px;margin-left:-35px;top:8px}.low #item svg{width:50px;height:50px}.low #ikey{top:86px}.low #tl,.low #pbtn{top:9px}.low #tl{left:66px;height:38px;gap:6px}.low .schild{font-size:18px}.low #board{top:62px}.low #board div{height:23px;font-size:13px}.low #map{top:8px;right:10px;width:118px;height:118px}.low #sub{top:33%;font-size:14px}.low #msg{top:38%}
+.low #start{padding:7px 0 6px}.low #start i{width:26px;height:26px}.low #start b{font-size:42px;padding:4px 0 6px}.low #start.c0 b{font-size:38px}
+.low #ed .bar{gap:5px}.low #ed .bar button,.low #ed .bar select,.low #ed .bar input{min-height:34px;font-size:13px;padding:2px 8px}.low #ed .side{width:270px;font-size:12px}.low #ed .side .note{font-size:12px}.low #ed input[type=range]{height:22px}
+
+/* ---------- Handy hochkant: nur Menüs, das Rennen dreht sich quer ---------- */
+.hoch #menu .links{width:100%;margin:auto 0 0}.hoch .logo{font-size:15vw}
+.hoch #solo .karten{flex-wrap:wrap}.hoch #solo .karte{flex:1 1 40%;max-width:none}.hoch .karten .blatt{flex:1 1 40%;border-radius:10px}.hoch .leiste{align-self:stretch}.hoch .leiste .feld{flex:1 1 100%}.hoch .leiste .p{width:100%}
+.hoch #net .g2,.hoch #lobby .zwei{grid-template-columns:1fr}.hoch #lobby .kopf{flex-wrap:wrap}
+.hoch #chars .tafel{width:100%;margin:auto 0 0}
+.hoch #set .reiter{flex-wrap:wrap}.hoch #set .tafel{height:auto;min-height:min(560px,100%)}.hoch #kb,.hoch #labs,.hoch #s-tipps{grid-template-columns:1fr}.hoch #s-fahr{grid-template-columns:1fr;gap:12px}.hoch #labg{grid-template-columns:repeat(3,1fr)}.hoch #labg .wahl{justify-content:center}.hoch .regler{grid-template-columns:auto 1fr 46px}.hoch .regler input{grid-column:1/-1;grid-row:2}
+.hoch .karte svg{height:92px}.hoch #cfuss{flex-wrap:wrap}.hoch #cfuss .p{flex-basis:100%}.hoch .viele{grid-template-columns:1fr 1fr}.hoch .viele div{font-size:13px}.hoch #go2{font-size:15px;padding:6px 8px}
+.hoch #rb{grid-template-rows:none;grid-auto-flow:row}
+@media(prefers-reduced-motion:reduce){#item,#ti,#rank,#rank span,#coins,#start,#start b,#kb button{animation:none!important}#board div{transition:none}}
