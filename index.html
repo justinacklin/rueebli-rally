@@ -111,14 +111,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const PDEF={
  top:[29,18,45,.5,'Höchsttempo (m/s)'], accel:[1.0,.4,2.5,.05,'Beschleunigung'], coast:[.55,.1,2,.05,'Ausrollen ohne Gas'], brake:[36,10,70,1,'Bremskraft'],
  steer:[1.08,.5,2,.02,'Lenkung normal'], resp:[8,2,20,.5,'Lenkung: Reaktion'],
- dBase:[.8,.5,2,.02,'Drift: Grundradius'], dRange:[.42,.1,1.2,.02,'Drift: Spielraum beim Lenken'], dGrip:[2.7,1,8,.1,'Drift: Haftung (tief = rutscht mehr)'], dIn:[.4,0,.9,.05,'Drift: innen enger, aussen weiter'], grip:[6.5,2,16,.25,'Haftung normal'], land:[2.6,.8,10,.1,'Haftung zurück nach Landung'],
- mt1:[.85,.3,2,.05,'Turbo Stufe 1 ab (s)'], mt2:[1.95,.8,4,.05,'Turbo Stufe 2 ab (s)'], mt3:[3.4,1.5,6,.1,'Turbo Stufe 3 ab (s)'],
+ dBase:[.8,.5,2,.02,'Drift: Grundradius'], dRange:[.42,.1,1.2,.02,'Drift: Spielraum beim Lenken'], dGrip:[1.15,.6,4,.05,'Drift: Haftung (tief = rutscht mehr)'], dIn:[.5,0,.9,.05,'Drift: innen enger, aussen weiter'], grip:[6.5,2,16,.25,'Haftung normal'], land:[2.6,.8,10,.1,'Haftung zurück nach Landung'],
+ mt1:[.75,.3,2,.05,'Turbo Stufe 1 ab (s)'], mt2:[1.55,.8,4,.05,'Turbo Stufe 2 ab (s)'], mt3:[2.5,1.2,6,.1,'Turbo Stufe 3 ab (s)'],
  bMul:[1.3,1.05,1.7,.01,'Turbo: Tempo'], bLen:[1,.4,2,.05,'Turbo: Dauer'],
  hop:[4.3,1,9,.1,'Hüpfer'], grav:[30,12,60,1,'Schwerkraft'], jumpG:[20,8,40,1,'Schwerkraft nach Schanzen'], off:[.68,.4,1,.01,'Tempo neben der Strecke'], glide:[7,3,16,.5,'Gleiter: Schwerkraft'],
  coin:[.6,0,2,.05,'Räppler: Tempo pro Stück (%)'], draft:[1.3,.4,3,.1,'Windschatten: Zeit (s)'], bump:[7,0,16,.5,'Rempeln: Stärke'], camD:[6.4,4,11,.1,'Kamera: Abstand'], camH:[2.9,1.5,6,.1,'Kamera: Höhe'], fov:[68,50,95,1,'Kamera: Blickwinkel']};
 const defP=()=>Object.fromEntries(Object.entries(PDEF).map(([k,v])=>[k,v[0]]));
 const cleanP=o=>{const p=defP();for(const k in p){const x=+o?.[k];if(isFinite(x)&&o?.[k]!=null)p[k]=clamp(x,PDEF[k][1],PDEF[k][2])}return p};
-let P=cleanP(store.get('phys3',{}));const myP=P;
+let P=cleanP(store.get('phys4',{}));const myP=P,saveP=()=>store.set('phys4',Object.fromEntries(Object.entries(myP).filter(([k,v])=>v!==PDEF[k][0]))); // nur selbst verstellte Regler sichern, sonst verdecken alte Werte neue Standards
 
 /* Fahrtypen: kleine Unterschiede, keiner ist überall besser */
 const STATS=[{n:'Allrounder',top:1,acc:1,turn:1,w:1},{n:'Leicht: zieht schnell an',top:.98,acc:1.22,turn:1.05,w:.75},{n:'Schwer: schnell, träge',top:1.022,acc:.86,turn:.95,w:1.4},{n:'Kurvenprofi: lädt Turbo schneller',top:.99,acc:1.05,turn:1.08,w:.9,mt:1.12}];
@@ -183,7 +183,7 @@ const tmpA=V(),tmpB=V(),tmpC=V(),R=V(),F=newF(),F2=newF();
 
 /* ================= KART ================= */
 class Kart{
- constructor(o){Object.assign(this,{id:o.id,name:o.name,ch:o.ch,bot:o.bot,owner:o.owner,st:STATS[o.ch.st]||STATS[0],pos:V(),fwd:V(0,0,-1),up:V(0,1,0),push:V(),v:0,vh:0,h:0,air:false,u:0,lat:0,dist:0,steer:0,slip:0,drift:0,charge:0,boostT:0,bm:1,spin:0,inv:0,shield:0,wind:0,dd:0,coins:0,item:null,roll:0,trick:0,canTrick:0,tw:0,ls:0,lsT:0,draft:0,off:false,fall:0,frz:0,fin:0,rank:1,hold:false,jump:false,ev:[],buf:[],lane:rnd(.7,-.7),skill:rnd(1,.93),laneT:0,useT:0,gv:0,lg:0,wallT:0,glide:0,pitch:0,anti:false,gr:6.5,safe:0,held:false,preGas:-9,started:false,tilt:0})}
+ constructor(o){Object.assign(this,{id:o.id,name:o.name,ch:o.ch,bot:o.bot,owner:o.owner,st:STATS[o.ch.st]||STATS[0],pos:V(),fwd:V(0,0,-1),up:V(0,1,0),push:V(),v:0,vh:0,h:0,air:false,u:0,lat:0,dist:0,steer:0,slip:0,drift:0,charge:0,boostT:0,bm:1,spin:0,inv:0,shield:0,wind:0,dd:0,coins:0,item:null,roll:0,trick:0,canTrick:0,tw:0,ls:0,hp:0,rt:0,draft:0,off:false,fall:0,frz:0,fin:0,rank:1,hold:false,jump:false,ev:[],buf:[],lane:rnd(.7,-.7),skill:rnd(1,.93),laneT:0,useT:0,gv:0,lg:0,wallT:0,glide:0,pitch:0,anti:false,gr:6.5,safe:0,held:false,preGas:-9,started:false,tilt:0})}
  place(tr,u,lat){const f=tr.frame(u,F);this.u=mod(u,tr.n);this.lat=lat;this.h=0;this.pos.copy(f.c).addScaledVector(f.B,lat);this.fwd.copy(f.T);this.up.copy(f.N);this.safe=u;this.slip=0;this.gr=P.grip}
  boost(t,m=P.bMul){this.boostT=Math.max(this.boostT,t*P.bLen);this.bm=Math.max(this.boostT>0?this.bm:1,m);this.ev.push('boost')}
  lvl(){const c=this.charge;return c>=P.mt3?3:c>=P.mt2?2:c>=P.mt1?1:0}
@@ -199,7 +199,7 @@ class Kart{
   if(!this.started){this.started=true;if(this.preGas>-2.05&&this.preGas<-.85)this.boost(1.1,1.34);else if(this.preGas>-9&&this.preGas<=-2.05){this.slow=.8;this.ev.push('stall')}}
   if(this.slow>0)this.slow-=dt;
   let steer=clamp(inp.steer,-1,1),gas=inp.gas,brake=inp.brake;if(this.spin>0){steer=0;gas=false;brake=false}
-  this.steer+=(steer-this.steer)*damp(P.resp*(inp.sens||1),dt);const s=this.steer;if(Math.abs(steer)>.3){this.ls=Math.sign(steer);this.lsT=.18}else if(this.lsT>0)this.lsT-=dt; // gerade losgelassen zählt beim Absprung noch
+  this.steer+=(steer-this.steer)*damp(P.resp*(inp.sens||1),dt);const s=this.steer;if(Math.abs(steer)>.3)this.ls=Math.sign(steer); // letzte gelenkte Richtung
   const top=P.top*cls*st.top*(this.pace||1)*(1+Math.min(10,this.coins)*P.coin/100);
   // --- Zieltempo
   let tgt=0,rate=P.coast;const bo=this.boostT>0,wi=this.wind>0;
@@ -212,14 +212,17 @@ class Kart{
    else this.v+=(tgt-this.v)*damp(rate,dt)+(gas&&this.v<tgt?1.6*dt:0)}
   // --- Hüpfen, Drift, Trick
   const onR=!this.air&&tr.rampAt(this.u)>=0&&Math.abs(this.lat)<=F.w;if(press)this.tw=.75; // Trick vormerken: gilt auch, wenn man kurz vor der Kante drückt
-  if(press&&this.spin<=0&&!onR){if(!this.air){this.vh=P.hop;this.air=true;this.jump=false;this.dd=Math.abs(steer)>.25?Math.sign(steer):this.lsT>0?this.ls:0;this.ev.push('hop')}else if(this.canTrick>0&&!this.trick){this.trick=.001;this.ev.push('trick')}}
+  if(press&&this.spin<=0&&!onR){if(!this.air){this.vh=P.hop;this.air=true;this.jump=false;this.hp=1;this.dd=Math.abs(steer)>.25?Math.sign(steer):0;this.ev.push('hop')}else if(this.canTrick>0&&!this.trick){this.trick=.001;this.ev.push('trick')}}
   if(this.trick>0)this.trick+=dt;
   // Die Driftrichtung steht beim Absprung fest. In der Luft kann man schon gegenlenken, der Drift wird dann weiter
   if(!inp.drift)this.dd=0;else if(!this.dd&&!this.drift&&Math.abs(steer)>.3&&(this.air||this.lg<.35))this.dd=Math.sign(steer);
+  if(inp.drift&&!this.dd&&!this.drift&&!this.air&&this.hp&&this.lg<.05)this.dd=this.ls; // ohne Lenken gehüpft: die letzte Richtung gilt
+  if(!this.air&&this.lg>=.05)this.hp=0;
   if(!this.drift&&this.dd&&!this.air&&this.v>top*.5&&this.spin<=0&&this.lg<.35){this.drift=this.dd;this.charge=0;this.dt0=0}
   if(this.drift){const c=s*this.drift;
    if(!this.air)this.charge+=dt*(1+.45*c)*(st.mt||1);
-   if(!inp.drift||this.v<top*.4){const l=inp.drift?0:this.lvl();if(l){this.boost([0,.65,1.25,2.05][l],P.bMul+(l-1)*.015);this.ev.push('mt'+l)}this.drift=0;this.charge=0}}
+   if(!inp.drift||this.v<top*.4)this.endDrift(!inp.drift)}
+  if(this.rt>0)this.rt-=dt;
   // --- Drehen (um die Strassennormale, darum klappen auch Steilkurven und Überkopf)
   let w;const vf=clamp(Math.abs(this.v)/9)*lerp(1.35,1,clamp(this.v/top))*Math.sign(this.v||1);
   if(this.drift){this.dt0+=dt;w=this.drift*(P.dBase+P.dRange*s*this.drift)*clamp(this.v/top,.6,1.08)*lerp(.85,1,clamp(this.dt0/.25))}
@@ -229,9 +232,10 @@ class Kart{
   // erst die Haftung der Reifen (gr) zieht die Fahrtrichtung nach. In der Luft gibt es fast keine Haftung.
   w*=st.turn;const sp=clamp(Math.abs(this.v)/top);
   if(this.air)this.gr=this.glide?4:this.jump?.7:.15;
-  else{const ci=s*this.drift,gt=this.drift?P.dGrip*(1+P.dIn*(ci>0?ci:ci*.8)):lerp(14,P.grip,sp)*(this.off?.7:1);this.gr+=(gt-this.gr)*damp(this.drift?6:bo?P.land*1.8:P.land,dt)}
+  else{const ci=s*this.drift,gt=this.drift?P.dGrip*(1+P.dIn*ci):lerp(14,P.grip,sp)*(this.off?.7:1);this.gr+=(gt-this.gr)*damp(this.drift?6:bo?P.land*1.8:P.land,dt)}
+  if(this.drift&&!this.air){const z=Math.min(.8,Math.abs(w)/(P.dGrip*(1+P.dIn*s*this.drift)))-this.slip*this.drift;if(z>0)w+=this.drift*z*2} // das Heck bricht aus: die Nase stellt sich quer, der Schwung läuft weiter
   const wt=this.slip*(1-Math.exp(-this.gr*dt));this.fwd.applyAxisAngle(this.up,-wt);
-  this.slip=clamp(this.slip+w*dt-wt,-.6,.6);
+  this.slip=clamp(this.slip+w*dt-wt,-.95,.95);if(this.rt>0&&!this.drift)this.slip*=Math.exp(-3.2*dt); // nach dem Drift fängt sich auch die Nase, nicht nur die Bahn
   if(!this.air&&!this.drift&&!bo&&!wi)this.v*=1-.7*this.slip*this.slip*dt; // Querrutschen kostet etwas Tempo
   // --- Bewegen
   this.push.multiplyScalar(Math.exp(-3.2*dt));this.pos.addScaledVector(this.fwd,this.v*dt).addScaledVector(this.push,dt);
@@ -245,7 +249,7 @@ class Kart{
    const pl=this.push.dot(F.B)*sg;if(pl>0)this.push.addScaledVector(F.B,-sg*pl)}
   // Höhe über der Fahrbahn
   const g=tr.ground(this.u,this.lat,F);this.off=!this.air&&Math.abs(this.lat)>F.w+.3;
-  if(!this.air){if(g<this.h-.3){this.air=true;this.lg=0;if(this.gv>2)this.launch(tr,top);else this.vh=0}
+  if(!this.air){if(g<this.h-.3){if(this.drift)this.endDrift(true);this.air=true;this.lg=0;if(this.gv>2)this.launch(tr,top);else this.vh=0}
    else{this.gv=(g-this.h)/dt;if(this.gv>60)this.gv=0;this.h=g;this.lg+=dt;if(!tr.gap[F.i])this.safe=this.u}}
   else if(this.glide){ // Gleitflug: bremsen zieht die Nase hoch (langsam und weit), die Drifttaste drückt sie runter (schnell und tief)
    const want=this.vh>1?0:brake?1:inp.drift?-1:0;this.pitch+=(want-this.pitch)*damp(4,dt);const sink=this.pitch>0?lerp(3.6,1.8,this.pitch):lerp(3.6,9,-this.pitch);
@@ -261,6 +265,7 @@ class Kart{
   // Bodenfelder
   if(!this.air)for(const p of tr.pads){const d=mod(this.u-p.u,tr.n)*tr.ds;if(d<5&&Math.abs(this.lat-p.lat)<2.4&&this.boostT<.75)this.boost(1)}
  }
+ endDrift(ok){const l=ok?this.lvl():0;if(l){this.boost([0,.65,1.25,2.05][l],P.bMul+(l-1)*.015);this.ev.push('mt'+l)}this.drift=0;this.dd=0;this.charge=0;this.rt=.7}
  launch(tr,top){const fl=tr.flyAt(this.u);this.vh=fl?9:Math.max(this.gv,8.2);this.glide=fl?1:0;if(fl){this.drift=this.charge=0;this.dd=0;this.ev.push('glide')}this.jump=true;this.canTrick=.5;this.v=Math.max(this.v,top*.98);if(this.tw>0&&!this.trick){this.trick=.001;this.ev.push('trick')}this.ev.push('jump')}
  respawn(tr){let u=Math.ceil(this.u);while(tr.gap[mod(u,tr.n)])u++;u+=2;const d=this.dist+(u-this.u);this.place(tr,u,0);this.dist=d;this.h=1.5;this.air=true;this.jump=false;this.glide=0;this.vh=0;this.v=0;this.drift=0;this.charge=0;this.spin=0;this.boostT=0;this.push.set(0,0,0);this.frz=.7;this.inv=2;this.trick=0;this.coins=Math.max(0,this.coins-2);this.ev.push('respawn')}
 }
@@ -500,6 +505,11 @@ function bell(k){const r=race;ring(k.pos,k.up,'#ffc629');for(let i=0;i<40;i++){c
 function ring(pos,up,c){const o=new THREE.Mesh(new THREE.RingGeometry(.82,1,40),new THREE.MeshBasicMaterial({color:c,transparent:true,side:THREE.DoubleSide,depthWrite:false}));o.position.copy(pos).addScaledVector(up,.35);o.quaternion.setFromUnitVectors(tmpC.set(0,0,1),up);o.t=0;race.w.sc.add(o);(race.rings||=[]).push(o)}
 /* Stimmung in der Luft je nach Landschaft, dazu Konfetti und Feuerwerk nach dem Ziel */
 const LUFT={eis:['#ffffff','#e4f0ff'],land:['#ffd1e6','#fff3b0'],chilbi:['#ff7417','#ffc629','#2589c8','#b8e04a','#d93829'],nacht:['#d8ff7a','#ffe58a']};
+/* Reifenspuren: kurze Streifen auf der Strasse, die ältesten werden überschrieben */
+const SPUR=500,spG=new THREE.PlaneGeometry(.24,1).rotateX(-Math.PI/2);
+function spur(k,p0,t,n,l){const r=race;if(!r.sp){r.sp=new THREE.InstancedMesh(spG,new THREE.MeshBasicMaterial({color:0x14110f,transparent:true,opacity:.42,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}),SPUR);r.sp.count=0;r.sp.frustumCulled=false;r.sn=0;r.w.sc.add(r.sp)}
+ M4.makeBasis(spB.crossVectors(n,t).normalize(),n,t).scale(spB.set(1,1,l)).setPosition(p0);r.sp.setMatrixAt(r.sn%SPUR,M4);r.sn++;r.sp.count=Math.min(SPUR,r.sn);r.sp.instanceMatrix.needsUpdate=true}
+const spB=V();
 function stimmung(dt){const r=race,p=r.parts,c=LUFT[r.cfg.track.theme]||LUFT.land,n=r.cfg.track.theme==='eis'?70:r.cfg.track.theme==='chilbi'?22:14;r.lu=(r.lu||0)+dt*n*(pxr<.8?.5:1);cam.getWorldDirection(tmpB);
  while(r.lu>1){r.lu--;const d=rnd(34,8),x=cam.position.x+tmpB.x*d+rnd(16,-16),y=cam.position.y+rnd(9,-1),z=cam.position.z+tmpB.z*d+rnd(16,-16),ni=r.cfg.track.theme==='nacht';p.emit(x,y,z,rnd(2,-2),ni?rnd(.6,-.4):-rnd(2.4,1),rnd(2,-2),ni?1.6:2.4,ni?.2:.17,c[Math.floor(Math.random()*c.length)],0)}
  for(const o of[...r.rings||[]]){o.t+=dt;const q=o.t/.55;if(q>=1){r.w.sc.remove(o);o.geometry.dispose();r.rings.splice(r.rings.indexOf(o),1)}else{o.scale.setScalar(1+15*(1-(1-q)*(1-q)));o.material.opacity=.9*(1-q)}}
@@ -614,10 +624,12 @@ function look(k,dt){const r=race,m=k.m;if(k.frz>0&&k.v===0&&k.h>1)k.h-=0;
  if(k.tag){k.tag.visible=k!==r.me;k.tag.position.copy(k.pos).addScaledVector(k.up,3)}
  if(!dt)return;const p=r.parts,near=k.pos.distanceToSquared(cam.position)<9000;
  if(near){const at=(x,y,z)=>tmpC.copy(k.pos).addScaledVector(tmpA,x).addScaledVector(k.up,y).addScaledVector(face,z);
-  if(k.drift&&!k.air){const l=k.local?k.lvl():k.rl||0;for(const s of[-1,1]){const q=at(s*.68,.14,-.8);if(l)for(let i=0;i<2;i++)p.emit(q.x,q.y,q.z,rnd(3,-3)+k.fwd.x*k.v*.5,rnd(4.5,1),rnd(3,-3)+k.fwd.z*k.v*.5,rnd(.3,.12),l===3?.34:.27,i?LC[l]:'#ffffff',12);else if(Math.random()<.5)p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(1.5),rnd(1,-1),.35,.5,LC[0],-1)}if(l>(k.ol||0)){if(k===r.me)fx('lvl'+l);for(let i=0;i<22;i++){const a=i/22*6.28,q=at(Math.cos(a)*.9,.2,Math.sin(a)*.9-.4);p.emit(q.x,q.y,q.z,Math.cos(a)*5+k.fwd.x*k.v,rnd(4,2),Math.sin(a)*5+k.fwd.z*k.v,.34,.34,i%3?LC[l]:'#ffffff',9)}}k.ol=l}else{k.ol=0;if(!k.air&&Math.abs(k.slip)>.17&&k.v>9&&Math.random()<.5)for(const s of[-1,1]){const q=at(s*.68,.14,-.8);p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(1.5),rnd(1,-1),.35,.5,LC[0],-1)}} // Reifenstaub beim Rutschen
+  if(k.drift&&!k.air){const l=k.local?k.lvl():k.rl||0;for(const s of[-1,1]){const q=at(s*.68,.14,-.8);if(l)for(let i=0;i<4;i++)p.emit(q.x,q.y,q.z,rnd(3,-3)+k.fwd.x*k.v*.5,rnd(4.5,1),rnd(3,-3)+k.fwd.z*k.v*.5,rnd(.34,.16),.3+l*.08,i?LC[l]:'#ffffff',12);else if(Math.random()<.5)p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(1.5),rnd(1,-1),.35,.5,LC[0],-1)}if(l>(k.ol||0)){if(k===r.me)fx('lvl'+l);for(let i=0;i<22;i++){const a=i/22*6.28,q=at(Math.cos(a)*.9,.2,Math.sin(a)*.9-.4);p.emit(q.x,q.y,q.z,Math.cos(a)*5+k.fwd.x*k.v,rnd(4,2),Math.sin(a)*5+k.fwd.z*k.v,.34,.34,i%3?LC[l]:'#ffffff',9)}}k.ol=l}else{k.ol=0;if(!k.air&&Math.abs(k.slip)>.17&&k.v>9&&Math.random()<.5)for(const s of[-1,1]){const q=at(s*.68,.14,-.8);p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(1.5),rnd(1,-1),.35,.5,LC[0],-1)}} // Reifenstaub beim Rutschen
   if(za&&Math.random()<.25+k.rv*.6)for(const s of[-1,1]){const q=at(s*.27,.44,-1.4),fr=k.preGas>-9&&k.preGas<=-2.05;p.emit(q.x,q.y,q.z,-face.x*rnd(3,1)+rnd(.6,-.6),rnd(1.4,.3),-face.z*rnd(3,1)+rnd(.6,-.6),rnd(.8,.4),rnd(.6,.3),fr?'#4a4540':Math.random()<.5?'#ffffff':'#d8d2c4',-1.2);if(k.rv>.6&&Math.random()<.5){const w=at(s*.64,.08,-1);p.emit(w.x,w.y,w.z,rnd(1.4,-1.4),rnd(1.6,.4),rnd(1.4,-1.4),.6,.55,'#efeae0',-1)}}
   if(k.spin>0)for(let i=0;i<2;i++){const a=clock()*9+i*3.14,q=at(Math.cos(a)*.75,2.35,Math.sin(a)*.75);p.emit(q.x,q.y,q.z,k.fwd.x*k.v,0,k.fwd.z*k.v,.22,.3,'#ffc629')}
   if(k.trick>0&&k.trick<.55)for(const s of[-1,1]){tmpC.set(s*.9,.5,-.6).applyQuaternion(m.g.quaternion).applyQuaternion(m.root.quaternion).add(k.pos);p.emit(tmpC.x,tmpC.y,tmpC.z,k.fwd.x*k.v*.7,1,k.fwd.z*k.v*.7,.35,.32,s>0?'#ffc629':'#b8e04a')}
+  if(!k.air&&k.h>-.5&&Math.abs(k.slip)>.22&&k.v>9){k.sl=(k.sl||0)+k.v*dt;if(k.sl>.8){const l=Math.min(3,k.sl)+.15;k.sl=0;for(const s of[-1,1])spur(k,at(s*.64,.05,-.7).addScaledVector(k.fwd,-l/2),k.fwd,k.up,l)}
+   if(Math.random()<Math.abs(k.slip)*(k.drift&&k.lvl()?.35:.8))for(const s of[-1,1]){const q=at(s*.7,.15,-.95);p.emit(q.x,q.y,q.z,k.fwd.x*k.v*.25+rnd(1,-1),rnd(1.8,.5),k.fwd.z*k.v*.25+rnd(1,-1),rnd(.65,.4),rnd(.75,.45),k.off?r.w.th.ground2:'#f1ece2',-1)}}else k.sl=0
   if(k.anti&&Math.random()<.7)for(const s of[-1,1]){const q=at(s*.62,.05,rnd(.7,-.7));p.emit(q.x,q.y,q.z,k.fwd.x*k.v*.8,k.fwd.y*k.v*.8,k.fwd.z*k.v*.8,.22,.34,Math.random()<.5?'#b8e04a':'#7df0ff')}
   if(k.boostT>0||k.wind>0)for(const s of[-1,1]){const q=at(s*.27,.44,-1.35);p.emit(q.x,q.y,q.z,k.fwd.x*k.v*.55,rnd(1,-.5),k.fwd.z*k.v*.55,.16,rnd(.65,.35),k.wind>0?'#9be8ff':Math.random()<.5?'#ff8a1c':'#ffe25a')}
   if(sw>0){ // Windschatten: die Figur schwitzt, Tropfen fliegen nach hinten, dazu Luftstreifen
@@ -642,7 +654,7 @@ function camera(dt){const r=race,k=r.me&&!(r.me.fin&&raceT()-r.me.fin>2.2)?r.me:
  const bo=k.boostT>0?1:0;r.bz=lerp(r.bz||0,bo,damp(bo?6:2.2,dt));r.kick=(r.kick||0)*Math.exp(-4.5*dt);r.lift=lerp(r.lift||0,k.jump?k.h*.35:0,damp(6,dt));
  cam.position.copy(k.pos).addScaledVector(r.camF,-(P.camD+r.bz*.9+r.kick*.8)).addScaledVector(r.camU,P.camH-r.lift-(k.air&&!k.jump?k.h*.7:0));cl.copy(k.pos).addScaledVector(r.camF,5).addScaledVector(r.camU,1.15-(k.air&&!k.jump?k.h*.7:0));
  if(r.shake>0){r.shake=Math.max(0,r.shake-dt*1.4);cam.position.x+=rnd(1,-1)*r.shake*.35;cam.position.y+=rnd(1,-1)*r.shake*.35}
- cam.up.copy(r.camU);cam.lookAt(cl);cam.fov=P.fov+r.bz*12+r.kick*7+clamp(k.v/P.top)*3-(k.rv||0)*(raceT()<0?3:0);
+ cam.up.copy(r.camU);cam.lookAt(cl);cam.fov=P.fov+r.bz*12+r.kick*11+clamp(k.v/P.top)*3-(k.rv||0)*(raceT()<0?3:0);
  const it=raceT();if(it<-2.4&&r.mode==='solo'){const e=clamp((it+4.6)/2.2),a=(1-e*e*(3-2*e));R.crossVectors(r.camF,r.camU);const ang=a*2.7,d=P.camD+a*2;cam.position.copy(k.pos).addScaledVector(r.camF,-Math.cos(ang)*d).addScaledVector(R,Math.sin(ang)*d).addScaledVector(r.camU,P.camH-a*1.2);cl.copy(k.pos).addScaledVector(r.camF,5*(1-a)).addScaledVector(r.camU,1.15);cam.lookAt(cl)} // Kamerafahrt ums Kart vor dem Start
  $('tempo').style.opacity=(r.bz*.8).toFixed(2);if(r.bz>.02)$('tempo').style.transform=`rotate(${(Math.random()*30).toFixed(1)}deg)`;cam.updateProjectionMatrix()}
 
@@ -751,8 +763,8 @@ $('cok').onclick=()=>{store.set('me',ed);if(charFrom==='lobby'&&net.role){const 
 const LG={Tempo:['top','accel','coast','brake','off','coin','draft','bump'],Lenkung:['steer','resp','grip','land'],Drift:['dBase','dRange','dGrip','dIn','mt1','mt2','mt3','bMul','bLen'],Sprung:['hop','grav','jumpG','glide'],Kamera:['camD','camH','fov']};let labT='Tempo';
 const fill=i=>i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%');
 function drawLab(){const B=(t,c,f)=>{const b=document.createElement('button');b.textContent=t;b.className=c;b.dataset.fx='ui_toggle';b.onclick=f;return b};
- $('labg').replaceChildren(...Object.keys(LG).map(g=>B(g,'wahl'+(g===labT?' on':''),()=>{labT=g;drawLab()})),B('Zurücksetzen','leise',()=>{Object.assign(myP,defP());if(race?.mode!=='net')Object.assign(P,myP);store.set('phys3',myP);drawLab()}),B('Werte kopieren','leise',e=>copy(JSON.stringify(myP),e.target)));
- $('labs').replaceChildren(...LG[labT].map(k=>{const[,a,b,s,n]=PDEF[k],l=document.createElement('label'),t=document.createElement('span'),o=document.createElement('output'),i=document.createElement('input');t.textContent=n;o.textContent=myP[k];Object.assign(i,{type:'range',min:a,max:b,step:s});i.value=myP[k];fill(i);i.oninput=()=>{myP[k]=+i.value;if(race?.mode!=='net')P[k]=+i.value;o.textContent=i.value;fill(i);store.set('phys3',myP)};l.append(t,o,i);return l}))}
+ $('labg').replaceChildren(...Object.keys(LG).map(g=>B(g,'wahl'+(g===labT?' on':''),()=>{labT=g;drawLab()})),B('Zurücksetzen','leise',()=>{Object.assign(myP,defP());if(race?.mode!=='net')Object.assign(P,myP);saveP();drawLab()}),B('Werte kopieren','leise',e=>copy(JSON.stringify(myP),e.target)));
+ $('labs').replaceChildren(...LG[labT].map(k=>{const[,a,b,s,n]=PDEF[k],l=document.createElement('label'),t=document.createElement('span'),o=document.createElement('output'),i=document.createElement('input');t.textContent=n;o.textContent=myP[k];Object.assign(i,{type:'range',min:a,max:b,step:s});i.value=myP[k];fill(i);i.oninput=()=>{myP[k]=+i.value;if(race?.mode!=='net')P[k]=+i.value;o.textContent=i.value;fill(i);saveP()};l.append(t,o,i);return l}))}
 function drawKeys(){$('kb').replaceChildren(...Object.entries(AKT).map(([a,v])=>{const d=document.createElement('div');d.append(v[0],...[0,1].map(i=>{const b=document.createElement('button'),w=wart&&wart[0]===a&&wart[1]===i;b.textContent=w?'Taste …':keyName(KB[a][i]);b.className=w?'wart':KB[a][i]?'':'leer';b.setAttribute('aria-label',v[0]+' Taste '+(i+1));b.onclick=()=>{wart=[a,i];drawKeys()};return b}));return d}));$('kbn').textContent=wart?'Drück jetzt die Taste für «'+AKT[wart[0]][0]+'». Escape bricht ab.':'Tippe auf ein Feld und drück die neue Taste.'}
 $('kbr').onclick=()=>{KB=defK();wart=null;store.set('tasten',KB);sens=1;store.set('sens',1);openSet()};
 for(const[id,g,f]of[['vm',()=>snd.vm,v=>snd.set('vm',v)],['vs',()=>snd.vs,v=>{snd.set('vs',v);fx('coin')}],['sens',()=>sens,v=>store.set('sens',sens=v)]]){const i=$(id);i.draw=()=>{i.value=Math.round(g()*100);i.oninput(null)};i.oninput=e=>{if(e)f(i.value/100);i.nextElementSibling.textContent=i.value+'%';fill(i)}}
