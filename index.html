@@ -238,14 +238,14 @@ const tmpA=V(),tmpB=V(),tmpC=V(),R=V(),F=newF(),F2=newF();
 
 /* ================= KART ================= */
 class Kart{
- constructor(o){Object.assign(this,{id:o.id,name:o.name,ch:o.ch,bot:o.bot,owner:o.owner,st:STATS[o.ch.st]||STATS[0],pos:V(),fwd:V(0,0,-1),up:V(0,1,0),push:V(),v:0,vh:0,h:0,air:false,u:0,lat:0,dist:0,steer:0,slip:0,drift:0,charge:0,boostT:0,bm:1,spin:0,inv:0,shield:0,wind:0,dd:0,coins:0,item:null,roll:0,trick:0,canTrick:0,draft:0,off:false,fall:0,frz:0,fin:0,rank:1,hold:false,jump:false,ev:[],buf:[],lane:rnd(.7,-.7),skill:rnd(1,.93),laneT:0,useT:0,gv:0,lg:0,wallT:0,glide:0,pitch:0,anti:false,gr:6.5,safe:0,held:false,preGas:-9,started:false,tilt:0})}
+ constructor(o){Object.assign(this,{id:o.id,name:o.name,ch:o.ch,bot:o.bot,owner:o.owner,st:STATS[o.ch.st]||STATS[0],pos:V(),fwd:V(0,0,-1),up:V(0,1,0),push:V(),v:0,vh:0,h:0,air:false,u:0,lat:0,dist:0,steer:0,slip:0,drift:0,charge:0,boostT:0,bm:1,spin:0,inv:0,shield:0,wind:0,dd:0,coins:0,item:null,roll:0,trick:0,canTrick:0,tw:0,draft:0,off:false,fall:0,frz:0,fin:0,rank:1,hold:false,jump:false,ev:[],buf:[],lane:rnd(.7,-.7),skill:rnd(1,.93),laneT:0,useT:0,gv:0,lg:0,wallT:0,glide:0,pitch:0,anti:false,gr:6.5,safe:0,held:false,preGas:-9,started:false,tilt:0})}
  place(tr,u,lat){const f=tr.frame(u,F);this.u=mod(u,tr.n);this.lat=lat;this.h=0;this.pos.copy(f.c).addScaledVector(f.B,lat);this.fwd.copy(f.T);this.up.copy(f.N);this.safe=u;this.slip=0;this.gr=P.grip}
  boost(t,m=P.bMul){this.boostT=Math.max(this.boostT,t*P.bLen);this.bm=Math.max(this.boostT>0?this.bm:1,m);this.ev.push('boost')}
  lvl(){const c=this.charge;return c>=P.mt3?3:c>=P.mt2?2:c>=P.mt1?1:0}
  hit(kind){if(this.inv>0||this.spin>0||this.wind>0||this.frz>0||this.fin)return false;if(this.shield>0){this.shield=0;this.inv=.8;this.ev.push('pop');return false}
   this.spin=1.15;this.drift=0;this.charge=0;this.boostT=0;this.inv=0;this.lost=Math.min(3,this.coins);this.coins-=this.lost;this.ev.push('hit');return true}
  step(tr,inp,dt,cls,time){
-  const st=this.st;for(const k of['inv','shield','wind','boostT','wallT','canTrick'])if(this[k]>0)this[k]=Math.max(0,this[k]-dt);
+  const st=this.st;for(const k of['inv','shield','wind','boostT','wallT','canTrick','tw'])if(this[k]>0)this[k]=Math.max(0,this[k]-dt);
   if(this.spin>0){this.spin-=dt;if(this.spin<=0){this.spin=0;this.inv=2}}
   const press=inp.drift&&!this.held;this.held=inp.drift;
   if(this.frz>0){this.frz-=dt;this.v=0;return}
@@ -266,7 +266,8 @@ class Kart{
   if(!this.air){if(brake&&!bo&&!wi){this.v-=P.brake*dt*(this.v>0?1:.35);this.v=Math.max(this.v,-9)}
    else this.v+=(tgt-this.v)*damp(rate,dt)+(gas&&this.v<tgt?1.6*dt:0)}
   // --- Hüpfen, Drift, Trick
-  if(press&&this.spin<=0){if(!this.air){this.vh=P.hop;this.air=true;this.jump=false;this.dd=Math.abs(steer)>.25?Math.sign(steer):0;this.ev.push('hop')}else if(this.canTrick>0&&!this.trick){this.trick=.001;this.ev.push('trick')}}
+  const onR=!this.air&&tr.rampAt(this.u)>=0&&Math.abs(this.lat)<=F.w;if(press)this.tw=.75; // Trick vormerken: gilt auch, wenn man kurz vor der Kante drückt
+  if(press&&this.spin<=0&&!onR){if(!this.air){this.vh=P.hop;this.air=true;this.jump=false;this.dd=Math.abs(steer)>.25?Math.sign(steer):0;this.ev.push('hop')}else if(this.canTrick>0&&!this.trick){this.trick=.001;this.ev.push('trick')}}
   if(this.trick>0)this.trick+=dt;
   // Die Driftrichtung steht beim Absprung fest. In der Luft kann man schon gegenlenken, der Drift wird dann weiter
   if(!inp.drift)this.dd=0;else if(!this.dd&&!this.drift&&Math.abs(steer)>.3&&(this.air||this.lg<.35))this.dd=Math.sign(steer);
@@ -289,21 +290,24 @@ class Kart{
   if(!this.air&&!this.drift&&!bo&&!wi)this.v*=1-.7*this.slip*this.slip*dt; // Querrutschen kostet etwas Tempo
   // --- Bewegen
   this.push.multiplyScalar(Math.exp(-3.2*dt));this.pos.addScaledVector(this.fwd,this.v*dt).addScaledVector(this.push,dt);
-  const u0=this.u,u1=tr.project(this.pos,u0,F),du=u1-u0;this.dist+=du;this.u=mod(u1,tr.n);
+  const r0=tr.rampAt(this.u),u0=this.u,u1=tr.project(this.pos,u0,F),du=u1-u0;this.dist+=du;this.u=mod(u1,tr.n);
   this.lat=tmpA.copy(this.pos).sub(F.c).dot(F.B);
   // Bande
-  const lim=F.w+F.sh-.9;if(!tr.open[F.i]&&Math.abs(this.lat)>lim&&this.h>-1.5){const sg=Math.sign(this.lat);this.lat=sg*lim;const o=this.fwd.dot(F.B)*sg;
+  const lim=F.w+F.sh-.9,wand=!tr.gap[F.i]&&this.h<1.2;
+  if(!wand&&!tr.open[F.i]&&this.h>-1.5){const sg=Math.sign(this.lat),o=this.fwd.dot(F.B)*sg,e=Math.abs(this.lat)-lim+3;if(e>0&&o>0)this.fwd.addScaledVector(F.B,-sg*o*damp(2+e*3,dt)).normalize();if(e>3)this.lat=sg*lim} // in der Luft nur sanft zurückführen, ohne Stoss und Tempoverlust
+  if(wand&&!tr.open[F.i]&&Math.abs(this.lat)>lim&&this.h>-1.5){const sg=Math.sign(this.lat);this.lat=sg*lim;const o=this.fwd.dot(F.B)*sg;
    if(o>0){const first=this.wallT<=0&&o>.08;if(first){this.ev.push('wall');this.wallT=.3}if(this.v>0)this.v=Math.max(Math.min(this.v,9),this.v*(1-(first?clamp(o*o*1.1,0,.55):o*o*.12)));this.fwd.addScaledVector(F.B,-sg*o*1.18).normalize();if(this.slip*sg>0)this.slip*=.6;if(o>.45){this.drift=0;this.charge=0}}
    const pl=this.push.dot(F.B)*sg;if(pl>0)this.push.addScaledVector(F.B,-sg*pl)}
   // Höhe über der Fahrbahn
   const g=tr.ground(this.u,this.lat,F);this.off=!this.air&&Math.abs(this.lat)>F.w+.3;
-  if(!this.air){if(g<this.h-.3){this.air=true;this.lg=0;if(this.gv>2){const fl=tr.flyAt(this.u);this.vh=fl?9:Math.max(this.gv,8.2);this.glide=fl?1:0;if(fl){this.drift=this.charge=0;this.dd=0;this.ev.push('glide')}this.jump=true;this.canTrick=.38;this.v=Math.max(this.v,top*.98);if(press)this.trick=.001;this.ev.push('jump')}else this.vh=0}
+  if(!this.air){if(g<this.h-.3){this.air=true;this.lg=0;if(this.gv>2)this.launch(tr,top);else this.vh=0}
    else{this.gv=(g-this.h)/dt;if(this.gv>60)this.gv=0;this.h=g;this.lg+=dt;if(!tr.gap[F.i])this.safe=this.u}}
   else if(this.glide){ // Gleitflug: bremsen zieht die Nase hoch (langsam und weit), die Drifttaste drückt sie runter (schnell und tief)
    const want=this.vh>1?0:brake?1:inp.drift?-1:0;this.pitch+=(want-this.pitch)*damp(4,dt);const sink=this.pitch>0?lerp(3.6,1.8,this.pitch):lerp(3.6,9,-this.pitch);
    this.vh=Math.max(this.vh-P.glide*dt,-sink);this.h+=this.vh*dt;const vt=top*(1+(this.pitch>0?-.16:-.14)*this.pitch);if(!bo&&!wi)this.v+=(vt-this.v)*damp(1.6,dt);
    if(this.h<=g&&g-this.h<1.6&&this.vh<=0){this.h=g;this.air=false;this.lg=0;this.gv=0;this.glide=0;this.pitch=0;this.jump=false;this.vh=0;if(this.trick>0){this.boost(.75);this.trick=0}this.ev.push('land')}}
-  else{this.pitch=0;this.vh-=(this.jump?P.jumpG:P.grav)*dt;this.h+=this.vh*dt;
+  else{this.pitch=0;if(!this.jump&&r0>=0&&this.v>8&&this.h>-.3&&tr.rampAt(this.u)<0&&Math.abs(this.lat)<=F.w)this.launch(tr,top); // im Hüpfer über die Rampenkante: zählt auch als Absprung
+   this.vh-=(this.jump?P.jumpG:P.grav)*dt;this.h+=this.vh*dt;
    if(this.h<=g&&g-this.h<1.6&&this.vh<=0){this.h=g;this.air=false;this.lg=0;this.gv=0;if(this.trick>0){this.boost(.75);this.trick=0}else if(this.jump)this.ev.push('land');this.jump=false;this.vh=0}}
   if(this.h<-14)this.respawn(tr);
   this.pos.copy(F.c).addScaledVector(F.B,this.lat).addScaledVector(F.N,this.h);
@@ -312,6 +316,7 @@ class Kart{
   // Bodenfelder
   if(!this.air)for(const p of tr.pads){const d=mod(this.u-p.u,tr.n)*tr.ds;if(d<5&&Math.abs(this.lat-p.lat)<2.4&&this.boostT<.75)this.boost(1)}
  }
+ launch(tr,top){const fl=tr.flyAt(this.u);this.vh=fl?9:Math.max(this.gv,8.2);this.glide=fl?1:0;if(fl){this.drift=this.charge=0;this.dd=0;this.ev.push('glide')}this.jump=true;this.canTrick=.5;this.v=Math.max(this.v,top*.98);if(this.tw>0&&!this.trick){this.trick=.001;this.ev.push('trick')}this.ev.push('jump')}
  respawn(tr){let u=Math.ceil(this.u);while(tr.gap[mod(u,tr.n)])u++;u+=2;const d=this.dist+(u-this.u);this.place(tr,u,0);this.dist=d;this.h=1.5;this.air=true;this.jump=false;this.glide=0;this.vh=0;this.v=0;this.drift=0;this.charge=0;this.spin=0;this.boostT=0;this.push.set(0,0,0);this.frz=.7;this.inv=2;this.trick=0;this.coins=Math.max(0,this.coins-2);this.ev.push('respawn')}
 }
 /* Bots benutzen exakt dieselbe Physik wie du, nur mit berechneten Eingaben */
