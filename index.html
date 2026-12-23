@@ -88,6 +88,7 @@
   <div><b>Raketenstart</b>Bei der 2 aufs Gas und halten.</div>
   <div><b>Windschatten</b>Dicht hinter jemandem fahren, bis die Figur schwitzt.</div>
   <div><b>Gleiter</b>Bremsen fliegt weiter, Drift taucht schneller ab.</div>
+  <div><b>Fondue</b>Die fliegende Pfanne zeigt dir jede Runde an, warnt beim Falschfahren und rettet dich nach einem Sturz.</div>
   <div><b>Räppler</b>Jeder macht dich schneller, bis maximal 10. Ein Treffer kostet bis zu 3.</div>
   <div><b>Controller</b>A Gas, B Bremse, RB Drift, LB Item, Y zurückschauen, Start Pause.</div>
   <div><b>Handy</b>Gas ist automatisch. Links lenken, rechts driften und Item antippen.</div></div>
@@ -659,6 +660,80 @@ function camera(dt){const r=race,k=r.me&&!(r.me.fin&&raceT()-r.me.fin>2.2)?r.me:
  const it=raceT();if(it<-2.4&&r.mode==='solo'){const e=clamp((it+4.6)/2.2),a=(1-e*e*(3-2*e));R.crossVectors(r.camF,r.camU);const ang=a*2.7,d=P.camD+a*2;cam.position.copy(k.pos).addScaledVector(r.camF,-Math.cos(ang)*d).addScaledVector(R,Math.sin(ang)*d).addScaledVector(r.camU,P.camH-a*1.2);cl.copy(k.pos).addScaledVector(r.camF,5*(1-a)).addScaledVector(r.camU,1.15);cam.lookAt(cl)} // Kamerafahrt ums Kart vor dem Start
  $('tempo').style.opacity=(r.bz*.8).toFixed(2);if(r.bz>.02)$('tempo').style.transform=`rotate(${(Math.random()*30).toFixed(1)}deg)`;cam.updateProjectionMatrix()}
 
+/* ---------- Fondue: die fliegende Pfanne von Fondue TV ----------
+   Zeigt jedem Spieler sein eigenes Rundenschild, gibt den Start frei, warnt, rettet nach einem Sturz und filmt im Zuschauermodus.
+   Läuft nur in der Darstellung: keine Trefferfläche, nichts wird übertragen. */
+const FO=(()=>{const g=new THREE.Group(),kipp=new THREE.Group(),b=new Bake(),R='#d3202f',D='#8d0f1c',K='#ffc93c',S=G.sph,mat=c=>new THREE.MeshBasicMaterial({color:c}),mk=(b,m=kMat)=>new THREE.Mesh(b.geo(),m);g.add(kipp);
+ b.add(G.box,R,0,0,0,1.1,.85,.95).add(G.box,D,0,-.46,0,.95,.1,.8).add(G.box,K,0,.44,0,1,.08,.88);
+ for(const s of[-1,1])b.add(G.box,D,s*.54,.45,0,.1,.13,1.08).add(G.box,D,0,.45,s*.5,1.16,.13,.1);
+ for(const[x,y,h]of[[.4,.27,.24],[.26,.37,.13],[-.46,.33,.17]])b.add(S,K,x,y,.55,.085,h,.055);
+ b.add(G.cyl,'#23262e',-.85,.12,0,.08,.6,.08,0,0,Math.PI/2).add(G.cyl,'#a8713f',-1.18,.12,0,.1,.32,.1,0,0,Math.PI/2);
+ b.add(G.box,'#ffe6c4',-.08,-.03,.475,.84,.64,.03);for(const y of[.05,-.15])b.add(G.cyl,'#ffc629',.46,y,.49,.05,.06,.05,Math.PI/2);
+ for(const s of[-1,1])b.add(S,'#ff8fa0',-.08+s*.31,-.1,.5,.07,.05,.02);
+ kipp.add(mk(b));
+ const augen=[-1,1].map(s=>{const e=mk(new Bake().add(S,'#ffffff',0,0,0,.13,.15,.05).add(S,'#1c1917',0,-.01,.04,.066,.08,.03).add(S,'#ffffff',.025,.03,.065,.022,.022,.02));e.position.set(-.08+s*.19,.09,.5);kipp.add(e);return e});
+ const mund=mk(new Bake().add(S,'#6b1520',0,0,0,.14,1,.03));mund.position.set(-.08,-.19,.5);kipp.add(mund);
+ // Zwei Gabeln mit Brot als Antenne
+ const gabeln=[-1,1].map(s=>{const f=mk(new Bake().add(G.cyl8,'#c8ccd4',0,.42,0,.025,.84,.025).add(G.cyl8,s<0?'#2589c8':'#2c8a51',0,.92,0,.055,.24,.055).add(S,'#ffffff',0,1.06,0,.055,.055,.055).add(G.box,'#d9a05a',0,.05,0,.2,.18,.2,.2,.4));f.position.set(s*.1,.46,0);kipp.add(f);return f});
+ const rec=new THREE.Mesh(S,mat('#ff3030'));rec.scale.setScalar(.05);rec.position.set(.46,.13,.5);kipp.add(rec);
+ const feuer=new THREE.Mesh(G.cone6,mat('#ff9a30'));feuer.position.y=-.62;feuer.rotation.x=Math.PI;kipp.add(feuer);
+ // Rüstbrett an zwei Schnüren
+ const brett=new THREE.Group(),cv=document.createElement('canvas');cv.width=512;cv.height=320;const tx=new THREE.CanvasTexture(cv);tx.colorSpace=THREE.SRGBColorSpace;tx.anisotropy=4;brett.position.y=-.4;kipp.add(brett);
+ brett.add(mk(new Bake().add(G.cyl8,'#fff3cf',-.5,-.2,.1,.022,.6,.022).add(G.cyl8,'#fff3cf',.5,-.2,.1,.022,.6,.022)));
+ const tafel=new THREE.Group();tafel.position.set(0,-1.2,.1);tafel.scale.setScalar(1.3);brett.add(tafel);tafel.add(mk(new Bake().add(G.box,'#a8713f',0,0,0,1.96,1.22,.08)));
+ for(const s of[1,-1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(1.92,1.2),new THREE.MeshBasicMaterial({map:tx}));p.position.z=s*.045;if(s<0)p.rotation.y=Math.PI;tafel.add(p)}
+ // Käsefäden halten das Kart nach einem Sturz
+ const fb=new Bake();for(const[x,z]of[[-.8,.9],[.8,.9],[-.8,-.9],[.8,-.9]]){const l=V(x,-1.9,z),q=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),l.clone().normalize()));fb.add(G.cyl8,K,x/2,-.95,z/2,.05,l.length(),.05,q.x,q.y,q.z)}
+ const faden=mk(fb);faden.position.y=-.4;g.add(faden);
+ g.traverse(o=>{o.frustumCulled=false});
+ return{g,kipp,augen,mund,gabeln,rec,feuer,brett,tafel,faden,cv,tx}})();
+const foP=V(),foZ=V(),foQ=new THREE.Quaternion(),foI=new THREE.Quaternion();
+/* Schild malen: s = {k:Art, n:Zahl, v:von} */
+function foSchild(s){const c=FO.cv.getContext('2d'),W=512,H=320,[bg,fg]={last:['#ff7417','#fff8e6'],los:['#b8e04a','#1c1917'],um:['#d93829','#fff8e6'],ziel:[s.n===1?'#ffc629':'#12633a',s.n===1?'#1c1917':'#fff8e6']}[s.k]||['#fff8e6','#1c1917'];
+ c.fillStyle='#a8713f';c.fillRect(0,0,W,H);c.lineWidth=10;c.strokeStyle='#1c1917';c.fillStyle=bg;c.beginPath();c.roundRect(14,14,W-28,H-28,34);c.fill();c.stroke();
+ const T=(t,y,px,col=fg)=>{c.font=`400 ${px}px "Bowlby One",Impact,sans-serif`;const w=c.measureText(t).width;if(w>W-70)c.font=`400 ${px*(W-70)/w}px "Bowlby One",Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(t,W/2,y)};
+ // Ein Rüebli pro Runde, gefahrene und laufende sind orange
+ const rueebli=(y,voll,leer)=>{const n=s.v,g=Math.min(56,430/n);for(let i=0;i<n;i++){const x=W/2+(i-(n-1)/2)*g,an=i<s.n;c.save();c.translate(x,y);c.scale(g/56,g/56);c.lineWidth=5;c.fillStyle=an?'#4caf3a':leer;for(const a of[-.5,0,.5]){c.save();c.translate(0,-18);c.rotate(a);c.beginPath();c.ellipse(0,-11,5,13,0,0,7);c.fill();c.restore()}c.fillStyle=an?voll:leer;c.beginPath();c.moveTo(-17,-14);c.quadraticCurveTo(0,-27,17,-14);c.lineTo(3,32);c.quadraticCurveTo(0,37,-3,32);c.closePath();c.fill();if(an){c.strokeStyle='#1c1917';c.stroke()}c.restore()}};
+ if(s.k==='runde'){T(s.t||'Runde',62,56);T(s.n+' von '+s.v,150,92,'#12633a');rueebli(252,'#ff7417','#d9caa4')}
+ else if(s.k==='last'){T('Letzte Runde',72,66);T(s.n+' von '+s.v,154,84,'#1c1917');rueebli(252,'#ffc629','#c9560a')}
+ else if(s.k==='vor'){T(String(s.v),120,150,'#12633a');T(s.v===1?'Runde':'Runden',240,74)}
+ else if(s.k==='zahl')T(String(s.n),166,230,'#d93829');
+ else if(s.k==='los')T('Los!',164,160);
+ else if(s.k==='ziel'){T('Ziel',70,62);T(s.n+'. Platz',190,120)}
+ else if(s.k==='um'){c.lineWidth=30;c.lineCap='round';c.strokeStyle=fg;c.beginPath();c.moveTo(316,196);c.lineTo(316,118);c.arc(256,118,60,0,Math.PI,true);c.lineTo(196,150);c.stroke();c.fillStyle=fg;c.beginPath();c.moveTo(146,146);c.lineTo(246,146);c.lineTo(196,206);c.fill();T('Umkehren',256,56)}
+ FO.tx.needsUpdate=true}
+/* Regie: was Fondue gerade tut. Am Ort in der Welt (Start, Rettung) oder neben der Strasse im Bild */
+function fondue(dt){const r=race,k=r.me,t=raceT(),o=r.fo||(r.fo={p:V(),s:0,lp:0,z:0,dr:0}),n=r.tr.n;if(FO.g.parent!==r.w.sc)r.w.sc.add(FO.g);
+ const f=k||r.order?.[0]||r.karts[0],L=Math.floor(f.dist/n)+1;let w=null,s=null,ort=null;
+ if(r.mode==='attract'){if(cur==='menu'&&VW()>=900)w='menu'}
+ else if(cur===null||cur==='pause'){
+  // Auslöser
+  if(t>0&&!f.fin&&L>o.lp){o.lp=L;if(L>=1&&L<=r.laps){o.z=t+(L===r.laps&&L>1?3.4:2.7);o.rs={k:L===r.laps&&L>1?'last':'runde',n:L,v:r.laps,t:k?'':'Spitze in Runde'}}}
+  if(k?.fin&&!o.fin){o.fin=1;o.z=t+3;o.rs={k:'ziel',n:k.rank}}
+  if(k&&k.frz>0&&t>0)o.re=t+.75;
+  if(k&&t<0)w='start';else if(k&&t<(o.re||0))w='rett';else if(k&&!k.fin&&r.wW)w='um';else if(t<(o.z||0))w='bild';else if(k&&t<1.6&&o.lp<1){w='bild';o.rs={k:'los'}}
+  s=w==='start'?(t<-3?{k:'vor',v:r.laps}:{k:'zahl',n:Math.ceil(-t)}):w==='um'?{k:'um'}:w==='bild'?o.rs:null}
+ const da=w!==null;if(da)o.w=w;const m=o.w,tn=Math.tan(cam.fov*Math.PI/360),d=4,klein=Math.min(1,cam.aspect/1.5);
+ const gr=m==='rett'?.95:m==='start'?.95:m==='menu'?tn*d*.3:tn*d*(m==='um'?.25:.205)*klein;
+ if(m==='start'||m==='rett'){ // in der Welt
+  if(m==='start'){if(!o.ort){r.tr.frame(k.u+7/r.tr.ds,F);o.ort=F.c.clone().addScaledVector(F.B,clamp(k.lat+3.6,-F.w,F.w)).addScaledVector(F.N,3.5)}foZ.copy(o.ort)}else foZ.copy(k.pos).addScaledVector(k.up,2.75);
+  if(!da)foZ.y+=6;if(o.s<.03||o.a!==1){if(o.s<.03){o.p.copy(foZ);o.p.y+=5}o.a=1}
+  o.p.lerp(foZ,damp(m==='rett'?16:7,dt));foP.copy(o.p)}
+ else{ // im Bild, rechts neben der Strasse über dem Horizont
+  foZ.set((m==='menu'?.5:m==='um'?0:.46)*tn*d*cam.aspect,(m==='menu'?.28:m==='um'?.58:.48)*tn*d,-d);if(!da)foZ.set(tn*d*cam.aspect*1.25,tn*d*1.3,-d);
+  if(o.s<.03)o.p.set(tn*d*cam.aspect*1.1,tn*d*1.4,-d);else if(o.a!==2)o.p.copy(FO.g.position).sub(cam.position).applyQuaternion(foI.copy(cam.quaternion).invert());o.a=2;
+  o.p.lerp(foZ,damp(da?7:4.5,dt));foP.copy(o.p).applyQuaternion(cam.quaternion).add(cam.position)}
+ o.s+=((da?1:0)-o.s)*damp(da?10:5,dt);FO.g.visible=o.s>.03;if(!FO.g.visible)return;
+ const c=clock(),v=foP.distanceTo(FO.g.position);FO.g.position.copy(foP);FO.g.scale.setScalar(gr*o.s);
+ if(m==='rett'){face.copy(k.fwd).negate();tmpA.crossVectors(k.up,face).normalize();M4.makeBasis(tmpA,k.up,face);FO.g.quaternion.setFromRotationMatrix(M4)}
+ else if(m==='start'){tmpB.copy(cam.position).sub(foP).setY(0).normalize();FO.g.quaternion.setFromUnitVectors(tmpC.set(0,0,1),tmpB)}else FO.g.quaternion.copy(cam.quaternion);
+ // Neues Schild: das Brett dreht sich einmal, in der Mitte wechselt der Text
+ const key=s?s.k+s.n+'/'+s.v:'';if(s&&key!==FO.key){FO.key=key;foSchild(s);o.dr=1}o.dr=Math.max(0,o.dr-dt*2.4);if(s)o.sb=1;else if(da)o.sb=0;
+ FO.brett.visible=!!o.sb;FO.tafel.rotation.y=-Math.PI*2*o.dr*o.dr;FO.brett.rotation.z=Math.sin(c*3.1)*.05;FO.faden.visible=m==='rett';FO.faden.scale.y=da?1:Math.max(.05,o.s*.5);
+ const jub=s?.k==='los'||s?.k==='ziel'||s?.k==='last';FO.kipp.position.y=Math.sin(c*2.7)*.06+(jub?Math.abs(Math.sin(c*8))*.12:0);FO.kipp.rotation.set(0,m==='menu'?Math.sin(c*.8)*.5-.3:0,Math.sin(c*2.1)*.06+(s?.k==='um'?Math.sin(c*14)*.09:0));
+ FO.augen.forEach(e=>e.scale.y=c%3.7<.13?.1:1);FO.mund.scale.y=s?.k==='um'||jub?.11+.02*Math.sin(c*16):.05+.045*Math.max(0,Math.sin(c*5)*Math.sin(c*1.3));FO.gabeln.forEach((g,i)=>g.rotation.z=(i?-1:1)*(.55+Math.sin(c*(jub?13:2.4)+i)*(jub?.22:.05)));
+ FO.rec.visible=c%1<.5;const fl=1+.25*Math.sin(c*23);FO.feuer.scale.set(.13,.26*fl,.13)}
+
 /* ================= ONLINE: PeerJS, direkte Verbindung der Browser =================
    Jeder rechnet sein eigenes Kart. Der Raumersteller rechnet die Bots und leitet weiter. */
 const PRE='rueebli-rally-v1-';
@@ -725,7 +800,7 @@ const myChar=()=>cleanChar(store.get('me',CHARS[0]));
 function bots(n,skip){const a=CHARS.filter(c=>!skip.includes(c.n)).sort(()=>Math.random()-.5);return Array.from({length:n},(_,i)=>{const c=a[i%a.length];return{id:'b'+i,name:c.n,ch:c,bot:true}})}
 function attract(){const T=TRACKS[attract.n?Math.floor(Math.random()*TRACKS.length):0];attract.n=1;startRace({track:cleanTrack(T),laps:99,cls:1,t0:clock()-1,grid:bots(8,[])},'attract');const r=race;for(let i=0;i<220;i++){simulate(1/30);r.karts.forEach(k=>k.ev.length=0)}$('hud').hidden=true;$('tc').hidden=true;layout()}
 let lastCfg=null,selT=0;
-function begin(cfg,mode){for(const k of['s','d','b','i'])touch[k]=k==='s'?0:false;lastCfg=cfg;paused=0;startRace(cfg,mode);show(null);$('msg').textContent='';$('sub').textContent=ROT?'Handy quer halten':cfg.watch?'Livestream':cfg.track.name;$('rank').hidden=$('item').hidden=!race.me;$('start').hidden=true;hudItem='?';drawMapBase();snd.vor(songOf(cfg));snd.vor('ziel')}
+function begin(cfg,mode){for(const k of['s','d','b','i'])touch[k]=k==='s'?0:false;lastCfg=cfg;paused=0;startRace(cfg,mode);show(null);$('msg').textContent='';$('sub').textContent=ROT?'Handy quer halten':cfg.watch?'Fondue TV, live':cfg.track.name;$('rank').hidden=$('item').hidden=!race.me;$('start').hidden=true;hudItem='?';drawMapBase();snd.vor(songOf(cfg));snd.vor('ziel')}
 function soloStart(track,test){const c=myChar(),g=[...bots(test?3:+$('bots').value,[c.n]),{id:'me',name:c.n,ch:c,bot:false}];begin({track:cleanTrack(track),laps:+$('laps').value,cls:+$('cls').value,phys:{...myP},grid:g,test},'solo')}
 /* Mehr Einträge als Platz: blättern statt scrollen */
 function seiten(el,L,per,on,make){const n=Math.ceil(L.length/per)||1;el._p=clamp(el._p??Math.floor(Math.max(0,on)/per),0,n-1);const pg=(d,s)=>{const b=document.createElement('button');b.className='rund blatt';b.innerHTML=Symbol64(s);b.setAttribute('aria-label',d<0?'Vorherige':'Weitere');b.onclick=()=>{el._p=mod(el._p+d,n);seiten(el,L,per,on,make)};return b};
@@ -812,8 +887,8 @@ function hud(){const r=race,k=r.me,t=raceT(),f=k||r.focus||r.karts[0];const set=
  r.order.forEach((o,i)=>{if(o.rowI!==i){o.rowI=i;o.be.style.transform=`translateY(${i*(VH()<=480?25:29)}px)`;o.be.firstChild.textContent=i+1}if(o.rowF!==(o===f)){o.rowF=o===f;o.be.className=o.rowF?'me':''}});
  const cd=Math.ceil(-t),S=$('start'),gate=n=>{r.cd=n;S.hidden=false;S.className='c'+n;const b=S.lastElementChild,c=b.cloneNode();c.textContent=n||'Los!';b.replaceWith(c);fx(n?'count':'go')};
  $('item').style.visibility=t<1.2||!(k?.item||k?.roll>0)?'hidden':'';
- S.classList.toggle('gas',t<0&&inp.gas);if(t<0){if(cd<=3&&r.cd!==cd){gate(cd);set('msg','')}}else if(t<1.2){if(r.cd!==0){gate(0);set('sub','')}if(t>.7)S.classList.add('weg')}else{S.hidden=true;if(k&&!k.fin){const w=k.fwd.dot(r.tr.T[Math.floor(k.u)%r.tr.n])<-.3&&k.v>4;if(w&&t-(r.wT??-9)>1.6){r.wT=t;fx('wrongway')}set('msg',w?'Falsche Richtung':'');
-  const L=Math.floor(k.dist/r.tr.n)+1;if(L>(r.lp||1)){r.lp=L;if(L===r.laps){r.ll=1;r.lt=t;snd.duck(1.2);fx('lastlap')}else if(L<r.laps)fx('lap')}if(r.lt&&t-r.lt<2.2)set('msg','Letzte Runde!');set('sub',k.item&&t-(r.hintT??-9)<3.5?r.hint:'')}else set('msg',k?.fin&&t-k.fin<3?'Ziel!':'')}
+ S.classList.toggle('gas',t<0&&inp.gas);if(t<0){if(cd<=3&&r.cd!==cd){gate(cd);set('msg','')}}else if(t<1.2){if(r.cd!==0){gate(0);set('sub','')}if(t>.7)S.classList.add('weg')}else{S.hidden=true;if(k&&!k.fin){const w=k.fwd.dot(r.tr.T[Math.floor(k.u)%r.tr.n])<-.3&&k.v>4;if(w&&t-(r.wT??-9)>1.6){r.wT=t;fx('wrongway')}r.wW=w;set('msg','');
+  const L=Math.floor(k.dist/r.tr.n)+1;if(L>(r.lp||1)){r.lp=L;if(L===r.laps){r.ll=1;r.lt=t;snd.duck(1.2);fx('lastlap')}else if(L<r.laps)fx('lap')}set('sub',k.item&&t-(r.hintT??-9)<3.5?r.hint:'')}else{set('msg',k?.fin&&t-k.fin<3?'Ziel!':'');if(k)set('sub','')}}
  mx.clearRect(0,0,312,312);mx.lineJoin='round';for(const[w,c]of[[20,'#1c1917'],[11,'#fff8e6']]){mx.lineWidth=w;mx.strokeStyle=c;mx.beginPath();r.tr.C.forEach((p,i)=>i%3||mx.lineTo(p.x*mapB.s+mapB.x,p.z*mapB.s+mapB.y));mx.closePath();mx.stroke()}
  for(const o of[...r.order].reverse()){mx.fillStyle=o.ch.k1;mx.strokeStyle=o===f?'#ff7417':'#1c1917';mx.lineWidth=o===f?6:4;mx.beginPath();mx.arc(o.pos.x*mapB.s+mapB.x,o.pos.z*mapB.s+mapB.y,o===f?12:8,0,7);mx.fill();mx.stroke()}
  if(k?.fin&&r.showRes&&t>r.showRes&&cur===null){r.showRes=0;show('res')}if(cur==='res'&&(r.rt=(r.rt||0)+1)%15===1)drawRes();award()}
@@ -845,9 +920,9 @@ function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)
  // Auflösung automatisch senken, wenn es ruckelt
  acc+=raw;if(++cnt===90){const a=acc/90;cnt=0;acc=0;if(a>.0215&&a<.5){if(pxr>.62){pxr=Math.max(.6,pxr*.8);size()}else ren.shadowMap.enabled=false}}}
 let manual=false;
-function draw(dt){advance(dt);if(!race)return;if(!paused)camera(dt);race.w.tick(paused?0:dt,clock(),(race.focus||race.karts[0]).pos);if(race.mode!=='attract'&&!$('hud').hidden)hud();const k=race.me;snd.loops(k,!!k&&!paused&&cur===null&&!k.fin,inp.gas,raceT()<0);ren.render(race.w.sc,cam)}
+function draw(dt){advance(dt);if(!race)return;if(!paused)camera(dt);fondue(paused?0:dt);race.w.tick(paused?0:dt,clock(),(race.focus||race.karts[0]).pos);if(race.mode!=='attract'&&!$('hud').hidden)hud();const k=race.me;snd.loops(k,!!k&&!paused&&cur===null&&!k.fin,inp.gas,raceT()<0);ren.render(race.w.sc,cam)}
 setInterval(()=>{if(document.hidden&&race?.mode==='net'&&net.role){const n=performance.now(),dt=clamp((n-last)/1000,.001,1.2);last=n;advance(dt);award()}},50);
-window.__rr={PAD,gameEvent,cleanTrack,lobby,pollPad,snd,musik,openSet,get cur(){return cur},get race(){return race},net,THREE,cam,simulate,raceT,begin,soloStart,TRACKS,Track,cleanTrack,Kart,botInput,draw,show,get P(){return P},frameOnce:draw,stop(){manual=true},inp,keys,ren};
+window.__rr={PAD,recv,FO,gameEvent,cleanTrack,lobby,pollPad,snd,musik,openSet,get cur(){return cur},get race(){return race},net,THREE,cam,simulate,raceT,begin,soloStart,TRACKS,Track,cleanTrack,Kart,botInput,draw,show,get P(){return P},frameOnce:draw,stop(){manual=true},inp,keys,ren};
 attract();if(q.get('raum')){show('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else show('menu');
 requestAnimationFrame(frame);
 </script></body></html>
