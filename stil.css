@@ -150,7 +150,9 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 
 /* ---------- Handy hochkant: nur Menüs, das Rennen dreht sich quer ---------- */
 .hoch #menu .links{width:100%;margin:auto 0 0}.hoch .logo{font-size:15vw}
-.hoch #solo .karten{flex-wrap:wrap}.hoch #solo .karte{flex:1 1 40%;max-width:none}.hoch .karten .blatt{flex:1 1 40%;border-radius:10px}.hoch .leiste{align-self:stretch}.hoch .leiste .feld{flex:1 1 100%}.hoch .leiste .p{width:100%}
+.hoch #solo .karten{flex-wrap:wrap}.hoch #solo .karte{flex:1 1 40%;max-width:none}.hoch .karten .blatt{flex:1 1 40%;border-radius:10px;order:1;height:38px}.hoch #solo .karten:has(.blatt) .karte svg{height:clamp(34px,calc(26vh - 134px),92px)}.hoch .leiste{align-self:stretch}.hoch .leiste .feld{flex:1 1 100%}.hoch .leiste .p{width:100%}
+@media (orientation:portrait) and (max-height:780px){.hoch #solo{gap:9px}.hoch #solo .leiste{gap:8px;padding-top:12px}.hoch #solo .leiste .feld{display:grid;grid-template-columns:62px 1fr;align-items:center}}
+@media (orientation:portrait) and (max-height:620px){.hoch #solo .karte small{display:none}.hoch #solo .kopf h2{padding:8px 13px;font-size:18px}.hoch #solo .seg button{min-height:32px}}
 .hoch #net .g2,.hoch #lobby .zwei{grid-template-columns:1fr}.hoch #lobby .kopf{flex-wrap:wrap}
 .hoch #chars .tafel{width:100%;margin:auto 0 0}
 .hoch #set .reiter{flex-wrap:wrap}.hoch #set .tafel{height:auto;min-height:min(560px,100%)}.hoch #kb,.hoch #labs,.hoch #s-tipps{grid-template-columns:1fr}.hoch #s-fahr{grid-template-columns:1fr;gap:12px}.hoch #labg{grid-template-columns:repeat(3,1fr)}.hoch #labg .wahl{justify-content:center}.hoch .regler{grid-template-columns:auto 1fr 46px}.hoch .regler input{grid-column:1/-1;grid-row:2}
