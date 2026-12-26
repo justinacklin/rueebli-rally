@@ -34,4 +34,6 @@ import chip from'./chip.js?v=1';
 import zoo from'./zoo.js?v=1';
 import orchester from'./orchester.js?v=1';
 import wasch from'./wasch.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars,stadion,chip,zoo,orchester,wasch];
+import labor from'./labor.js?v=1';
+import kanal from'./kanal.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars,stadion,chip,zoo,orchester,wasch,labor,kanal];
