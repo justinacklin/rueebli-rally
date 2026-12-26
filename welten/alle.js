@@ -16,4 +16,5 @@ import kaefer from'./kaefer.js?v=2';
 import wolken from'./wolken.js?v=2';
 import arena from'./arena.js?v=2';
 import gold from'./gold.js?v=2';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold];
+import weihnacht from'./weihnacht.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht];
