@@ -16,7 +16,7 @@ export default{id:'chilbi2',statt:'chilbi',thema_alt:'chilbi',lied:'chilbi',name
  thema:{n:'Chilbi Platz',unten:'#8a5a30',top:'#2456c8',bot:'#ffc98a',fog:'#f3cfa8',ground:'#7fae4c',ground2:'#a9c65c',sh:'#c98a52',road:'#6e6872',line:'#fff2c9',kerb:['#d93829','#fff8e6'],wall:['#ffc629','#d93829'],sun:'#ffdba0',si:2.7,ai:1.6,am:'#e8e4ff',ag:'#b0885a',leucht:[.6,.78]},
  zone:u=>u>.12&&u<.385?HOLZ:u>.45&&u<.479?ROHR:null,
  rand:'holz',fein:150,nebel:[180,820],nass:.2,gras:1,damm:4,pfeiler:(c,u)=>u<.1||u>.5,pfeilfarbe:0xfff8e6,
- luft:{f:['#ff7417','#ffc629','#2589c8','#b8e04a','#d93829'],n:20},fontaene:['#ff7417','#ffc629','#2589c8','#b8e04a'],falle:['#3f8f3a','#b8e04a','#ff9a3c'],teller:['#d93829','#fff8e6','#ffc629'],staub:['#ffd23d','#fff8e6','#d93829'],
+ luft:{f:['#ff7417','#ffc629','#2589c8','#b8e04a','#d93829'],n:20,v:-1.7,g:.2},fontaene:['#ff7417','#ffc629','#2589c8','#b8e04a'],falle:['#3f8f3a','#b8e04a','#ff9a3c'],teller:['#d93829','#fff8e6','#ffc629'],staub:['#ffd23d','#fff8e6','#d93829'],
  boden:(x,z,dd)=>1.2+rausch(x*.01,z*.01)*.5+Math.min(70,dd*.2),
  grund(x,y,z,c,rand){if(Math.hypot(x-40,(z-40)*1.1)<300&&y<4){const f=(Math.floor(x/14)+Math.floor(z/14))&1;c.set(f?'#d9b98a':'#cfa874').offsetHSL(0,0,(rand()-.5)*.03);return'sand'}return'gras'},
  // Hau den Lukas: ein Riesenhammer schlägt auf die Strasse

@@ -114,11 +114,13 @@ import dino from'./welten/dino.js?v=1';
 import schloss from'./welten/schloss.js?v=1';
 import vulkan from'./welten/vulkan.js?v=1';import tief from'./welten/tief.js?v=1';
 // Neu gebaute alte Strecken
-import chilbi2 from'./welten/chilbi2.js?v=1';
+import chilbi2 from'./welten/chilbi2.js?v=2';
+import eis2 from'./welten/eis2.js?v=1';
+const UMBAU=[chilbi2,eis2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
 const NEU=[vulkan,tief,dino,schloss];
-const WELT={};for(const w of[chilbi2,...NEU]){WELT[w.id]=w}
+const WELT={};for(const w of[...UMBAU,...NEU]){WELT[w.id]=w}
 const $=i=>document.getElementById(i), clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), mod=(a,n)=>((a%n)+n)%n, damp=(r,dt)=>1-Math.exp(-r*dt);
 /* Grösse der Spielfläche. ROT: Handy ist hochkant, das Rennen wird um 90 Grad gedreht gezeichnet */
@@ -844,7 +846,7 @@ function buildEreignisse(tr,sc,parts){const th=tr.d.theme,F0=newF(),B0=new THREE
    for(const s of[-1,1]){b.als('metall').add(G.box,FK[1],s*w,.5,v*KL/2,.4,1,KL);b.als('fels').add(G.cyl,FK[2],s*(w+1.1),-.2,0,2.1,.9,2.1,0,0,Math.PI/2)}for(let y=1;y<4;y++)b.als(null).add(G.box,'#fff8e6',0,.01,v*(y*KL/4),.34,.04,1.6);mesh(b,g);setz(g,f,0,0);return[g,g.quaternion.clone(),v]}),lm=[false,true].map(x=>{const m=new THREE.Mesh(G.sph,new THREE.MeshBasicMaterial({color:'#ff3b20'}));m.scale.setScalar(.7);sc.add(m);m.position.copy(fa.c).addScaledVector(fa.B,(x?1:-1)*(w+1)).addScaledVector(fa.N,4.6).addScaledVector(fa.T,-3);const q=mesh(new Bake().als('metall').add(G.cyl8,FK[2],0,-2.6,0,.18,5.2,.18),sc);q.position.copy(m.position);return m});let auf=false;
   tick.push((dt,t)=>{const a=klappAt(z,t),p=mod(t+z.o,KT);for(const[g,q,v]of fl)g.quaternion.copy(q).multiply(Q0.setFromAxisAngle(P0.set(1,0,0),-v*a));const an=p>6.6;lm.forEach((m,i)=>m.material.color.set(an&&Math.sin(t*12+i*3.1)>0?'#ff3b20':an?'#3a1210':'#46d86a'));if(p>8&&p<9!==auf){auf=!auf;if(auf&&nah2(fa.c))fx('land',nah(fa.c))}})}
  // Lawine: Schneebrocken und Staub rollen quer über die Strasse
- for(const l of tr.lawinen){const N=90,im=new THREE.InstancedMesh(G.lo,stoff({color:'#ffffff',vertexColors:false}),N),Z=Array.from({length:N},(_,i)=>({d:(i*.618%1)*l.l,o:(i*.382%1),r:1+(i*.77%1)*1.5}));im.geometry=G.lo.clone();im.geometry.setAttribute('mt',new THREE.Float32BufferAttribute(new Float32Array(im.geometry.attributes.position.count).fill(ART.schnee),1));im.frustumCulled=false;im.castShadow=true;sc.add(im);const M=new THREE.Matrix4(),f0=tr.frame(l.u,newF()),mi=tr.frame(l.u+l.l/2/tr.ds,newF()).c.clone();let zu=false;
+ for(const l of tr.lawinen){const N=150,im=new THREE.InstancedMesh(G.lo,stoff({color:'#ffffff',vertexColors:false}),N),Z=Array.from({length:N},(_,i)=>({d:(i*.618%1)*l.l,o:(i*.382%1),r:1+(i*.77%1)*1.5}));im.geometry=G.lo.clone();im.geometry.setAttribute('mt',new THREE.Float32BufferAttribute(new Float32Array(im.geometry.attributes.position.count).fill(ART.schnee),1));im.frustumCulled=false;im.castShadow=true;sc.add(im);const M=new THREE.Matrix4(),f0=tr.frame(l.u,newF()),mi=tr.frame(l.u+l.l/2/tr.ds,newF()).c.clone();let zu=false;
   const FL=Z.map(z=>tr.frame(l.u+z.d/tr.ds,newF()));
   tick.push((dt,t)=>{const q=lawAt(l,t),an=q.h<l.w+14&&q.v>-l.w-26;im.visible=an&&mi.distanceToSquared(cam.position)<90000;const k=race?.me;if(q.warn&&!zu&&k&&t>0){const d=mod(l.u-k.u,tr.n)*tr.ds;if(d<150||d>tr.L-l.l){race.ruf='Lawine!';race.rufT=raceT();race.shake=Math.max(race.shake,.4);fx('land',.8)}}zu=q.warn;if(!im.visible)return;
    Z.forEach((z,i)=>{const x=q.v-z.o*(q.v-q.h),f=FL[i],aus=Math.max(0,Math.abs(x)-l.w),s=z.r*clamp(1-aus/14);P0.copy(f.c).addScaledVector(f.B,-l.sg*x).addScaledVector(f.N,z.r*.35+Math.abs(Math.sin(t*5+i))*.7+(x<0?aus*.35:-aus*.3));im.setMatrixAt(i,M.compose(P0,Q0.setFromAxisAngle(f.T,l.sg*x*.6+i),P1.setScalar(Math.max(.01,s))));if(dt>0&&Math.random()<dt*3)parts.emit(P0.x,P0.y+1,P0.z,rnd(3,-3),rnd(6,2),rnd(3,-3),rnd(1.2,.6),rnd(2.6,1),'#ffffff',4)});im.instanceMatrix.needsUpdate=true})}
