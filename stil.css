@@ -75,12 +75,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 .farben{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 #set .tafel{height:min(440px,100%);grid-template-rows:auto 1fr}
 #s-ton{display:grid;gap:18px;align-content:center;max-width:480px;width:100%;margin:0 auto}
-.regler{display:grid;grid-template-columns:auto 110px 1fr 46px;gap:12px;align-items:center;font-size:17px;font-weight:800}.regler output,#labs output{font:800 17px/1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.regler{display:grid;grid-template-columns:auto 110px 1fr 46px;gap:12px;align-items:center;font-size:17px;font-weight:800}.regler output{font:800 17px/1 "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
 #s-tasten{display:grid;gap:8px;align-content:start}
 #kb{display:grid;grid-template-columns:1fr 1fr;gap:5px 22px}#kb div{display:grid;grid-template-columns:1fr 82px 82px;gap:6px;align-items:center;font-size:14px;font-weight:700}
 #kb button{min-height:34px;padding:2px 4px;font-size:13px;border-radius:7px;box-shadow:0 2px 0 var(--tinte);overflow:hidden}#kb button.leer{background:var(--sand);opacity:.7}#kb button.wart{background:var(--gold);animation:wart .5s infinite alternate}@keyframes wart{to{background:var(--creme)}}
-#s-fahr{display:grid;grid-template-columns:128px 1fr;gap:18px}#labg{display:grid;gap:7px;align-content:start}#labg .wahl{justify-content:flex-start}#labg hr{border:0;margin:0}#labg .leise{min-height:32px;font-size:13px;box-shadow:0 2px 0 var(--tinte);background:none}
-#labs{display:grid;grid-template-columns:1fr 1fr;gap:6px 22px;align-content:start}#labs label{display:grid;grid-template-columns:1fr auto;font-size:13px;font-weight:700;line-height:1.2;align-content:start}#labs input{grid-column:1/-1;height:26px}
 #s-tipps{display:grid;grid-template-columns:1fr 1fr;gap:9px 26px;align-content:start;font-size:14px;line-height:1.3}#s-tipps b{display:block;color:var(--tanne);font-weight:800}
 #pause .tafel{margin:auto;width:min(460px,100%);text-align:center}#pause h2{font-size:28px}.zwei2{display:grid;grid-template-columns:1fr 1fr;gap:10px}[data-ton]:not(.on),#sTipp:not(.on){opacity:.75}#s-ton .reihe{flex-wrap:wrap}.drei{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.drei button{flex-direction:column;gap:3px;padding:8px 4px;font-size:14px}
 #res .tafel{margin:auto 0 0 auto;width:min(620px,100%)}#rb{overflow:hidden;display:grid;grid-template-rows:repeat(4,auto);grid-auto-flow:column;grid-auto-columns:1fr;gap:5px 12px}
@@ -142,7 +140,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 .low #menu .links{gap:10px;width:330px}.low .logo{font-size:32px;padding:8px 16px 14px;margin-bottom:6px}.low .logo br{display:none}.low #menu .links>button{min-height:46px;font-size:16px}.low #menu .links>.p{min-height:54px;font-size:18px}
 .low #solo{gap:10px}.low .karten{gap:9px}.low .karte{font-size:13px}.low .karte svg{height:78px}.low #solo .kopf h2{padding:9px 13px}.low .leiste{gap:8px 12px}
 .low .seg button{min-height:34px;padding:2px 9px;font-size:13px}.low .wahl{min-height:34px;font-size:13px}.low input[type=text],.low select{min-height:38px}
-.low #lp div{padding:2px 9px;font-size:14px}.low #kb button{min-height:30px}.low #kb{gap:4px 20px}.low #s-tipps{font-size:13px;line-height:1.22;gap:6px 22px}.low #labs{gap:3px 20px}.low #labs input{height:23px}.low #labg{gap:5px}.low #labg .wahl{min-height:29px;padding:1px 10px}.low #labg .leise{min-height:25px;padding:1px 6px;font-size:12px}
+.low #lp div{padding:2px 9px;font-size:14px}.low #kb button{min-height:30px}.low #kb{gap:4px 20px}.low #s-tipps{font-size:13px;line-height:1.22;gap:6px 22px}
 .low #coins{right:calc(140px + var(--sr));top:calc(9px + var(--st));height:38px}.touch:not(.low) #coins{right:calc(148px + var(--sr))}.low .viele{grid-template-columns:1fr 1fr}.low .viele div{padding:2px 6px!important;font-size:12px!important}.low #c-bau{gap:7px!important}.low #c-bau .g2{gap:7px 10px}.low #c-bau input,.low #c-bau select{min-height:34px;padding:2px 8px}.low #c-bau input[type=color]{height:30px;min-height:0;padding:1px}.low #cfuss button{padding:4px 9px;font-size:14px}.low #start{width:180px;margin-left:-90px}
 .low #rank{font-size:52px}.low.touch #rank{font-size:42px;top:68px}.low #item{width:70px;height:70px;margin-left:-35px;top:8px}.low #item svg{width:50px;height:50px}.low #tl,.low #pbtn{top:9px}.low #tl{left:66px;height:38px;gap:6px}.low .schild{font-size:18px}.low #board{top:62px}.low #board div{height:23px;font-size:13px}.low #map{top:8px;right:10px;width:118px;height:118px}.low #sub{top:84px;font-size:13px;padding:2px 11px;white-space:nowrap}.low #msg{top:38%}
 .low #start{padding:7px 0 6px}.low #start i{width:26px;height:26px}.low #start b{font-size:42px;padding:4px 0 6px}.low #start.c0 b{font-size:38px}
@@ -155,7 +153,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 @media (orientation:portrait) and (max-height:620px){.hoch #solo .karte small{display:none}.hoch #solo .kopf h2{padding:8px 13px;font-size:18px}.hoch #solo .seg button{min-height:32px}}
 .hoch #net .g2,.hoch #lobby .zwei{grid-template-columns:1fr}.hoch #lobby .kopf{flex-wrap:wrap}
 .hoch #chars .tafel{width:100%;margin:auto 0 0}
-.hoch #set .reiter{flex-wrap:wrap}.hoch #set .tafel{height:auto;min-height:min(560px,100%)}.hoch #kb,.hoch #labs,.hoch #s-tipps{grid-template-columns:1fr}.hoch #s-fahr{grid-template-columns:1fr;gap:12px}.hoch #labg{grid-template-columns:repeat(3,1fr)}.hoch #labg .wahl{justify-content:center}.hoch .regler{grid-template-columns:auto 1fr 46px}.hoch .regler input{grid-column:1/-1;grid-row:2}
+.hoch #set .reiter{flex-wrap:wrap}.hoch #set .tafel{height:auto;min-height:min(560px,100%)}.hoch #kb,.hoch #s-tipps{grid-template-columns:1fr}.hoch .regler{grid-template-columns:auto 1fr 46px}.hoch .regler input{grid-column:1/-1;grid-row:2}
 .hoch .karte svg{height:92px}.hoch #cfuss{flex-wrap:wrap}.hoch #cfuss .p{flex-basis:100%}.hoch .viele{grid-template-columns:1fr 1fr}.hoch .viele div{font-size:13px}.hoch #go2{font-size:15px;padding:6px 8px}
 .hoch #rb{grid-template-rows:none;grid-auto-flow:row}
 
