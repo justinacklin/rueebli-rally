@@ -24,4 +24,5 @@ import airport from'./airport.js?v=1';
 import wikinger from'./wikinger.js?v=1';
 import bagger from'./bagger.js?v=1';
 import biblio from'./biblio.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio];
+import flipper from'./flipper.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper];
