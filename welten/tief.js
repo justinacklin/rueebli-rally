@@ -1,6 +1,6 @@
 /* Rüeblantis: versunkene Stadt. Durch die Tempelallee, im Riesenstrudel hinunter, durch ein Walskelett und mit der Strömung über den Tiefseegraben.
    Unter Wasser fallen Sprünge langsam (sprung) */
-import{bogen,rausch,hash}from'./kit.js?v=1';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const MAR='#ece6d2',MA2='#cfd6c4',ALG='#4f9c7a',GOLD='#ffc23d';
 export default{id:'tief',name:'Rüeblantis',band:'#2fd6c8',
  pts:[[0,6,40,12,0,0],[0,6,-20,12,0,0],[0,7,-80,12,0,0],...bogen(60,-130,60,180,300,5,8,22,12,8,14),[150,30,-147,11,4,0],[196,38,-121,11,14,0],...bogen(209,-41,62,306,750,12,45,9,11,40,40,46),[215,6,40,11,8,0],[178,7,115,11,0,0],[152,12,176,11,0,0],[120,8,250,12,0,0],[94,6,304,12,10,0],[54,6,338,12,14,0],[0,7,348,12,14,0],[-52,9,332,12,14,0],[-92,10,292,12,12,0],...bogen(-60,180,50,180,270,4,9,7,11,12,12),...bogen(-50,80,50,90,0,4,7,6,11,-12,-6)],

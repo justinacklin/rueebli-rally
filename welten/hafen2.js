@@ -1,6 +1,6 @@
 /* Neon Hafen: Regennacht zwischen Leuchtreklamen, über die Klappbrücke zum Containerkai, senkrecht am Rumpf eines Frachters entlang,
    übers Deck, im Gleitflug um den Leuchtturm und auf der Hochstrasse mitten durch einen Wolkenkratzer */
-import{bogen,hash}from'./kit.js?v=1';
+import{bogen,hash}from'./kit.js?v=3';
 const STADT={road:'#4a4d70',line:'#ffd977',sh:'#4d5488',kerb:['#ff5fa2','#38e8ff'],wall:['#ff5fa2','#5a3fd0'],neon:1},KAI={road:'#5d6080',line:'#ffc629',sh:'#6a6f86',kerb:['#ffc629','#22252b'],wall:['#ffc629','#2b3357'],strasse:'nass'},RUMPF={road:'#31406e',line:'#38e8ff',sh:'#8e2438',kerb:['#38e8ff','#f3f0ff'],wall:['#38e8ff','#c93a4e'],rand:'lack',strasse:'bande',neon:1},DECK={road:'#3f6f7a',line:'#fff3dc',sh:'#8e2438',kerb:['#f3f0ff','#d93829'],wall:['#f3f0ff','#d93829'],rand:'lack',strasse:'bande'},HOCH={road:'#46407a',line:'#7dffb0',sh:'#3a3468',kerb:['#7dffb0','#b45cff'],wall:['#b45cff','#7dffb0'],neon:1,rand:'bande'};
 const wasser=(x,z)=>Math.abs(z-15)<13||(x>20&&z>-138&&z<282)||(x>140&&z>-138);
 const WORTE=['RÜEBLI','FONDUE','GRÜEZI','RÖSTI','KARAOKE','NUDLE','ZNÜNI','KINO','HOTEL','FISCH','24 H','DISCO'],NF=['#ff5fa2','#38e8ff','#ffd23d','#7dffb0','#c45cff','#ff7a3c'];

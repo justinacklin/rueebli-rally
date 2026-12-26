@@ -1,6 +1,6 @@
 /* Gotthard Express: goldener Bergherbst und überall Züge. Bahnhofshalle, Kehren, Steinviadukt über der Schlucht,
    Kehrtunnel, Flug über das Tal und zurück durch den Güterbahnhof. Der rote Express fährt eine eigene Runde aussen herum */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const RO='#d8302a',R2='#a81f1f',CR='#fff3dc',ST='#8f8a8c',S2='#a8a29e',S3='#76727a',AN='#33363f',GO='#ffb42e',OR='#f07a1e',ME='#b8bec8',HO='#7a4e30';
 const RAIL=[[-280,16,-60],[-280,16,60],[-260,16.5,162],[-205,17,223],[-60,17,224],[80,17,224],[172,17,212],[212,17,150],[216,20,50],[218,28,-40],[217,34,-130],[180,37,-212],[70,35,-228],[-60,26,-228],[-180,18,-226],[-262,14.5,-168]];
 const rn=(()=>{const p=[],n=RAIL.length;for(let i=0;i<n;i++){const[a,b,c,d]=[-1,0,1,2].map(j=>RAIL[(i+j+n)%n]);for(let k=0;k<8;k++){const t=k/8;p.push([0,1,2].map(e=>.5*(2*b[e]+(c[e]-a[e])*t+(2*a[e]-5*b[e]+4*c[e]-d[e])*t*t+(3*b[e]-a[e]-3*c[e]+d[e])*t*t*t)))}}return p})();

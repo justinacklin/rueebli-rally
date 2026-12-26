@@ -1,6 +1,6 @@
 /* Chilbi Chaos: über die Drehscheibe auf die Holzachterbahn, kopfüber durch den Korkenzieher, durchs Riesenrad ohne Nabe
    und mit der Rüeblikanone quer über den Festplatz. Ein Achterbahnzug fährt nebenher, der Hau den Lukas schlägt auf die Strasse */
-import{bogen,hash,rausch}from'./kit.js?v=1';
+import{bogen,hash,rausch}from'./kit.js?v=3';
 const HOLZ={road:'#b98552',line:'#fff3dc',sh:'#8a5a30',kerb:['#d93829','#ffc629'],wall:['#fff3dc','#d93829'],strasse:'holz',rand:'holz'},ROHR={road:'#3a4f9c',line:'#ffc629',strasse:'bande'};
 const BUNT=['#ff7417','#fff8e6','#d93829','#ffc629','#2589c8','#b8e04a','#ff5fa2'];
 

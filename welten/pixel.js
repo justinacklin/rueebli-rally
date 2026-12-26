@@ -1,6 +1,6 @@
 /* Pixel Piste: alles aus Würfeln. Vier Level mit eigenen Farben, einmal kopfüber, fallende Blöcke,
    eine Würfelschlange und Blöcke, die sich neben der Strasse aufbauen, sobald man kommt */
-import{bogen,hash}from'./kit.js?v=2';
+import{bogen,hash}from'./kit.js?v=3';
 const L1=['#3fd05a','#2fa84a','#7a4a2a','#a8683c'],L2=['#ff5a2a','#ffb52e','#5a1f2a','#8a2f3a'],L3=['#3ad0ff','#5a7aff','#2a3a8a','#c8f4ff'],L4=['#ff4fc8','#a05cff','#4a2a8a','#ffd0f4'];
 const LV=q=>q<.17?0:q<.38?2:q<.7?1:3,FA=[L1,L2,L3,L4];
 /* Bild aus Zeichen: jede Zeile ein String, Farben über Tabelle */

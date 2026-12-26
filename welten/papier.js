@@ -1,6 +1,6 @@
 /* Kritzelheft: alles ist von Hand gezeichnet. Weisses Häuschenpapier, schwarze Umrisse, Wachsmalfarben.
    Die Kulissen klappen auf wie in einem Bilderbuch, dazu eine Papierrolle mit Schraube und ein Flug neben dem Papierflieger */
-import{bogen,hash}from'./kit.js?v=2';
+import{bogen,hash}from'./kit.js?v=3';
 const T='#23263a',RO='#ff5a5a',GE='#ffd23d',GR='#5fc26a',BL='#4a8af0',OR='#ff8f3a',LI='#b07af0',PA='#fffdf6',LB='#a8d8ff';
 export default{id:'papier',name:'Kritzelheft',band:'#4a8af0',
  pts:[[0,6,170,12,0,0],[0,6,110,12,0,0],[0,6,60,12,0,0],[0,7,10,12,0,0],...bogen(60,-40,60,180,270,4,8,12,12,14,12),[115,16,-101,12,0,0],...bogen(170,-160,60,90,0,4,20,23,12,-14,-14),[231,25,-205,12,-4,0],...bogen(170,-250,60,0,-90,4,27,31,12,-14,-12),[115,34,-310,12,0,0],[70,36,-310,11,10,0],[30,38,-310,11,95,0],[-10,39,-310,11,180,0],[-50,40,-310,11,265,0],[-90,41,-310,11,350,0],[-135,42,-310,11,360,0],...bogen(-190,-250,60,-90,-180,4,42,42,12,348,348),[-250,38,-195,12,360,0],[-250,24,-135,12,360,0],[-250,11,-75,12,360,0],...bogen(-190,-30,60,180,90,4,9,8,12,346,348),...bogen(-140,90,60,-90,0,4,8,7,12,372,374),[-80,6,140,12,360,0],[-81,6,190,12,360,0],...bogen(-40,240,41,180,0,6,6,6,12,345,346)],

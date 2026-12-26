@@ -1,6 +1,6 @@
 /* Luftschloss: weit über den Wolken. Schwebende Inseln, ein goldenes Schloss, Heissluftballone und ein
    Rüeblizeppelin, um den sich die Bahn einmal ganz herumschraubt. Danach durchs Gewitter und im Gleitflug hinunter */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const WE='#ffffff',GO='#ffc83a',G2='#e09a1f',BL='#6fa8f0',RO='#ff6f8f',OR='#ff8a2a',GR='#7fcf5a',ST='#c8bcd8',S2='#a898c4',LI='#b89af0',AN='#3a3f5a';
 const ZX=5,ZY=32,ZZ=-250;
 export default{id:'wolken',name:'Luftschloss',band:'#ffc83a',

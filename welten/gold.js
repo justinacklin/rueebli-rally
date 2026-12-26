@@ -1,6 +1,6 @@
 /* Goldrausch Canyon: Westernstadt, Holzbrücke über die Schlucht, durch die Goldmine und im Gleitflug
    zwischen roten Felswänden zurück. Loren rattern, das Windrad dreht und ein Gleis läuft neben der Bahn */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const F1='#c8572e',F2='#d9713a',F3='#a84424',F4='#e8955a',HO='#9a6238',H2='#6f4226',H3='#c08a52',GO='#ffc72e',CR='#f8e6c4',AN='#33303a',RO='#c8342a',KA='#5f9a4a';
 const sm=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)},Z=[[-300,44],[-90,36],[-20,27],[60,18],[140,9],[200,6.5],[330,8]],hang=z=>{if(z<=Z[0][0])return Z[0][1];for(let i=1;i<Z.length;i++)if(z<Z[i][0]){const q=(z-Z[i-1][0])/(Z[i][0]-Z[i-1][0]);return Z[i-1][1]+(Z[i][1]-Z[i-1][1])*q}return 8},boden0=z=>z<-170?31:z<-50?31-(z+170)/120*21:z<20?10-(z+50)/70*3:6;
 export default{id:'gold',name:'Goldrausch Canyon',band:'#ffb52e',

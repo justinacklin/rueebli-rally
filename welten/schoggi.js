@@ -1,6 +1,6 @@
 /* Schoggi Fabrik: durch die Halle mit Förderbändern und Stempelpressen, als Steilwand im Kupferkessel um den Rührbesen,
    über den Schokoladenfall und durch den Süssigkeitenpark zurück */
-import{bogen,rausch,hash}from'./kit.js?v=1';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const DU='#5a2f1c',MI='#8a4f2c',HE='#c98a56',RO='#ff8fb8',RA='#ffd0e0',CR='#fff1dc',KU='#d8824a',K2='#b8632f',PI='#8fe0c0';
 export default{id:'schoggi',name:'Schoggi Fabrik',band:'#ff8fb8',
  pts:[[-90,5,0,12,0,0],[-30,5,0,12,0,0],[30,5,0,12,0,0],[80,5,0,12,0,0],...bogen(132,60,60,270,360,4,5,8,12,14,14),[192,14,118,11,0,0],[192,21,166,11,-24,0],...bogen(250,196,58,168,-90,8,24,33,11,-62,-50),[196,35,137,11,-14,0],[136,35,137,11,0,0],[76,33,138,12,0,0],[10,18,142,12,0,0],[-50,10,147,12,0,0],...bogen(-100,205,55,270,180,4,8,5,12,-14,-12),...bogen(-210,214,55,0,180,6,5,6,12,14,14),[-265,8,150,12,6,0],[-258,9,100,12,0,0],...bogen(-205,55,55,180,270,4,7,5,12,14,12),[-150,5,0,12,0,0]],

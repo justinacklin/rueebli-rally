@@ -1,6 +1,6 @@
 /* Piratenbucht: Pfahldorf, Totenkopffelsen, zwei Piratenschiffe Bug an Heck und dann hinein in den grossen Strudel,
    in dessen Mitte ein Krake wartet */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const HO='#9a6538',H2='#7a4a28',H3='#c08a50',RO='#d8302f',CR='#fff3dc',AN='#2a2a36',GO='#ffc83a',SA='#ffe3a8',KN='#f0e6d0',LI='#8a4fd0';
 const SX=-130,SZ=40,insel=[[190,-20,112,11],[70,-20,46,7],[-20,-60,34,6],[40,190,50,6],[-60,215,40,5],[250,130,60,9],[270,-190,80,14],[-300,-160,70,12],[-300,190,80,13],[20,-290,70,12],[170,260,60,9]];
 export default{id:'pirat',name:'Piratenbucht',band:'#1fc0b8',

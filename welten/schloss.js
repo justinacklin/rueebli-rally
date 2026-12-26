@@ -1,6 +1,6 @@
 /* Schloss Gruselstein: durch den Rittersaal mit den Beilen, um den Hexenturm hinauf, über die Wehrgänge,
    im Gleitflug am Riesengespenst vorbei und durch Gruft und Friedhof zurück */
-import{bogen,rausch,hash}from'./kit.js?v=1';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const ST='#6d6488',S2='#5a5274',S3='#7d749a',DA='#b8437a',DB='#8f2f66',LI='#ffc44a',GR='#7dff8a';
 export default{id:'schloss',name:'Schloss Gruselstein',band:'#a05cff',
  pts:[[0,6,110,12,0,0],[0,6,50,11,0,0],[0,7,-10,11,0,0],[0,8,-70,11,0,0],...bogen(-56,-115,56,0,-270,8,10,36,11,-16,-16),[0,38,-59,11,0,0],[70,40,-58,11,0,0],[130,40,-56,11,8,0],...bogen(170,-4,52,270,360,4,40,38,11,20,14),[223,34,60,11,0,0],[224,20,120,11,0,0],...bogen(172,180,52,0,90,4,7,5,11,14,14),[120,5,236,11,0,0],[70,5,252,11,-8,0],[20,5,282,11,-4,0],[-34,5,298,11,8,0],...bogen(-86,246,52,90,270,6,5,6,11,14,14),...bogen(-52,142,52,90,0,4,6,6,11,-12,-8)],

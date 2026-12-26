@@ -4,8 +4,28 @@ export const bogen=(cx,cz,r,a0,a1,n,y0,y1,w=11,r0=0,r1=r0,rr=r)=>Array.from({len
 export const hash=(x,y=0)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
 /* Weiches Rauschen, 0 bis 1 */
 export const rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,a=f*f*(3-2*f),b=g*g*(3-2*g);return(hash(i,j)*(1-a)+hash(i+1,j)*a)*(1-b)+(hash(i,j+1)*(1-a)+hash(i+1,j+1)*a)*b};
-export function Kit(c){
- const{THREE,V,G,Bake,PILZ,vMat,stoff,ART,tr,sc,newF,clamp,lerp,damp,cam,hemi,sun,th}=c,ticks=[],K={...c};
+/* Bake, das sich die Teile merkt und je nach Grösse und Anzahl gröbere Formen nimmt. Spart auf dem Handy Millionen Dreiecke */
+let STUFEN=null;
+function sparBake({THREE,G,Bake,ART}){
+ if(!STUFEN){const S=(w,h)=>new THREE.SphereGeometry(1,w,h),C=(a,n)=>new THREE.CylinderGeometry(a,1,1,n),k=S(6,4),h=(w,q)=>new THREE.SphereGeometry(1,w,q,0,6.2832,0,1.6),T=(a,b)=>new THREE.TorusGeometry(1,.22,a,b),P=(a,b)=>new THREE.CapsuleGeometry(1,2,a,b),rb=new THREE.BoxGeometry(1,1,1),c5=C(1,5),k5=new THREE.ConeGeometry(1,1,5);
+  STUFEN=new Map([[G.sph,[G.sph,G.mit,G.kug,k]],[G.fein,[G.fein,G.sph,G.mit,k]],[G.mit,[G.mit,G.mit,G.kug,k]],[G.kug,[G.kug,G.kug,k,k]],[G.cap,[G.cap,P(2,8),P(2,6),P(1,5)]],[G.tor,[G.tor,T(6,16),T(5,12),T(3,8)]],[G.half,[G.half,h(12,6),h(10,4),h(7,3)]],[G.cyl,[G.cyl,C(1,12),G.cyl8,c5]],[G.cyl8,[G.cyl8,G.cyl8,G.cyl8,c5]],[G.cone,[G.cone,new THREE.ConeGeometry(1,1,12),G.cone6,k5]],[G.cone6,[G.cone6,G.cone6,G.cone6,k5]],[G.rb,[G.rb,G.rb,rb,rb]],[G.lo,[G.lo,G.lo,G.lo,new THREE.IcosahedronGeometry(1,0)]]]);
+  for(const s of STUFEN.values())s.forEach((g,i)=>{if(g.index)s[i]=g.toNonIndexed()})}
+ const M=new THREE.Matrix4(),N=new THREE.Matrix3(),E=new THREE.Euler(),Q=new THREE.Quaternion(),P=new THREE.Vector3(),S=new THREE.Vector3(),F=new THREE.Color(),roh=new Map(),flach=g=>{if(!g.index)return g;if(!roh.has(g))roh.set(g,g.toNonIndexed());return roh.get(g)};
+ return class extends Bake{constructor(){super();this.t=[]}
+  get leer(){return!this.t.length}
+  add(g,f,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){this.t.push([g,f,this.k??null,x,y,z,sx,sy,sz,rx,ry,rz]);this.p.length=1;return this}
+  geo(n=1){const w=this.t.map(([g,,,,,,a,b,c])=>{const s=STUFEN.get(g);if(!s)return flach(g);const[,m1,m2]=[Math.abs(a),Math.abs(b),Math.abs(c)].sort((x,y)=>x-y),r=n<10?m2:Math.min(m2,m1*1.6),q=n<10?(r<.6?2:r<1.5?1:0):r<(n>100?2:n>30?1:.7)?3:r<3||n>60?2:1;return s[q]}),A=w.reduce((a,g)=>a+g.attributes.position.count,0),p=new Float32Array(A*3),v=new Float32Array(A*3),c=new Float32Array(A*3),m=new Float32Array(A);let o=0;
+   this.t.forEach(([,f,k,x,y,z,sx,sy,sz,rx,ry,rz],i)=>{const g=w[i],a=g.attributes.position.array,b=g.attributes.normal.array,e=N.getNormalMatrix(M.compose(P.set(x,y,z),Q.setFromEuler(E.set(rx,ry,rz)),S.set(sx,sy,sz))).elements,h=M.elements;F.set(f);const mt=k??c0(f);for(let j=0;j<a.length;j+=3,o++){const X=a[j],Y=a[j+1],Z=a[j+2],U=b[j],V=b[j+1],W=b[j+2],nx=e[0]*U+e[3]*V+e[6]*W,ny=e[1]*U+e[4]*V+e[7]*W,nz=e[2]*U+e[5]*V+e[8]*W,l=1/(Math.hypot(nx,ny,nz)||1),q=o*3;p[q]=h[0]*X+h[4]*Y+h[8]*Z+h[12];p[q+1]=h[1]*X+h[5]*Y+h[9]*Z+h[13];p[q+2]=h[2]*X+h[6]*Y+h[10]*Z+h[14];v[q]=nx*l;v[q+1]=ny*l;v[q+2]=nz*l;c[q]=F.r;c[q+1]=F.g;c[q+2]=F.b;m[o]=mt}});
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('mt',new THREE.Float32BufferAttribute(m,1));if(n===1)g.userData.teile=this;return g}};
+ function c0(f){return MATF?.[f]??0}}
+let MATF=null;
+export function Kit(c){MATF=c.MF;
+ const{THREE,V,G,PILZ,vMat,stoff,ART,tr,sc,newF,clamp,lerp,damp,cam,hemi,sun,th}=c,ticks=[],Bake=sparBake(c),K={...c,Bake};
+ // Viele gleiche Dinge brauchen weniger Ecken als ein einzelnes grosses
+ const leicht=(g,n)=>g instanceof Bake?g.geo(n):g.userData.teile?g.userData.teile.geo(n):g;
+ // Nach Gegend aufteilen, damit nur gezeichnet wird, was im Bild oder im Schatten liegt
+ const teilen=im=>{const n=im.count;if(n<20||im.geometry.attributes.position.count*n<9000){return im}const Z=new Map(),M=new THREE.Matrix4(),g=new THREE.Group(),a=im.instanceMatrix.array;for(let i=0;i<n;i++){const s=Math.floor(a[i*16+12]/190)+','+Math.floor(a[i*16+14]/190);(Z.get(s)||Z.set(s,[]).get(s)).push(i)}for(const l of Z.values()){const o=new THREE.InstancedMesh(im.geometry,im.material,l.length);l.forEach((i,j)=>{im.getMatrixAt(i,M);o.setMatrixAt(j,M)});o.castShadow=im.castShadow;o.receiveShadow=im.receiveShadow;o.computeBoundingSphere();g.add(o)}sc.remove(im);im.dispose();sc.add(g);return g};
+ K.scatter=(g,n,...r)=>teilen(c.scatter(leicht(g,n),n,...r));
  K.ticks=ticks;K.tick=f=>ticks.push(f);K.n=tr.n;
  K.add=(b,mat=vMat,schatten=true)=>{const m=new THREE.Mesh(b.geo(),mat);m.castShadow=schatten;m.receiveShadow=true;sc.add(m);return m};
  K.hell=new THREE.MeshBasicMaterial({vertexColors:true});K.leucht=b=>K.add(b,K.hell,false);
@@ -20,7 +40,7 @@ export function Kit(c){
  // Dasselbe, aber nur Strecke, die zwischen den Höhen a und b liegt
  K.weg3=(x,z,a,b)=>{let m=1e9;for(let i=0;i<tr.n;i+=2){const p=tr.C[i];if(p.y<a||p.y>b)continue;const d=Math.hypot(p.x-x,p.z-z)-tr.W[i]-tr.S[i];if(d<m)m=d}if(tr.cut)for(const p of tr.cut.C)if(p.y>a&&p.y<b)m=Math.min(m,Math.hypot(p.x-x,p.z-z)-8);return m};
  /* Viele gleiche Dinge: Liste aus [x,y,z,Grösse,Drehung] oder Matrizen */
- K.viele=(geo,liste,mat=vMat,schatten=true)=>{if(!liste.length)return null;const im=new THREE.InstancedMesh(geo instanceof Bake?geo.geo():geo,mat,liste.length),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V(0,1,0);liste.forEach((p,i)=>im.setMatrixAt(i,p.isMatrix4?p:M.compose(V(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,p[4]||0),typeof p[3]==='object'?V(...p[3]):V(p[3]??1,p[3]??1,p[3]??1))));im.castShadow=im.receiveShadow=schatten;im.frustumCulled=false;sc.add(im);return im};
+ K.viele=(geo,liste,mat=vMat,schatten=true)=>{if(!liste.length)return null;const im=new THREE.InstancedMesh(leicht(geo,liste.length),mat,liste.length),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V(0,1,0);liste.forEach((p,i)=>im.setMatrixAt(i,p.isMatrix4?p:M.compose(V(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,p[4]||0),typeof p[3]==='object'?V(...p[3]):V(p[3]??1,p[3]??1,p[3]??1))));im.castShadow=im.receiveShadow=schatten;im.frustumCulled=false;sc.add(im);return teilen(im)};
  /* Fläche aus Vierecken mit eigener Farbe und eigenem Material */
  K.flaeche=()=>{const p=[],f=[],m=[],C=new THREE.Color(),o={quad(a,b,d,e,farbe,art=0){C.set(farbe);for(const q of[a,b,d,a,d,e]){p.push(q.x,q.y,q.z);f.push(C.r,C.g,C.b);m.push(typeof art==='string'?ART[art]:art)}return o},
   mesh(mat=stoff({side:THREE.DoubleSide}),glatt=false,schatten=false){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(f,3));g.setAttribute('mt',new THREE.Float32BufferAttribute(m,1));g.computeVertexNormals();const M=new THREE.Mesh(g,mat);M.receiveShadow=true;M.castShadow=schatten;sc.add(M);return M},leer:()=>!p.length};return o};

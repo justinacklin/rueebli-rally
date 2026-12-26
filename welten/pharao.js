@@ -1,6 +1,6 @@
 /* Pharüebli Pyramide: durch die Sphinx Allee, aussen an der Pyramide hinauf, durch die Grabkammer mit der rollenden Steinkugel
    und mit dem Gleiter aus der Pyramide über die Dünen */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const SA='#e8bd78',S2='#d8a860',S3='#f2d094',GO='#ffc23d',TU='#1fb5b0',BL='#2456a8',RT='#d9482f',DU='#3a2a1c',PX=68,PZ=-60,PH=100,PB=125;
 export default{id:'pharao',name:'Pharüebli Pyramide',band:'#ffc23d',
  pts:[[170,5,262,12,0,0],[110,5,262,12,0,0],[50,5,262,12,0,0],...bogen(-10,212,50,90,180,4,5,6,12,14,12),[-61,10,150,12,0,0],[-61,18,90,11,0,0],[-61,26,30,11,0,0],[-61,33,-30,11,0,0],[-61,39,-90,11,0,0],...bogen(-11,-132,50,180,270,4,41,44,11,12,12),[56,46,-183,11,0,0],...bogen(125,-132,50,270,360,4,46,46,11,12,12),...bogen(125,-112,50,8,90,4,46,45,11,14,12),...bogen(100,-15,47,268,180,4,43,37,11,-12,-12),[53,31,30,11,0,0],[53,18,80,12,0,0],...bogen(105,114,52,180,90,4,9,6,12,-12,-12),[152,7,164,12,0,0],...bogen(200,213,49,270,450,6,6,5,12,14,14)],

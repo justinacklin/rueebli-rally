@@ -1,6 +1,6 @@
 /* Drachenpass: Serpentinen durch blühende Kirschbäume hinauf zum Tempel, Gleitflug neben dem Drachen ins Tal,
    durch hundert rote Tore und den Bambuswald zurück */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const RO='#d8352a',R2='#a8241e',DA='#2f3f5a',D2='#3d5272',HO='#7a4a2e',CR='#fff1dc',GO='#ffc23d',JA='#2fa07a',P1='#ffa9c4',P2='#ff86ad',P3='#ffd0de';
 const T=[[-230,20],[-200,48],[-120,50],[-60,49],[-10,42],[25,38],[60,31],[95,25],[130,18],[165,11],[200,4],[235,3],[320,3]];
 const hang=z=>{if(z<=T[0][0])return T[0][1];for(let i=1;i<T.length;i++)if(z<T[i][0]){const q=(z-T[i-1][0])/(T[i][0]-T[i-1][0]);return T[i-1][1]+(T[i][1]-T[i-1][1])*q}return 3},sm=q=>{q=Math.max(0,Math.min(1,q));return q*q*(3-2*q)};

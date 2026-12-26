@@ -1,6 +1,6 @@
 /* Rüebli Ring: eine Acht über den Bauernhof. Vom Hügel über ein Riesenrüebli als Brücke in den grössten Mähdrescher der Welt,
    der einen im Gleitflug ausspuckt, dann durch den Maulwurfsgang unter der eigenen Startgeraden hindurch und am Maisfeld vorbei wieder hinauf */
-import{bogen,hash,rausch}from'./kit.js?v=1';
+import{bogen,hash,rausch}from'./kit.js?v=3';
 const s01=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)};
 const huegel=(x,z)=>1-s01(.74,1.12,Math.hypot(x/92,(z-75)/185)),teich=(x,z)=>1-s01(.7,1.15,Math.min(Math.hypot((x-155)/52,(z+138)/62),z<-138?Math.abs(x-155-Math.sin(z*.02)*20)/26:9));
 const boden=(x,z)=>{const h=huegel(x,z),w=2.6+(rausch(x*.012,z*.012)-.4)*5*(1-h);return (w+(26-w)*h)*(1-teich(x,z))-3.4*teich(x,z)};

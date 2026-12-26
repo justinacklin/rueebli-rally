@@ -1,6 +1,6 @@
 /* Tick Tack Turm: im Innern eines riesigen Uhrwerks. Um zwei Zahnräder hinauf, quer über das Zifferblatt an der Wand
    und mit dem Gleiter neben dem grossen Pendel wieder hinunter */
-import{bogen,rausch,hash}from'./kit.js?v=1';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const ME='#d9a441',M2='#b47f2c',M3='#8a5a24',KU='#c96f42',ST='#8f9aa8',GR='#2f5a4a',EL='#fff4d8',DU='#2b2420';
 /* Zahnrad: flach in der Ebene x z */
 const zahnrad=(b,G,r,z,h,f,f2,sp=6)=>{b.als('metall').add(G.tor,f,0,0,0,r*.84,r*.84,h*2.4,Math.PI/2).add(G.cyl,f2,0,0,0,r*.24,h*1.5,r*.24).add(G.cyl,EL,0,h*.8,0,r*.1,h*.3,r*.1);for(let i=0;i<z;i++){const a=i/z*6.283;b.add(G.box,i%2?f:f2,Math.cos(a)*r*.99,0,Math.sin(a)*r*.99,r*.2,h,r*3.1/z,0,-a)}for(let i=0;i<sp;i++){const a=i/sp*6.283;b.add(G.rb,f2,Math.cos(a)*r*.48,0,Math.sin(a)*r*.48,r*.62,h*.8,r*.13,0,-a)}return b};

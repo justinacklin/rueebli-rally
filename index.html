@@ -109,14 +109,14 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=2';
 import{Haus}from'./haus.js?v=1';
-import{Kit}from'./welten/kit.js?v=2';
+import{Kit}from'./welten/kit.js?v=3';
 // Liste aller neuen Welten, dort eintragen
-import{NEU}from'./welten/alle.js?v=14';
+import{NEU}from'./welten/alle.js?v=15';
 // Neu gebaute alte Strecken
-import chilbi2 from'./welten/chilbi2.js?v=2';
-import eis2 from'./welten/eis2.js?v=2';
-import hafen2 from'./welten/hafen2.js?v=2';
-import land2 from'./welten/land2.js?v=1';
+import chilbi2 from'./welten/chilbi2.js?v=3';
+import eis2 from'./welten/eis2.js?v=3';
+import hafen2 from'./welten/hafen2.js?v=3';
+import land2 from'./welten/land2.js?v=2';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
@@ -746,7 +746,7 @@ function buildWorld(tr){
  if(!th.night&&!orb&&tr.d.theme!=='eis'&&(!WL||WL.gras)){const p=[],no=[],c=[],t=[],A=new THREE.Color(th.ground).multiplyScalar(.75),Bc=new THREE.Color(th.ground2);for(let i=0;i<9;i++){const a=i*2.4,q=.1+.32*(i/9),x=Math.cos(a)*q,z=Math.sin(a)*q,h=.55+(i*7%5)*.13,w=.07,b=a*1.7;p.push(x-Math.cos(b)*w,0,z-Math.sin(b)*w,x+Math.cos(b)*w,0,z+Math.sin(b)*w,x*1.7,h,z*1.7);for(let k=0;k<3;k++){const C=k<2?A:Bc;no.push(0,1,0);c.push(C.r,C.g,C.b);t.push(ART.laub)}}
   const g=new THREE.BufferGeometry();for(const[k,a,m]of[['position',p,3],['normal',no,3],['color',c,3],['mt',t,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,m));scatter(g,1100,1.2,.7,1.7,sMat,26).castShadow=false}
  if(tr.d.theme==='chilbi')buildChilbi(tr,sc,height,free,scatter,rand,dreh);
- const welt=fl?buildFluss({tr,fl,sc,height,scatter,rand,dreh,hemi,sun,th,imWasser:f=>{ort=1;f();ort=0}}):orb?buildOrbit({tr,sc,scatter,rand,dreh,free}):hs?hs.bau({scatter,height}):WL?WL.bau(Kit({THREE,V,G,Bake,PILZ,vMat,fMat,stoff,ART,tr,sc,rand,newF,mod,lerp,clamp,damp,rnd,cam,height,scatter,free,dreh,hemi,sun,sky,th,raceT,kristalle,wrapD,RAMP,race:()=>race,fx,nah,own:tr.d.id===tr.d.theme})):null;
+ const welt=fl?buildFluss({tr,fl,sc,height,scatter,rand,dreh,hemi,sun,th,imWasser:f=>{ort=1;f();ort=0}}):orb?buildOrbit({tr,sc,scatter,rand,dreh,free}):hs?hs.bau({scatter,height}):WL?WL.bau(Kit({MF,THREE,V,G,Bake,PILZ,vMat,fMat,stoff,ART,tr,sc,rand,newF,mod,lerp,clamp,damp,rnd,cam,height,scatter,free,dreh,hemi,sun,sky,th,raceT,kristalle,wrapD,RAMP,race:()=>race,fx,nah,own:tr.d.id===tr.d.theme})):null;
  if(tr.d.theme==='land'){
   scatter(new Bake().add(G.cyl8,'#7a5230',0,1.4,0,.32,2.8,.32).add(G.krone,'#4f9c3a',0,4,0,2,1.9,2).add(G.krone,'#6bb544',.7,5.1,.3,1.4,1.3,1.4).geo(),130,5,.8,1.6);
   scatter(new Bake().add(G.cone,'#ff7a1c',0,.7,0,.95,3.6,.95,Math.PI).add(G.sph,'#ff7a1c',0,2.5,0,.95,.5,.95).add(G.cone6,'#3f9c35',0,3.8,0,.3,2.6,.3).add(G.cone6,'#58b843',.45,3.6,0,.25,2.3,.25,0,0,-.4).add(G.cone6,'#58b843',-.4,3.6,.2,.25,2.3,.25,.3,0,.4).geo(),70,4,.7,2.1,vMat,45);

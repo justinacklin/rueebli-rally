@@ -1,6 +1,6 @@
 /* Käfer Dschungel: der Garten aus der Sicht eines Käfers. Grashalme wie Hochhäuser, Schneckenpost um einen Baumstrunk,
    Ast mit Gleitflug, Fahrt am Gartenzaun und ein Gartenzwerg, der alles im Blick hat */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const RO='#e8413a',CR='#fff6e2',AN='#23262a',HO='#8a5c38',H2='#6f4628',H3='#b98a58',GR='#5cb83f',G2='#3f9a38',G3='#8ad850',GE='#ffd23d';
 const SX=-118,SZ=-60;
 export default{id:'kaefer',name:'Käfer Dschungel',band:'#6fd03f',

@@ -1,6 +1,6 @@
 /* Dino Dschungel: den Schwanz eines Riesendinos hinauf, über den Rücken und den Hals, vom Kopf aus mit dem Gleiter los.
    Danach stampfende Füsse, ein T-Rex am Strassenrand und die Fahrt durch einen Riesenschädel */
-import{bogen,rausch,hash}from'./kit.js?v=1';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const H1='#4fa86a',H2='#3f9460',BAUCH='#d8dc9a',KN='#f2e8cc',KN2='#d9ccA4';
 export default{id:'dino',name:'Dino Dschungel',band:'#7fc241',
  pts:[[150,5,90,12,0,0],[150,5,30,12,0,0],...bogen(95,-50,55,0,-90,4,5,5,12,-8,-8),[45,7,-106,12,0,0],[-8,14,-108,12,0,0],[-60,24,-108,12,0,0],[-115,28,-104,12,0,0],[-160,35,-96,11,0,0],[-200,44,-86,11,0,0],[-250,34,-72,12,0,0],...bogen(-310,-2,58,-80,-180,5,16,9,12,-14,-14),[-366,8,60,12,-8,0],...bogen(-306,112,60,180,90,4,7,6,12,-14,-10),[-250,6,176,12,8,0],[-195,9,158,12,-4,0],[-140,10,150,12,8,0],[-85,8,172,12,8,0],[-35,6,212,12,-8,0],[25,5,226,12,-10,0],...bogen(95,165,55,82,0,4,5,5,12,-12,-6)],

@@ -1,6 +1,6 @@
 /* Raclette Vulkan: hinauf zum Kraterrand, an der Kraterwand um den Käsesee, mit dem Gleiter hinaus und durch die Käseröhre zurück.
    Alle paar Sekunden bricht der Berg aus, dann fallen Käsebrocken auf die Strasse */
-import{bogen,rausch,hash}from'./kit.js?v=1';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const KRATER=57,RAND=54,SEE=33;
 // Höhe des Bergs nach Abstand zur Mitte: aussen flach auslaufend, innen der Krater
 const berg=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x),k=r+9*Math.sin(a*3+1)*Math.min(1,r/120)+5*Math.sin(a*7);if(r<KRATER)return SEE-4+Math.pow(r/KRATER,3.2)*(RAND+2-SEE+4);const q=Math.max(0,1-(k-KRATER)/175);return (RAND+2)*Math.pow(q,1.45)};

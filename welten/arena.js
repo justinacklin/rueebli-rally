@@ -1,6 +1,6 @@
 /* Alphorn Arena: Ländler trifft Disco. Gestartet wird auf den Tasten eines Flügels, dann über eine laufende Schallplatte,
    den Hals einer Gitarre hinauf, durch ein riesiges Alphorn und mit Trommelwirbel zurück. Alles tanzt im Takt */
-import{bogen,rausch,hash}from'./kit.js?v=2';
+import{bogen,rausch,hash}from'./kit.js?v=3';
 const PI='#ff3f9a',VI='#8a4af0',TU='#2fe0d0',GO='#ffc83a',RO='#ff4a3a',CR='#fff3dc',AN='#1c1a2e',HO='#c07a3a',H2='#8a4f24',H3='#e0a860',GR='#5fd06a',BU=[PI,TU,GO,VI,RO,GR],B=128/60;
 export default{id:'arena',name:'Alphorn Arena',band:'#ff3f9a',
  pts:[[-70,6,190,12,0,0],[-10,6,190,12,0,0],[50,6,190,12,0,0],[105,6,190,12,0,0],...bogen(150,126,64,90,-80,7,6.5,7,12,-5,-5),[100,12,63,12,0,0],[55,19,64,12,0,0],...bogen(20,4,60,90,180,4,24,29,12,14,14),[-41,34,-45,12,0,0],[-40,38,-90,12,0,0],...bogen(-100,-130,60,0,-90,4,41,42,12,-14,-14),[-140,42,-190,11,0,0],[-190,40,-190,11,0,0],...bogen(-240,-130,60,-90,-180,4,38,36,12,-14,-14),[-300,32,-75,12,0,0],[-300,19,-20,12,0,0],[-300,8,35,12,0,0],[-300,6,85,12,0,0],...bogen(-236,126,64,180,90,4,6,6,12,-12,-12),[-180,6,190,12,0,0],[-125,6,190,12,0,0]],

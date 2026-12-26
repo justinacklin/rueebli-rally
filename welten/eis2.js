@@ -1,6 +1,6 @@
 /* Gletscher Twister: vom Seedorf den gefrorenen Wasserfall hinauf, unter der Lawine durch, die Bobbahn hinunter,
    im Gleitflug durch den Schneetornado über die Gletscherspalte und kopfüber durch die Eishöhle. Am Himmel Nordlicht */
-import{bogen,hash,rausch}from'./kit.js?v=1';
+import{bogen,hash,rausch}from'./kit.js?v=3';
 const s01=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)};
 const SEE={road:'#8ecdea',sh:'#dcebf8',line:'#ffffff'},FALL={road:'#9fdcf5',sh:'#7fc4e6',line:'#ffffff',kerb:['#5fbbe8','#ffffff'],wall:['#7fd4f5','#ffffff'],rand:'eis'},BOB={road:'#b9e2f4',sh:'#8fcdea',line:'#e0457b',kerb:['#e0457b','#ffffff'],wall:['#e0457b','#ffffff'],rand:'eis'},HOEHLE={road:'#3f78c4',sh:'#2f5fae',line:'#9ff5ff',kerb:['#4fd8ff','#2f8fd0'],wall:['#4fd8ff','#2f6fc0'],rand:'eis',neon:1},PISTE={road:'#c3d6ea',sh:'#f2f7ff',line:'#e0457b',strasse:'schnee'};
 const EIS=['#7fd4f5','#a9e6fb','#5fbbe8','#8fdcf8'];
