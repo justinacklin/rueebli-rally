@@ -1,0 +1,48 @@
+/* Werkzeugkasten für die Welten: Bauteile, die jede Strecke braucht. Eine Welt ist eine Datei mit Strecke, Farben, Gelände und bau(k) */
+/* Kreisbogen für Streckenpunkte. a in Grad, wachsend heisst Rechtskurve. y und rollen laufen vom ersten zum zweiten Wert */
+export const bogen=(cx,cz,r,a0,a1,n,y0,y1,w=11,r0=0,r1=r0,rr=r)=>Array.from({length:n},(_,i)=>{const q=n>1?i/(n-1):0,a=(a0+(a1-a0)*q)*Math.PI/180,R=r+(rr-r)*q,e=v=>Math.round(v*10)/10;return[e(cx+Math.cos(a)*R),e(y0+(y1-y0)*q),e(cz+Math.sin(a)*R),w,Math.round(r0+(r1-r0)*q),0]});
+export const hash=(x,y=0)=>{const s=Math.sin(x*127.1+y*311.7)*43758.5453;return s-Math.floor(s)};
+/* Weiches Rauschen, 0 bis 1 */
+export const rausch=(x,y)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,a=f*f*(3-2*f),b=g*g*(3-2*g);return(hash(i,j)*(1-a)+hash(i+1,j)*a)*(1-b)+(hash(i,j+1)*(1-a)+hash(i+1,j+1)*a)*b};
+export function Kit(c){
+ const{THREE,V,G,Bake,PILZ,vMat,stoff,ART,tr,sc,newF,clamp,lerp,damp,cam,hemi,sun,th}=c,ticks=[],K={...c};
+ K.ticks=ticks;K.tick=f=>ticks.push(f);K.n=tr.n;
+ K.add=(b,mat=vMat,schatten=true)=>{const m=new THREE.Mesh(b.geo(),mat);m.castShadow=schatten;m.receiveShadow=true;sc.add(m);return m};
+ K.hell=new THREE.MeshBasicMaterial({vertexColors:true});K.leucht=b=>K.add(b,K.hell,false);
+ K.frameAt=u=>tr.frame(u,newF());
+ K.stell=(m,f)=>{m.matrixAutoUpdate=false;m.matrix.makeBasis(f.B,f.N,f.T.clone().negate()).setPosition(f.c);if(!m.parent)sc.add(m);return m};
+ // Querschnitt aufrecht: folgt der Strasse, dreht sich aber nicht mit der Neigung mit. m ist die Höhe der Mitte über der Fahrbahn
+ K.fest=(u,m=4)=>{const f=K.frameAt(u);f.N0=f.N.clone();f.c.addScaledVector(f.N,m);const up=V(0,1,0);up.addScaledVector(f.T,-up.dot(f.T)).normalize();f.N.copy(up);f.B.crossVectors(f.T,up).normalize();return f};
+ K.P=(f,x,y=0,z=0)=>f.c.clone().addScaledVector(f.B,x).addScaledVector(f.N,y).addScaledVector(f.T,z);
+ K.u=q=>q*tr.n;
+ // Freie Stelle neben der Strecke, auf jeder Höhe
+ K.weg=(x,z)=>{let m=1e9;for(let i=0;i<tr.n;i+=2){const p=tr.C[i],d=Math.hypot(p.x-x,p.z-z)-tr.W[i]-tr.S[i];if(d<m)m=d}if(tr.cut)for(const p of tr.cut.C)m=Math.min(m,Math.hypot(p.x-x,p.z-z)-8);return m};
+ // Dasselbe, aber nur Strecke, die zwischen den Höhen a und b liegt
+ K.weg3=(x,z,a,b)=>{let m=1e9;for(let i=0;i<tr.n;i+=2){const p=tr.C[i];if(p.y<a||p.y>b)continue;const d=Math.hypot(p.x-x,p.z-z)-tr.W[i]-tr.S[i];if(d<m)m=d}if(tr.cut)for(const p of tr.cut.C)if(p.y>a&&p.y<b)m=Math.min(m,Math.hypot(p.x-x,p.z-z)-8);return m};
+ /* Viele gleiche Dinge: Liste aus [x,y,z,Grösse,Drehung] oder Matrizen */
+ K.viele=(geo,liste,mat=vMat,schatten=true)=>{if(!liste.length)return null;const im=new THREE.InstancedMesh(geo instanceof Bake?geo.geo():geo,mat,liste.length),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V(0,1,0);liste.forEach((p,i)=>im.setMatrixAt(i,p.isMatrix4?p:M.compose(V(p[0],p[1],p[2]),Q.setFromAxisAngle(Y,p[4]||0),typeof p[3]==='object'?V(...p[3]):V(p[3]??1,p[3]??1,p[3]??1))));im.castShadow=im.receiveShadow=schatten;im.frustumCulled=false;sc.add(im);return im};
+ /* Fläche aus Vierecken mit eigener Farbe und eigenem Material */
+ K.flaeche=()=>{const p=[],f=[],m=[],C=new THREE.Color(),o={quad(a,b,d,e,farbe,art=0){C.set(farbe);for(const q of[a,b,d,a,d,e]){p.push(q.x,q.y,q.z);f.push(C.r,C.g,C.b);m.push(typeof art==='string'?ART[art]:art)}return o},
+  mesh(mat=stoff({side:THREE.DoubleSide}),glatt=false,schatten=false){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(f,3));g.setAttribute('mt',new THREE.Float32BufferAttribute(m,1));g.computeVertexNormals();const M=new THREE.Mesh(g,mat);M.receiveShadow=true;M.castShadow=schatten;sc.add(M);return M},leer:()=>!p.length};return o};
+ /* Röhre rund um die Strecke: Höhle, Gang oder Rohr.
+    r Radius oder Funktion (Winkel, Anteil) → Radius, farbe(i,k,Winkel,Anteil), art Material, offen(Winkel,Anteil) lässt Löcher, rau Zufall der Wand */
+ K.rohr=(q0,q1,{r=19,m=4,seg=22,schritt=3,farbe=()=>'#888',art='fels',offen,rau=0,mat,fest=true,schatten=true,dicke=0})=>{const u0=Math.round(q0*tr.n),u1=Math.round(q1*tr.n),F=K.flaeche(),R=[],nr=Math.max(1,Math.round((u1-u0)/schritt));
+  for(let i=0;i<=nr;i++){const u=u0+(u1-u0)*i/nr,f=fest?K.fest(u,m):(()=>{const f=K.frameAt(u);f.c.addScaledVector(f.N,m);return f})(),z=[];for(let k=0;k<=seg;k++){const a=k/seg*Math.PI*2,ra=(typeof r==='function'?r(a,i/nr):r)+(rau?(hash(i*7.3,k%seg)-.5)*rau:0);z.push(K.P(f,Math.cos(a)*ra,Math.sin(a)*ra))}R.push(z)}
+  for(let i=0;i<nr;i++)for(let k=0;k<seg;k++){const a=(k+.5)/seg*Math.PI*2;if(offen?.(a,(i+.5)/nr))continue;F.quad(R[i][k],R[i][k+1],R[i+1][k+1],R[i+1][k],farbe(i,k,a,(i+.5)/nr),art)}
+  return F.mesh(mat||stoff({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide}),false,schatten)};
+ /* Stab von A nach B */
+ K.stab=(b,g,farbe,A,B,r,r2=r)=>{const D=B.clone().sub(A),L=D.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),D.divideScalar(L||1)));b.add(g,farbe,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r,L,r2,e.x,e.y,e.z);return b};
+ /* Belag, Rand und Wegweiser für die Abkürzung. belag(i,x) gibt die Farbe von Feld x (0 bis 7), pfosten(b,p,i,Seite) baut den Rand */
+ K.nebenweg=({belag,art='sand',mat,pfosten,schild=['#8a5a30','#fff3dc','#ff7417'],jeder=2,hoehe=-.06})=>{const w=tr.cut;if(!w)return;const t=V(),q=(i,x,h=0)=>w.C[i].clone().addScaledVector(w.B[i],x).addScaledVector(w.N[i],h),drin=(p,m=.5)=>{const[i]=tr.nearest(p.x,p.z);t.copy(p).sub(tr.C[i]);return Math.abs(t.y)<8&&Math.abs(t.dot(tr.B[i]))<tr.W[i]+tr.S[i]+m},F=K.flaeche(),b=new Bake();
+  for(let i=5;i<w.n-6;i++)for(let x=0;x<8;x++){const a=w.W[i]+1.8,z=w.W[i+1]+1.8,y=x/4-1,A=[q(i,y*a,hoehe),q(i,(y+.25)*a,hoehe),q(i+1,(y+.25)*z,hoehe),q(i+1,y*z,hoehe)];if(A.every(p=>drin(p,-.6)))continue;F.quad(...A,belag(i,x),art)}
+  F.mesh(mat);if(pfosten)for(let i=8;i<w.n-8;i+=jeder)for(const e of[-1,1]){const p=q(i,e*(w.W[i]+1.6));if(drin(p))continue;const z=q(Math.min(i+jeder,w.n-1),e*(w.W[Math.min(i+jeder,w.n-1)]+1.6));pfosten(b,p,i,e,Math.atan2(w.T[i].x,w.T[i].z),drin(z)?null:z)}
+  if(b.p.length)K.add(b);const f=K.frameAt(w.u0-13),s=tr.sg,B2=PILZ(new Bake().als('lack').add(G.cyl8,schild[0],0,1.6,0,.28,4.4,.28).add(G.rb,schild[1],0,3.7,0,5.6,2,.4).als(null).add(G.box,schild[2],s*1.1,3.7,.24,2,.45,.1).add(G.cone6,schild[2],s*2.4,3.7,.24,.7,1.1,.1,0,0,-s*Math.PI/2),-s*1.4,2.95,.35,.75);f.c.addScaledVector(f.B,s*(f.w+f.sh-2.4));K.stell(K.add(B2),f);return{q,drin}};
+ /* Drinnen und draussen: Licht, Himmel und Nebel gehen weich ineinander über. wo(p) gibt 0 bis 1 */
+ K.drinnen=(wo,{sonne=.2,licht=2.6,oben,unten,nebel})=>{const si=th.si,ai=th.ai,h0=new THREE.Color(th.am),g0=new THREE.Color(th.ag),f0=new THREE.Color(th.fog),h1=new THREE.Color(oben||th.am),g1=new THREE.Color(unten||th.ag),f1=new THREE.Color(nebel||th.fog);let d=0;ticks.push(dt=>{const z=clamp(wo(cam.position));d=dt>0?lerp(d,z,damp(5,dt)):z;sun.intensity=si*(1-d*(1-sonne));hemi.intensity=lerp(ai,licht,d);hemi.color.lerpColors(h0,h1,d);hemi.groundColor.lerpColors(g0,g1,d);sc.fog.color.lerpColors(f0,f1,d)})};
+ /* In welchem Abschnitt der Runde ist die Kamera? Weich an den Enden. Für drinnen() */
+ K.abschnitt=(a,b,weit=22)=>p=>{let m=1e9,bi=0;for(let i=Math.floor(a*tr.n);i<=b*tr.n;i+=3){const d=tr.C[i%tr.n].distanceToSquared(p);if(d<m){m=d;bi=i}}if(m>weit*weit)return 0;return clamp(Math.min(bi-a*tr.n,b*tr.n-bi)/6)};
+ // Teilchen an einem Ort, nur wenn man in der Nähe ist
+ K.spritz=(p,weit,rate,f)=>{let z=0;ticks.push(dt=>{if(!(dt>0)||cam.position.distanceToSquared(p)>weit*weit)return;z+=dt*rate;while(z>1){z--;f(c.race().parts)}})};
+ K.fertig=()=>(dt,t)=>{for(const f of ticks)f(dt,t)};
+ K.kristalle=()=>{const kr=c.kristalle(tr,sc);ticks.push((dt,t)=>{for(const m of kr){m.rotation.y=t*1.8;m.scale.setScalar(1+Math.sin(t*4+m.id)*.05)}})};
+ return K}

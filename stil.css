@@ -56,10 +56,16 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 #menu .g2{grid-template-columns:auto 1fr}#menu .links>button{justify-content:flex-start;font-size:17px;min-height:52px}#menu .links>.p{font-size:20px;min-height:62px}
 #bSet{position:absolute;right:calc(22px + var(--sr));top:calc(20px + var(--st));width:54px;height:54px}
 #solo{flex-direction:column;gap:14px}#solo .kopf h2{color:var(--creme);background:var(--tanne);border:3px solid var(--tinte);border-radius:10px;box-shadow:0 4px 0 var(--tinte);padding:12px 16px;flex:none}
-.karten{display:flex;gap:12px;align-items:stretch}
-.karte{flex:1 1 0;max-width:250px;flex-direction:column;gap:4px;padding:0 0 8px;overflow:hidden;white-space:normal;text-align:center;font-size:15px;background:var(--creme)}
-.karte .band{align-self:stretch;height:14px;border-bottom:3px solid var(--tinte)}.karte svg{width:100%;height:112px;padding:6px 10px 0}.karte small{font:700 13px/1 "Barlow Condensed",Barlow,sans-serif}
-.karte.on{background:var(--kraut);box-shadow:inset 0 0 0 3px var(--creme),0 5px 0 var(--tinte);transform:translateY(-3px)}
+.karten{display:grid;grid-template-columns:auto repeat(4,minmax(0,1fr)) auto;grid-template-rows:repeat(2,minmax(0,1fr));gap:12px;align-items:stretch;flex:1 1 0;min-height:0}
+.karte{position:relative;display:block;min-height:0;min-width:0;padding:0;overflow:hidden;text-align:left;background:var(--tinte);touch-action:pan-y}
+.karte img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.karte svg{position:absolute;right:4px;top:4px;width:34%;height:auto;pointer-events:none;filter:drop-shadow(0 1px 2px #0008)}.karte.eigen img{filter:saturate(.5) brightness(.55)}.karte.eigen svg{inset:4% 0 auto 0;width:100%;height:68%}
+.karte .titel{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding:5px 9px 6px;background:var(--creme);border-top:4px solid var(--band);color:var(--tinte)}
+.karte .titel b{font:400 14px/1.15 "Bowlby One",Impact,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.karte small{font:800 14px/1 "Barlow Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+.karte.on{box-shadow:0 0 0 4px var(--kraut),0 7px 0 4px var(--tinte);transform:translateY(-3px)}.karte.on .titel{background:var(--kraut)}
+.punkte{display:flex;gap:8px;margin-left:4px}.punkte i{width:13px;height:13px;border:3px solid var(--tinte);border-radius:50%;background:var(--creme)}.punkte i.on{background:var(--orange)}
+.karten .blatt:first-child{grid-area:1/1/3/2}.karten .blatt:last-child{grid-area:1/6/3/7}
+.karten:not(:has(.blatt)){grid-template-columns:repeat(4,minmax(0,1fr))}
 .karten .blatt{flex:none;align-self:center}
 .leiste{margin-top:auto;display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;align-self:center}.leiste .p{margin-left:auto}
 #net .tafel{gap:14px}#net .g2{gap:22px}#net .g2>div{display:grid;gap:10px;align-content:start}
@@ -67,7 +73,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 #lobby .zwei{display:grid;grid-template-columns:1fr 1.25fr;gap:18px}#lobby .zwei>div{display:grid;gap:10px;align-content:start}
 #rc{display:inline-block;background:var(--gold);border:3px solid var(--tinte);border-radius:8px;padding:5px 10px;letter-spacing:.1em;transform:rotate(-2deg)}
 #lp{display:grid;gap:5px}#lp div{display:flex;justify-content:space-between;gap:8px;padding:5px 10px;background:var(--sand);border:2px solid var(--tinte);border-radius:7px;white-space:nowrap;overflow:hidden}
-#tList2{gap:8px;flex-wrap:wrap}#tList2 .karte{flex:1 1 40%;max-width:none;min-height:38px;padding:4px 8px;border-radius:8px;box-shadow:0 3px 0 var(--tinte);justify-content:center}#tList2 .karte .band,#tList2 .karte svg,#tList2 .karte small{display:none}
+#tList2{gap:6px;grid-template-rows:repeat(2,74px)}#tList2 .blatt{width:32px;height:44px;min-height:0;padding:0}#tList2 .karte{border-width:2px;border-radius:8px}#tList2 .karte svg,#tList2 small{display:none}#tList2 .titel{padding:2px 5px 3px;border-top-width:3px}#tList2 .titel b{white-space:normal;font:800 12px/1.05 "Barlow Condensed",Barlow,sans-serif}
 #chars .tafel{width:min(430px,56%);margin:auto 0}
 #cList{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}#cList .blatt{justify-self:center}
 .werte{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 10px;align-items:center;font-size:13px}.werte i{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}.werte i b{height:11px;border:2px solid var(--tinte);border-radius:3px;background:var(--sand)}.werte i b.an{background:var(--orange)}
@@ -145,7 +151,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 .low .scr{padding:calc(10px + var(--st)) calc(14px + var(--sr)) calc(14px + var(--sb)) calc(14px + var(--sl))}
 .low .tafel{padding:15px 13px 11px;gap:9px}.low h2{font-size:19px}.low button{min-height:40px}.low button.p{min-height:44px;font-size:16px}.low button.rund{width:42px;height:42px;min-height:0}
 .low #menu .links{gap:10px;width:330px}.low .logo{font-size:32px;padding:8px 16px 14px;margin-bottom:6px}.low .logo br{display:none}.low #menu .links>button{min-height:46px;font-size:16px}.low #menu .links>.p{min-height:54px;font-size:18px}
-.low #solo{gap:10px}.low .karten{gap:9px}.low .karte{font-size:13px}.low .karte svg{height:78px}.low #solo .kopf h2{padding:9px 13px}.low .leiste{gap:8px 12px}
+.low #solo{gap:10px}.low .karten{gap:9px}.low .karte .titel{padding:2px 7px 3px;border-top-width:3px}.low .karte .titel b{font-size:11.5px}.low .karte small{font-size:12px}.low #solo .kopf h2{padding:9px 13px}.low .leiste{gap:8px 12px}
 .low .seg button{min-height:34px;padding:2px 9px;font-size:13px}.low .wahl{min-height:34px;font-size:13px}.low input[type=text],.low select{min-height:38px}
 .low #lp div{padding:2px 9px;font-size:14px}.low #kb button{min-height:30px}.low #kb{gap:4px 20px}.low #s-items{gap:7px}.low #itl{grid-template-columns:repeat(12,1fr);gap:5px}.low #itl button{height:42px;padding:1px}.low #itl svg{width:32px;height:32px}.low #itd{font-size:14px;padding:6px 11px;min-height:32px}.low #s-tipps{font-size:13px;line-height:1.22;gap:6px 22px}
 .low #coins{right:calc(140px + var(--sr));top:calc(9px + var(--st));height:38px}.touch:not(.low) #coins{right:calc(148px + var(--sr))}.low .viele{grid-template-columns:1fr 1fr}.low .viele div{padding:2px 6px!important;font-size:12px!important}.low #c-bau{gap:7px!important}.low #c-bau .g2{gap:7px 10px}.low #c-bau input,.low #c-bau select{min-height:34px;padding:2px 8px}.low #c-bau input[type=color]{height:30px;min-height:0;padding:1px}.low #cfuss button{padding:4px 9px;font-size:14px}.low #start{width:180px;margin-left:-90px}
@@ -155,13 +161,13 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 
 /* ---------- Handy hochkant: nur Menüs, das Rennen dreht sich quer ---------- */
 .hoch #menu .links{width:100%;margin:auto 0 0}.hoch .logo{font-size:15vw}
-.hoch #solo .karten{flex-wrap:wrap}.hoch #solo .karte{flex:1 1 40%;max-width:none}.hoch .karten .blatt{flex:1 1 40%;border-radius:10px;order:1;height:38px}.hoch #solo .karten:has(.blatt) .karte svg{height:clamp(34px,calc(26vh - 134px),92px)}.hoch .leiste{align-self:stretch}.hoch .leiste .feld{flex:1 1 100%}.hoch .leiste .p{width:100%}
+.hoch .karten{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(58px,1fr)) auto;gap:9px}.hoch .karten .blatt{grid-area:auto;width:auto;border-radius:10px;height:36px;min-height:0;order:1}.hoch .karten:not(:has(.blatt)){grid-template-columns:repeat(2,minmax(0,1fr))}.hoch .karte .titel b{font-size:12px}.hoch #tList2{grid-template-rows:repeat(4,58px) auto}.hoch .leiste{align-self:stretch}.hoch .leiste .feld{flex:1 1 100%}.hoch .leiste .p{width:100%}
 @media (orientation:portrait) and (max-height:780px){.hoch #solo{gap:9px}.hoch #solo .leiste{gap:8px;padding-top:12px}.hoch #solo .leiste .feld{display:grid;grid-template-columns:62px 1fr;align-items:center}}
-@media (orientation:portrait) and (max-height:620px){.hoch #solo .karte small{display:none}.hoch #solo .kopf h2{padding:8px 13px;font-size:18px}.hoch #solo .seg button{min-height:32px}}
+@media (orientation:portrait) and (max-height:620px){.hoch #solo .kopf h2{padding:8px 13px;font-size:18px}.hoch #solo .seg button{min-height:32px}}
 .hoch #net .g2,.hoch #lobby .zwei{grid-template-columns:1fr}.hoch #lobby .kopf{flex-wrap:wrap}
 .hoch #chars .tafel{width:100%;margin:auto 0 0}
 .hoch #set .reiter{flex-wrap:wrap}.hoch #set .tafel{height:auto;min-height:min(560px,100%)}.hoch #itl{grid-template-columns:repeat(6,1fr)}.hoch #itd{min-height:62px}.hoch #kb,.hoch #s-tipps{grid-template-columns:1fr}.hoch .regler{grid-template-columns:auto 1fr 46px}.hoch .regler input{grid-column:1/-1;grid-row:2}
-.hoch .karte svg{height:92px}.hoch #cfuss{flex-wrap:wrap}.hoch #cfuss .p{flex-basis:100%}.hoch .viele{grid-template-columns:1fr 1fr}.hoch .viele div{font-size:13px}.hoch #go2{font-size:15px;padding:6px 8px}
+.hoch #cfuss{flex-wrap:wrap}.hoch #cfuss .p{flex-basis:100%}.hoch .viele{grid-template-columns:1fr 1fr}.hoch .viele div{font-size:13px}.hoch #go2{font-size:15px;padding:6px 8px}
 .hoch #rb{grid-template-rows:none;grid-auto-flow:row}
 
 /* ---------- Bewegung ---------- */
@@ -178,7 +184,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 @media(prefers-reduced-motion:reduce){.scr>*,.logo,.links>*,#msg,#item svg,#rb div{animation:none!important}#tempo{display:none}#item,#ti,#rank,#rank span,#coins,#start,#start b,#kb button{animation:none!important}#board div{transition:none}}
 /* ---------- Grosse Bildschirme: --z kommt aus layout(), auf dem Handy bleibt es bei 1 ---------- */
 .scr:not(#ed),.deck,#toast,#leg{zoom:var(--z,1)}#ed .bar,#ed .side{zoom:min(var(--z,1),1.4)}body:not(.touch) #hud{zoom:max(1,calc(var(--z,1)*.88))}
-body:not(.low):not(.hoch) .karten{justify-content:center}body:not(.low):not(.hoch) .karte svg{height:164px}
 /* ---------- Controller: Tasten am unteren Rand, kräftiger Rahmen um die Auswahl ---------- */
 #leg{position:absolute;left:50%;bottom:calc(8px + var(--sb));transform:translateX(-50%);z-index:8;display:flex;gap:16px;padding:5px 14px;background:var(--tinte);color:var(--creme);border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap;pointer-events:none}
 #leg span{display:flex;align-items:center;gap:7px}#leg kbd{font:800 14px/22px Barlow,sans-serif;min-width:22px;padding:0 6px;text-align:center;background:var(--creme);color:var(--tinte);border-radius:11px}
