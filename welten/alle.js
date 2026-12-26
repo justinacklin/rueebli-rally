@@ -12,4 +12,5 @@ import kueche from'./kueche.js?v=1';
 import papier from'./papier.js?v=1';
 import gotthard from'./gotthard.js?v=1';
 import pirat from'./pirat.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat];
+import kaefer from'./kaefer.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer];
