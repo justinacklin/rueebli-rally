@@ -29,4 +29,6 @@ import badi from'./badi.js?v=1';
 import bauch from'./bauch.js?v=1';
 import film from'./film.js?v=1';
 import mars from'./mars.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars];
+import stadion from'./stadion.js?v=1';
+import chip from'./chip.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars,stadion,chip];
