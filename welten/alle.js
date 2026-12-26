@@ -1,0 +1,7 @@
+/* Alle neuen Welten in der Reihenfolge der Mapauswahl */
+import vulkan from'./vulkan.js?v=1';
+import tief from'./tief.js?v=1';
+import dino from'./dino.js?v=1';
+import schloss from'./schloss.js?v=1';
+import schoggi from'./schoggi.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi];

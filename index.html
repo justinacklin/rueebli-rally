@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rüebli Rally"><meta name="theme-color" content="#12633a">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=12"></head><body>
+<link rel="stylesheet" href="stil.css?v=13"></head><body>
 <div id="app"><canvas id="gl"></canvas>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -110,16 +110,14 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import{Stoffe,ART}from'./stoffe.js?v=2';
 import{Haus}from'./haus.js?v=1';
 import{Kit}from'./welten/kit.js?v=1';
-import dino from'./welten/dino.js?v=1';
-import schloss from'./welten/schloss.js?v=1';
-import vulkan from'./welten/vulkan.js?v=1';import tief from'./welten/tief.js?v=1';
+// Liste aller neuen Welten, dort eintragen
+import{NEU}from'./welten/alle.js?v=1';
 // Neu gebaute alte Strecken
 import chilbi2 from'./welten/chilbi2.js?v=2';
 import eis2 from'./welten/eis2.js?v=1';
 const UMBAU=[chilbi2,eis2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
-const NEU=[vulkan,tief,dino,schloss];
 const WELT={};for(const w of[...UMBAU,...NEU]){WELT[w.id]=w}
 const $=i=>document.getElementById(i), clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), mod=(a,n)=>((a%n)+n)%n, damp=(r,dt)=>1-Math.exp(-r*dt);

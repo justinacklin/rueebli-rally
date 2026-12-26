@@ -197,3 +197,6 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 /* iPhone in Safari: Die Seite ist höher als das Bild, damit Safari beim Wischen die Leisten einzieht */
 html.hochseite,html.hochseite body{height:auto;overflow:visible}html.hochseite body{min-height:calc(100lvh + 500px)}
 .low #rb{gap:2px 10px}.low #rb b{line-height:20px}.low #rb div{padding-block:1px}
+
+/* Lobby auf flachen Handys ohne Scrollen */
+.low #lobby .zwei>div{gap:6px}.low #tList2{grid-template-rows:repeat(2,62px)}@media(max-height:350px){.low #tList2{grid-template-rows:repeat(2,46px)}.low #tList2 .titel b{white-space:nowrap;font-size:11px}.low #lobby .tafel{gap:4px;padding-block:9px 7px}.low #lobby .zwei small,.low #lobby label{font-size:12px;line-height:1.1}.low #lobby .zwei button.p{min-height:36px}.low.low #lobby .seg button{min-height:28px}}
