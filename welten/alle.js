@@ -7,4 +7,5 @@ import schoggi from'./schoggi.js?v=1';
 import uhr from'./uhr.js?v=1';
 import pharao from'./pharao.js?v=1';
 import drache from'./drache.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache];
+import pixel from'./pixel.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel];
