@@ -45,7 +45,7 @@ async function lied(S){
  // Alle Lieder gleich laut
  let e=0;for(let i=0;i<n;i+=7)e+=d[0][i]*d[0][i]+d[1][i]*d[1][i];const g=Math.min(4,.15/Math.sqrt(e/(n/7*2)+1e-9));return{d:d.map(x=>x.map(v=>Math.tanh(v*g))),n}}
 
-return store=>({ac:null,vm:store.get('vm',.7),vs:store.get('vs',.85),bufs:{},jobs:{},want:null,cur:null,last:{},
+return store=>({ac:null,vm:store.get('vm',.7),vs:store.get('vs',.85),mAn:store.get('mAn',store.get('vm',.7)>0),sAn:store.get('sAn',store.get('vs',.85)>0),bufs:{},jobs:{},want:null,cur:null,last:{},
  init(){if(this.ac)return;try{const a=this.ac=new(window.AudioContext||webkitAudioContext)();this.out=a.createDynamicsCompressor();this.out.threshold.value=-10;this.out.ratio.value=5;this.out.connect(a.destination);
   this.m=a.createGain();this.mu=a.createGain();this.du=a.createGain();this.m.connect(this.out);this.mu.connect(this.du).connect(this.out);this.nb=rausch(a,2);this.vol();
   const lp=(ty,f,q)=>{const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;s.loop=true;x.type=ty;x.frequency.value=f;x.Q.value=q;g.gain.value=0;s.connect(x).connect(g).connect(this.m);s.start();return{x,g}};
@@ -53,10 +53,10 @@ return store=>({ac:null,vm:store.get('vm',.7),vs:store.get('vs',.85),bufs:{},job
   this.ef=a.createBiquadFilter();this.ef.type='lowpass';this.ef.Q.value=2;this.eg=a.createGain();this.eg.gain.value=0;this.es=a.createGain();this.es.gain.value=.75;this.el=a.createOscillator();const lg=a.createGain();lg.gain.value=.25;this.el.type='square';this.el.connect(lg).connect(this.es.gain);this.el.start();
   this.eo=[['sawtooth',1,.8],['square',.5,.7],['triangle',2.01,.3]].map(([t,m,g])=>{const o=a.createOscillator(),v=a.createGain();o.type=t;v.gain.value=g;o.connect(v).connect(this.ef);o.start();return[o,m]});this.ef.connect(this.es).connect(this.eg).connect(this.m);
   this.lt=lp('bandpass',1700,3);this.lg=lp('lowpass',420,1);this.lw=lp('bandpass',700,.8)}catch{this.ac=null}},
- vol(){if(!this.ac)return;const t=this.ac.currentTime;this.m.gain.setTargetAtTime(this.vs,t,.02);this.mu.gain.setTargetAtTime(this.vm*.8,t,.02)},
+ vol(){if(!this.ac)return;const t=this.ac.currentTime;this.m.gain.setTargetAtTime(this.sAn?this.vs:0,t,.02);this.mu.gain.setTargetAtTime(this.mAn?this.vm*.8:0,t,.02)},
  set(k,v){this[k]=v;store.set(k,v);this.vol()},
  // Einen Effekt spielen. g Lautstärke, r Tonhöhe
- play(n,g=1,r=1){const a=this.ac,E=window.EFFEKTE[n];if(!a||!E||a.state!=='running'||this.vs<=0)return;const now=a.currentTime;if(now-(this.last[n]??-9)<.035)return;this.last[n]=now;
+ play(n,g=1,r=1){const a=this.ac,E=window.EFFEKTE[n];if(!a||!E||a.state!=='running'||!this.sAn||this.vs<=0)return;const now=a.currentTime;if(now-(this.last[n]??-9)<.035)return;this.last[n]=now;
   for(const s of E){const t=now+s.t,v=a.createGain(),A=Math.min(s.a||.003,s.d*.5);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(s.g*g,t+A);v.gain.exponentialRampToValueAtTime(.0006,t+s.d);v.connect(this.m);let o;
    if(s.w==='noise'){o=a.createBufferSource();o.buffer=this.nb;o.loop=true}else{o=a.createOscillator();o.type=s.w;o.frequency.setValueAtTime(s.f[0]*r,t);o.frequency.exponentialRampToValueAtTime(s.f[1]*r,t+s.d);if(s.v){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=s.v[0];lg.gain.value=s.v[1];l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+s.d)}}
    if(s.ft){const f=a.createBiquadFilter();f.type=s.ft;f.Q.value=s.q||1;f.frequency.setValueAtTime(s.ff[0],t);f.frequency.exponentialRampToValueAtTime(s.ff[1],t+s.d);o.connect(f).connect(v)}else o.connect(v);
