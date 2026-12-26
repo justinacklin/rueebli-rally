@@ -3,9 +3,10 @@
 <title>Rüebli Rally</title>
 <meta name="claude:search" content="Rüebli Rally ist ein buntes 3D Kart Rennspiel im Browser mit Drift, Mini Turbo, Windschatten, Sprüngen und Items. Man fährt gegen Bots oder online mit Freunden, baut eigene Strecken und Figuren und stellt die Fahrphysik mit Reglern ein. Arcade Racer, Fun Racer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rüebli Rally"><meta name="theme-color" content="#12633a">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=3"></head><body>
+<link rel="stylesheet" href="stil.css?v=4"></head><body>
 <div id="app"><canvas id="gl"></canvas>
 <div id="tempo"></div>
 <div id="hud" hidden>
@@ -23,7 +24,7 @@
  <button class="p" id="bSolo"><i data-s="solo"></i>Einzelrennen</button>
  <button id="bNet"><i data-s="freunde"></i>Mit Freunden</button>
  <div class="g2"><button id="bChar"><i data-s="figur"></i>Figur</button><button id="bEd"><i data-s="strecke"></i>Strecke bauen</button></div>
-</div><button class="rund" id="bSet" aria-label="Einstellungen"><i data-s="zahnrad"></i></button></div>
+</div><button class="rund" id="bSet" aria-label="Einstellungen"><i data-s="zahnrad"></i></button><button class="rund" id="bVoll" aria-label="Vollbild" hidden><i data-s="vollbild"></i></button></div>
 
 <div class="scr" id="solo" hidden>
  <div class="kopf"><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Strecke wählen</h2></div>
@@ -77,7 +78,8 @@
  <div class="kopf"><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><div class="reiter" id="sTabs"><button class="wahl on" data-t="s-ton">Ton</button><button class="wahl" data-t="s-tasten">Steuerung</button><button class="wahl" data-t="s-fahr">Fahrgefühl</button><button class="wahl" data-t="s-tipps">Tipps</button></div></div>
  <div id="s-ton">
   <label class="regler"><i data-s="musik"></i>Musik<input type="range" id="vm" min="0" max="100" step="5"><output></output></label>
-  <label class="regler"><i data-s="ton"></i>Effekte<input type="range" id="vs" min="0" max="100" step="5"><output></output></label></div>
+  <label class="regler"><i data-s="ton"></i>Effekte<input type="range" id="vs" min="0" max="100" step="5"><output></output></label>
+  <button id="sVoll" hidden><i data-s="vollbild"></i><span>Vollbild</span></button></div>
  <div id="s-tasten" hidden>
   <label class="regler" style="grid-template-columns:auto 1fr 46px;font-size:14px">Empfindlichkeit beim Lenken<input type="range" id="sens" min="50" max="170" step="5"><output></output></label>
   <div id="kb"></div><div class="reihe"><div class="note" id="kbn" style="flex:1">Tippe auf ein Feld und drück die neue Taste.</div><button class="wahl" id="kbr" style="flex:none">Zurücksetzen</button></div></div>
@@ -96,8 +98,10 @@
 
 <div class="scr" id="pause" hidden><div class="tafel"><h2>Pause</h2><div class="note" id="pn"></div><button class="p" id="pc"><i data-s="weiter"></i>Weiterfahren</button><div class="drei"><button id="pr2"><i data-s="nochmals"></i>Nochmals</button><button id="pSet"><i data-s="zahnrad"></i>Einstellungen</button><button id="pq"><i data-s="zurueck"></i>Verlassen</button></div></div></div>
 <div class="scr" id="res" hidden><div class="tafel"><div class="kopf"><i data-s="pokal"></i><h2 id="rt">Ziel</h2><div class="note" id="rs"></div></div><div id="rb"></div><div class="reihe"><button id="rq">Menü</button><button class="p" id="rn"><i data-s="nochmals"></i><span>Nochmals</span></button></div></div></div>
+<div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
+<div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=1"></script><script src="effekte.js?v=1"></script><script src="symbole.js?v=1"></script><script src="klang.js?v=2"></script>
+<script src="noten.js?v=1"></script><script src="effekte.js?v=1"></script><script src="symbole.js?v=2"></script><script src="klang.js?v=2"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 const $=i=>document.getElementById(i), clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=1,b=0)=>b+Math.random()*(a-b);
@@ -791,7 +795,10 @@ function layout(){ // Rennen immer quer, Menüs so wie das Handy gehalten wird
 addEventListener('resize',layout);addEventListener('orientationchange',()=>setTimeout(layout,250));
 const toLocal=e=>ROT?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 // Android kann echtes Querformat im Vollbild. Wo das nicht geht (iPhone, Claude App), übernimmt layout()
-async function goWide(){if(!touch.on)return;try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen({navigationUI:'hide'});await screen.orientation.lock('landscape')}catch{}layout()}
+const wurzel=document.documentElement,istVoll=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),kannVoll=!!(wurzel.requestFullscreen||wurzel.webkitRequestFullscreen),
+ alsApp=!!navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,iphone=/iPhone|iPod/.test(navigator.userAgent)&&!alsApp&&!kannVoll;
+async function vollAn(){try{if(!istVoll())await(wurzel.requestFullscreen?wurzel.requestFullscreen({navigationUI:'hide'}):wurzel.webkitRequestFullscreen());if(touch.on)await screen.orientation.lock('landscape')}catch{}layout()}
+async function goWide(){if(touch.on&&kannVoll&&!alsApp)await vollAn();else layout()}
 const anyScreen=()=>cur!==null;
 function show(s){cur=s;for(const x of SCR)$(x).hidden=x!==s;const g=!!race&&race.mode!=='attract';$('hud').hidden=!g||(s!==null&&s!=='pause'&&s!=='res');$('hud').classList.toggle('aus',s!==null);if(s!==null)$('tempo').style.opacity=0;$('tc').hidden=!(touch.on&&g&&race.me&&s===null);if(s===null)document.activeElement?.blur();layout()}
 const myTracks=()=>store.get('tracks',[]).flatMap(t=>{try{return[cleanTrack(t)]}catch{return[]}}),allTracks=()=>[...TRACKS,...myTracks()];
@@ -907,7 +914,21 @@ addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.t
 addEventListener('pointerdown',e=>{snd.init();wach();if(e.pointerType==='touch'&&!touch.on){touch.on=true;document.body.classList.add('touch');show(cur)}});if(matchMedia('(pointer:coarse)').matches){touch.on=true;document.body.classList.add('touch')}
 {let sx=0,id=null;const s=$('st'),kn=$('kn');s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);id=e.pointerId;const[x,y]=toLocal(e),t=$('tc');sx=x;kn.style.left=x-t.offsetLeft-42+'px';kn.style.bottom=t.offsetTop+t.offsetHeight-y-42+'px'};s.onpointermove=e=>{if(e.pointerId!==id)return;const d=clamp((toLocal(e)[0]-sx)*sens/62,-1,1);touch.s=Math.abs(d)<.08?0:d;kn.style.transform=`translateX(${d*40}px)`};s.onpointerup=s.onpointercancel=()=>{id=null;touch.s=0;kn.style.transform=''};
  const hold=(i,k)=>{const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true;if(k==='i')inp.item=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false};hold('td','d');hold('ti','i');hold('tb','b')}
-addEventListener('gesturestart',e=>e.preventDefault());
+/* Vollbild: Das iPhone lässt es für Webseiten nicht zu. Dort helfen das Symbol auf dem Home-Bildschirm oder Wischen, bis Safari die Leisten einzieht */
+for(const i of['bVoll','sVoll']){$(i).hidden=alsApp||!(kannVoll||iphone);$(i).onclick=()=>{if(iphone)$('tipp').hidden=false;else if(istVoll())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else vollAn()}}
+$('tippOk').onclick=()=>$('tipp').hidden=true;
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{$('sVoll').lastElementChild.textContent=istVoll()?'Vollbild beenden':'Vollbild';layout()});
+if(iphone){wurzel.classList.add('hochseite');let nein=false;$('wischNo').onclick=()=>{nein=true;$('wisch').hidden=true};
+ // Nur in den Menüs fragen, nie während der Fahrt. Leisten sind da, wenn quer deutlich Höhe fehlt
+ setInterval(()=>{const leisten=innerWidth>innerHeight&&innerHeight<Math.min(screen.width,screen.height)-50;$('wisch').hidden=!(leisten&&!nein&&!zoom()&&$('tipp').hidden&&['menu','solo','net','lobby'].includes(cur)&&!typing())},250)}
+/* Kein Zoom: Safari beachtet das Verbot in der Seite nicht. Ist die Seite trotzdem vergrössert, bleibt alles erlaubt, damit man wieder herauskommt */
+const zoom=()=>(window.visualViewport?.scale||1)>1.02,bedien='button,input,select,textarea,label,a';let tapT=-1e9,tapX=0,tapY=0,tapS=0;
+window.visualViewport?.addEventListener('resize',()=>wurzel.classList.toggle('zoom',zoom()));
+for(const n of['gesturestart','gesturechange','dblclick'])document.addEventListener(n,e=>{if(!zoom())e.preventDefault()},{passive:false});
+document.addEventListener('touchstart',e=>{tapS=e.touches.length===1?e.timeStamp:0;tapX=e.touches[0].clientX;tapY=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchmove',e=>{if(!zoom()&&e.cancelable&&(e.touches.length>1||!e.target.closest?.('.scr,.deck')))e.preventDefault()},{passive:false});
+document.addEventListener('touchend',e=>{wach();if(zoom()||!e.cancelable)return;const b=e.target.closest?.(bedien),t=e.changedTouches[0],tipp=tapS&&e.timeStamp-tapS<500&&Math.hypot(t.clientX-tapX,t.clientY-tapY)<12,schnell=e.timeStamp-tapT<400;tapT=e.timeStamp;
+ if(!b)e.preventDefault();else if(schnell&&tipp&&b.tagName==='BUTTON'){e.preventDefault();b.click()}},{passive:false}); // zweiter schneller Tipp auf einen Knopf zählt trotzdem
 addEventListener('contextmenu',e=>{if(e.target===ren.domElement||$('tc').contains(e.target))e.preventDefault()});
 
 /* --- Hauptschleife --- */

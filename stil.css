@@ -169,3 +169,10 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 @keyframes zitter{0%{margin-top:0}50%{margin-top:3px}}#start.gas i,#start.gas b{animation:zitter .07s linear infinite}
 @keyframes reihe{0%{transform:translateX(70px);opacity:0}}#rb.rein div{animation:reihe .35s cubic-bezier(.2,1.3,.5,1) backwards}#rb.rein div:nth-child(1){animation-delay:0.07s}#rb.rein div:nth-child(2){animation-delay:0.14s}#rb.rein div:nth-child(3){animation-delay:0.21s}#rb.rein div:nth-child(4){animation-delay:0.28s}#rb.rein div:nth-child(5){animation-delay:0.35s}#rb.rein div:nth-child(6){animation-delay:0.42s}#rb.rein div:nth-child(7){animation-delay:0.49s}#rb.rein div:nth-child(8){animation-delay:0.56s}
 @media(prefers-reduced-motion:reduce){.scr>*,.logo,.links>*,#msg,#item svg,#rb div{animation:none!important}#tempo{display:none}#item,#ti,#rank,#rank span,#coins,#start,#start b,#kb button{animation:none!important}#board div{transition:none}}
+/* Handy: kein Zoom, Vollbild. touch-action vererbt sich nicht, darum gilt es für jedes Element */
+*{touch-action:pan-x pan-y}#gl,#hud,#hud *,#tc,#tc *,#ed canvas,input[type=range]{touch-action:none}html.zoom *{touch-action:auto!important}
+#bVoll{position:absolute;right:calc(88px + var(--sr));top:calc(20px + var(--st));width:54px;height:54px}#sVoll{justify-self:start}
+.deck{position:absolute;inset:0;z-index:20;display:grid;place-items:center;padding:14px;background:#1c1917c4;overflow:auto}.deck[hidden]{display:none}.deck .tafel{width:min(560px,100%);display:grid;gap:12px;justify-items:center;text-align:center}.deck ol{margin:0;padding-left:22px;text-align:left;display:grid;gap:6px}
+.pfeil{border:20px solid transparent;border-top:0;border-bottom:28px solid var(--orange);animation:wisch 1.2s ease-in-out infinite}@keyframes wisch{0%{transform:translateY(12px);opacity:0}50%{opacity:1}100%{transform:translateY(-10px);opacity:0}}
+/* iPhone in Safari: Die Seite ist höher als das Bild, damit Safari beim Wischen die Leisten einzieht */
+html.hochseite,html.hochseite body{height:auto;overflow:visible}html.hochseite body{min-height:calc(100lvh + 500px)}
