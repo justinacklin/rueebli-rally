@@ -38,4 +38,6 @@ import labor from'./labor.js?v=1';
 import kanal from'./kanal.js?v=1';
 import golf from'./golf.js?v=1';
 import basar from'./basar.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars,stadion,chip,zoo,orchester,wasch,labor,kanal,golf,basar];
+import fasnacht from'./fasnacht.js?v=1';
+import coiffeur from'./coiffeur.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars,stadion,chip,zoo,orchester,wasch,labor,kanal,golf,basar,fasnacht,coiffeur];
