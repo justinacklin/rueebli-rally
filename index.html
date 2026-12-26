@@ -115,7 +115,8 @@ import{NEU}from'./welten/alle.js?v=3';
 // Neu gebaute alte Strecken
 import chilbi2 from'./welten/chilbi2.js?v=2';
 import eis2 from'./welten/eis2.js?v=1';
-const UMBAU=[chilbi2,eis2];
+import hafen2 from'./welten/hafen2.js?v=1';
+const UMBAU=[chilbi2,eis2,hafen2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
 const WELT={};for(const w of[...UMBAU,...NEU]){WELT[w.id]=w}
