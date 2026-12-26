@@ -107,12 +107,12 @@
 <script src="noten.js?v=4"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=6"></script><script src="klang.js?v=3"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import{Stoffe,ART}from'./stoffe.js?v=1';
+import{Stoffe,ART}from'./stoffe.js?v=2';
 import{Haus}from'./haus.js?v=1';
 import{Kit}from'./welten/kit.js?v=1';
-import vulkan from'./welten/vulkan.js?v=1';
+import vulkan from'./welten/vulkan.js?v=1';import tief from'./welten/tief.js?v=1';
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
-const WELT={};for(const w of[vulkan]){WELT[w.id]=w}
+const WELT={};for(const w of[vulkan,tief]){WELT[w.id]=w}
 const $=i=>document.getElementById(i), clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), mod=(a,n)=>((a%n)+n)%n, damp=(r,dt)=>1-Math.exp(-r*dt);
 /* Grösse der Spielfläche. ROT: Handy ist hochkant, das Rennen wird um 90 Grad gedreht gezeichnet */

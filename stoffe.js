@@ -82,10 +82,11 @@ vec3 umgebung(vec3 r){vec3 c=mix(uRand,uOben,smoothstep(.02,.7,r.y));c+=uSonne*.
 
  /* ---------- Himmel mit Wolken und Sonne ---------- */
  const SONNE=new THREE.Vector3(48,60,30).normalize();
- const himmel=th=>new THREE.Mesh(new THREE.SphereGeometry(1000,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,fog:false,depthWrite:false,uniforms:{uM:U.uM,uT:U.uT,a:{value:C(th.top)},b:{value:C(th.bot)},s:{value:C(th.night?'#dfe2ff':'#fff1cc')},d:{value:SONNE},n:{value:th.night?1:0}},
+ const himmel=th=>new THREE.Mesh(new THREE.SphereGeometry(1000,24,16),new THREE.ShaderMaterial({side:THREE.BackSide,fog:false,depthWrite:false,uniforms:{uM:U.uM,uT:U.uT,a:{value:C(th.top)},b:{value:C(th.bot)},s:{value:C(th.night?'#dfe2ff':'#fff1cc')},d:{value:SONNE},n:{value:th.night?1:0},o:{value:th.wolken??1}},
   vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D uM;uniform float uT,n;uniform vec3 a,b,s,d;varying vec3 v;void main(){vec3 r=normalize(v);float y=max(r.y,0.);vec3 c=mix(b,a,clamp(pow(y,.62)*1.25,0.,1.));float q=max(0.,dot(r,d));c+=s*(pow(q,6.)*.16+pow(q,60.)*.3+smoothstep(.9988,.9993,q)*2.);
-   if(y>.015){vec2 u=r.xz/(y+.16)*.085+uT*.0012;float w=texture2D(uM,u).b*.62+texture2D(uM,u*2.7+uT*.0016).b*.38,w2=texture2D(uM,u+d.xz*.02).b*.62+texture2D(uM,u*2.7+.02).b*.38;float k=smoothstep(.5,.72,w)*smoothstep(.015,.2,y);vec3 hell=mix(b,vec3(1.),.8*(1.-n))+n*vec3(.12,.08,.2),dun=mix(a,b,.55);c=mix(c,mix(dun,hell,clamp(.62+(w-w2)*3.+(.75-w)*.6,0.,1.)),k*mix(.88,.5,n));}
+  fragmentShader:`uniform sampler2D uM;uniform float uT,n,o;uniform vec3 a,b,s,d;varying vec3 v;void main(){vec3 r=normalize(v);float y=max(r.y,0.);vec3 c=mix(b,a,clamp(pow(y,.62)*1.25,0.,1.));float q=max(0.,dot(r,d));c+=s*(pow(q,6.)*.16+pow(q,60.)*.3+smoothstep(.9988,.9993,q)*2.);
+   if(o>1.5&&y>.02){vec2 u=r.xz/(y+.12)*.16;float w=texture2D(uM,u+uT*.004).b,w2=texture2D(uM,u*1.3-uT*.005+.3).b,z=pow(1.-min(1.,abs(w-w2)*5.),5.);c+=mix(b,vec3(1.),.6)*z*smoothstep(.1,.75,y)*.55;}
+   else if(y>.015&&o>0.){vec2 u=r.xz/(y+.16)*.085+uT*.0012;float w=texture2D(uM,u).b*.62+texture2D(uM,u*2.7+uT*.0016).b*.38,w2=texture2D(uM,u+d.xz*.02).b*.62+texture2D(uM,u*2.7+.02).b*.38;float k=smoothstep(.5,.72,w)*smoothstep(.015,.2,y);vec3 hell=mix(b,vec3(1.),.8*(1.-n))+n*vec3(.12,.08,.2),dun=mix(a,b,.55);c=mix(c,mix(dun,hell,clamp(.62+(w-w2)*3.+(.75-w)*.6,0.,1.)),k*o*mix(.88,.5,n));}
    gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
 #include <colorspace_fragment>
