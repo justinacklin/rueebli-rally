@@ -31,4 +31,5 @@ import film from'./film.js?v=1';
 import mars from'./mars.js?v=1';
 import stadion from'./stadion.js?v=1';
 import chip from'./chip.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars,stadion,chip];
+import zoo from'./zoo.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold,weihnacht,honig,kristall,murmel,airport,wikinger,bagger,biblio,flipper,badi,bauch,film,mars,stadion,chip,zoo];
