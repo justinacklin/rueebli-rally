@@ -8,4 +8,5 @@ import uhr from'./uhr.js?v=1';
 import pharao from'./pharao.js?v=1';
 import drache from'./drache.js?v=1';
 import pixel from'./pixel.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel];
+import kueche from'./kueche.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche];
