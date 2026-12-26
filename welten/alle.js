@@ -15,4 +15,5 @@ import pirat from'./pirat.js?v=1';
 import kaefer from'./kaefer.js?v=1';
 import wolken from'./wolken.js?v=1';
 import arena from'./arena.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena];
+import gold from'./gold.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,kaefer,wolken,arena,gold];
