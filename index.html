@@ -110,8 +110,9 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import{Stoffe,ART}from'./stoffe.js?v=1';
 import{Haus}from'./haus.js?v=1';
 import{Kit}from'./welten/kit.js?v=1';
+import vulkan from'./welten/vulkan.js?v=1';
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
-const WELT={};for(const w of[]){WELT[w.id]=w}
+const WELT={};for(const w of[vulkan]){WELT[w.id]=w}
 const $=i=>document.getElementById(i), clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t, rnd=(a=1,b=0)=>b+Math.random()*(a-b);
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), mod=(a,n)=>((a%n)+n)%n, damp=(r,dt)=>1-Math.exp(-r*dt);
 /* Grösse der Spielfläche. ROT: Handy ist hochkant, das Rennen wird um 90 Grad gedreht gezeichnet */
@@ -364,7 +365,7 @@ function bissAt(h,t,w){const p=mod(t+h.o,3),L=(a,b,x)=>lerp(a,b,x*x*(3-2*x)),ruh
    h ist die Höhe über der Strasse, da sagt, ob es gerade trifft */
 const ST=4.2,stampfAt=(l,t)=>{const q=t/ST+l.o,n=Math.floor(q),p=(q-n)*ST,lat=l.wild?Math.sin(n*12.9898+l.u)*l.w:l.lat,h=p<1.2?1:p<1.4?1-((p-1.2)/.2)**2:p<2?0:p<3.2?(p-2)/1.2:1;return{lat,p,h:h*9,warn:p<1.4?p/1.2:0,da:p>1.32&&p<2.1}};
 /* Roller: d ist der Weg seit u in Metern. Gegen die Fahrt kommt er von hinten im Abschnitt entgegen */
-const RV={'1':15,'-1':13},rollAt=(l,t)=>{const T=l.l/RV[l.s]+1.6,p=mod(t+l.o,T),x=p*RV[l.s];return{d:l.s>0?x:l.l-x,x,an:x<l.l,klein:clamp(Math.min(x,l.l-x)/5),lat:l.lat+Math.sin(x*.07+l.o)*2.2}};
+const RV={'1':15,'-1':13},rollAt=(l,t)=>{const T=l.l/RV[l.s]+1.6,p=mod(t+l.o,T),x=p*RV[l.s];return{d:l.s>0?x:l.l-x,x,an:x<l.l,klein:clamp(Math.min(x/9,(l.l-x)/5)),lat:l.lat+Math.sin(x*.07+l.o)*2.2}};
 function ereignisse(r,t,dt){const tr=r.tr;
  for(const h of tr.schnapp){const w=tr.W[Math.floor(h.u)%tr.n],b=bissAt(h,t,w);if(!b.beisst&&(b.p??9)<2){let m=9,z=0;for(const k of r.karts){const d=wrapD(k.u-h.u,tr.n)*tr.ds+k.v*.2;if(Math.abs(d)<m&&k.lat*h.sg>0){m=Math.abs(d);z=clamp(d,-3,3)}}h.ax=lerp(h.ax,z,damp(8,dt))}
   if(b.beisst)for(const k of r.karts)if(k.local&&!k.ab&&k.h<2&&k.h>-1){const d=wrapD(k.u-h.u,tr.n)*tr.ds-h.ax,l=k.lat-b.lat;if(d*d+l*l<4.4){if(k.wind>0)h.z=t+6;k.hit('x')}}}

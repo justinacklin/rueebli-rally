@@ -30,6 +30,9 @@ export function Kit(c){
   for(let i=0;i<=nr;i++){const u=u0+(u1-u0)*i/nr,f=fest?K.fest(u,m):(()=>{const f=K.frameAt(u);f.c.addScaledVector(f.N,m);return f})(),z=[];for(let k=0;k<=seg;k++){const a=k/seg*Math.PI*2,ra=(typeof r==='function'?r(a,i/nr):r)+(rau?(hash(i*7.3,k%seg)-.5)*rau:0);z.push(K.P(f,Math.cos(a)*ra,Math.sin(a)*ra))}R.push(z)}
   for(let i=0;i<nr;i++)for(let k=0;k<seg;k++){const a=(k+.5)/seg*Math.PI*2;if(offen?.(a,(i+.5)/nr))continue;F.quad(R[i][k],R[i][k+1],R[i+1][k+1],R[i+1][k],farbe(i,k,a,(i+.5)/nr),art)}
   return F.mesh(mat||stoff({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide}),false,schatten)};
+ /* Fels hinter einer Steilwand, damit die Bahn nicht frei in der Luft steht */
+ K.ruecken=(a,b,farben,{art='fels',mat=c.fMat,dick=11,deckel}={})=>{const B2=new Bake().als(art);for(let i=Math.floor(a*tr.n);i<b*tr.n;i+=3){const p=tr.C[i%tr.n],N=tr.N[i%tr.n];if(N.y>.72||N.y<-.3)continue;const h=Math.hypot(N.x,N.z)||1,nx=N.x/h,nz=N.z/h,o=dick,x=p.x-nx*o,z=p.z-nz*o,g=Math.max(-3,c.height(x-nx*6,z-nz*6));let l=0;
+   for(let y=p.y+tr.W[i%tr.n]-2;y>g-4;y-=7){const q=hash(i,l),w=1+l*.16;B2.add(G.lo,farben[Math.floor(q*farben.length)],x-nx*(l*2.4+q*3),y,z-nz*(l*2.4+q*3),(7.5+q*2)*w,6.5,(7.5+q*2)*w,0,q*6);l++}if(deckel)B2.add(G.lo,deckel,x-nx*2,p.y+tr.W[i%tr.n]+3,z-nz*2,7,3.4,7,0,hash(i)*3)}if(B2.p.length)K.add(B2,mat)};
  /* Stab von A nach B */
  K.stab=(b,g,farbe,A,B,r,r2=r)=>{const D=B.clone().sub(A),L=D.length(),e=new THREE.Euler().setFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),D.divideScalar(L||1)));b.add(g,farbe,(A.x+B.x)/2,(A.y+B.y)/2,(A.z+B.z)/2,r,L,r2,e.x,e.y,e.z);return b};
  /* Belag, Rand und Wegweiser für die Abkürzung. belag(i,x) gibt die Farbe von Feld x (0 bis 7), pfosten(b,p,i,Seite) baut den Rand */
