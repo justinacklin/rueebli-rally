@@ -200,3 +200,5 @@ html.hochseite,html.hochseite body{height:auto;overflow:visible}html.hochseite b
 
 /* Lobby auf flachen Handys ohne Scrollen */
 .low #lobby .zwei>div{gap:6px}.low #tList2{grid-template-rows:repeat(2,62px)}@media(max-height:350px){.low #tList2{grid-template-rows:repeat(2,46px)}.low #tList2 .titel b{white-space:nowrap;font-size:11px}.low #lobby .tafel{gap:4px;padding-block:9px 7px}.low #lobby .zwei small,.low #lobby label{font-size:12px;line-height:1.1}.low #lobby .zwei button.p{min-height:36px}.low.low #lobby .seg button{min-height:28px}}
+/* Kleine Handys quer: Einstellungen in einer Zeile, damit die Streckenbilder gross bleiben */
+@media(max-width:740px) and (orientation:landscape){.low #solo .leiste{flex-wrap:nowrap;gap:8px;padding:9px 10px 8px}.low #solo .leiste .seg button{padding-inline:7px;font-size:13px;min-height:34px}.low #solo .leiste .p{padding-inline:12px;font-size:15px;min-height:38px;white-space:nowrap;margin-left:auto}}
