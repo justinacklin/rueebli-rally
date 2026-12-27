@@ -208,8 +208,7 @@ html.hochseite,html.hochseite body{height:auto;overflow:visible}html.hochseite b
 @media(max-width:740px) and (orientation:landscape){.low .scr .leiste{flex-wrap:nowrap;gap:8px;padding:9px 10px 8px}.low .scr .leiste .seg button{padding-inline:7px;font-size:13px;min-height:34px}.low .scr .leiste .p{padding-inline:12px;font-size:15px;min-height:38px;white-space:nowrap;margin-left:auto}}
 /* ---------- Splitscreen: zwei Rahmen nebeneinander, .halb steht im Rahmen selber ---------- */
 .touch #bSofa{display:none}
-#halb{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--tinte)}#halb iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
-#halbL{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--tanne)}#halbL span{font:400 calc(40px*var(--z,1))/1 "Bowlby One",Impact,sans-serif;color:var(--creme);text-transform:uppercase}
+#halb{isolation:isolate;position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--tinte)}#halb iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
 #sofa{padding:0!important;overflow:hidden}#sofa>.rund{position:absolute;left:22px;top:20px;z-index:2}
 .sofas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 24px 26px}.sofas+.sofas{border-left:6px solid var(--tinte)}
 .sn{font:400 24px/1 "Bowlby One",Impact,sans-serif;text-transform:uppercase;color:#fff;background:var(--sp);border:3px solid var(--tinte);border-radius:10px;box-shadow:0 4px 0 var(--tinte);padding:10px 18px}
@@ -222,3 +221,18 @@ html.hochseite,html.hochseite body{height:auto;overflow:visible}html.hochseite b
 /* Mit Controller fehlen die Blätter Knöpfe, dann braucht es auch ihre Spalten nicht */
 .pad:not(.hoch) .karten{grid-template-columns:repeat(4,minmax(0,1fr))}
 #res.mittig .tafel{margin:auto}
+/* ---------- Vorspann: Ladebildschirm und Kameraflug ---------- */
+#laden{padding:0;background:var(--tanne);overflow:hidden}#laden img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:lzoom 9s ease-out both}@keyframes lzoom{0%{transform:scale(1.12)}}
+.ltafel{position:absolute;left:calc(26px + var(--sl));right:calc(26px + var(--sr));bottom:calc(24px + var(--sb));max-width:560px;display:grid;gap:12px;padding:16px 20px 18px;background:var(--creme);border:4px solid var(--tinte);border-radius:14px;box-shadow:0 7px 0 var(--tinte)}
+.ltafel h2{font-size:clamp(24px,4vw,38px);color:var(--tanne);overflow-wrap:anywhere}.ltafel .note{min-height:1.3em}
+.lbalken{height:18px;background:var(--sand);border:3px solid var(--tinte);border-radius:9px;overflow:hidden}.lbalken i{display:block;height:100%;background:var(--orange);transform-origin:0 50%;transform:scaleX(0);transition:transform .5s ease-out}
+#flug{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}#flug[hidden]{display:none}#flug::before,#flug::after{content:"";position:absolute;left:0;right:0;height:9%;background:var(--tinte);animation:fbo .35s ease-out}#flug::before{top:0}#flug::after{bottom:0;--w:100%}@keyframes fbo{0%{transform:translateY(var(--w,-100%))}}
+#ftitel{position:absolute;left:calc(28px + var(--sl));bottom:calc(9% + 20px);max-width:70%;padding:10px 20px 14px;background:var(--tanne);color:var(--creme);border:4px solid var(--tinte);border-radius:14px;box-shadow:inset 0 -6px 0 var(--kraut),0 6px 0 var(--tinte);transform:rotate(-2deg);animation:ftit .5s .15s cubic-bezier(.2,1.3,.4,1) both}@keyframes ftit{0%{transform:translateX(-120%)}}
+#ftitel small{display:block;font-weight:800;font-size:15px}#ftitel b{display:block;font:400 clamp(24px,4.4vw,46px)/1.05 "Bowlby One",Impact,sans-serif;text-transform:uppercase}
+#fweg{position:absolute;right:calc(22px + var(--sr));bottom:calc(9% + 20px);pointer-events:auto;display:flex;align-items:center;gap:9px;min-height:44px;padding:6px 14px;font-size:16px}#fweg[hidden],#fweg kbd[hidden]{display:none}#fweg kbd{font:800 15px/24px Barlow,sans-serif;min-width:24px;padding:0 7px;text-align:center;background:var(--tinte);color:var(--creme);border-radius:12px}
+.flug #hud>:not(#pbtn),.flug #tc,.flug #leg{visibility:hidden}.flug #hud{z-index:5}.flug #pbtn{top:calc(9vh + 10px)}
+.hoch #ftitel{max-width:none;right:28px}.hoch #fweg{bottom:auto;top:calc(9% + 14px)}.low #ftitel{padding:7px 14px 11px;bottom:calc(9% + 12px)}.low #fweg{bottom:calc(9% + 12px)}
+#ftitel,#fweg{zoom:var(--z,1)}
+@media(prefers-reduced-motion:reduce){#laden img,#ftitel,#flug::before,#flug::after{animation:none}}
+/* Splitscreen: den Kameraflug zeigt der erste Rahmen über die ganze Breite */
+#halb.vorflug iframe:first-of-type{position:absolute;inset:0;z-index:1}

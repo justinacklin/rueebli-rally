@@ -5,9 +5,17 @@ const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=n=>{const o=n.match(/-?\d+$/)[0];
 const AK={'':[0,4,7],m:[0,3,7],7:[0,4,7,10],m7:[0,3,7,10],maj7:[0,4,7,11],sus4:[0,5,7]},akkord=s=>{const m=s.match(/^([A-G][#b]?)(.*)$/),r=midi(m[1]+'4');return(AK[m[2]]||AK['']).map(i=>{let n=r+i;while(n>70)n-=12;return n})};
 const rausch=(a,d)=>{const b=a.createBuffer(1,Math.ceil(a.sampleRate*d),a.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;return b};
 const SR=32000;
+/* ---------- Fanfare für den Kameraflug: drei Takte und ein Schlussschlag ----------
+   Sie steht in der Tonart der Strecke und nimmt deren Instrumente, jede Strecke klingt also anders */
+function auftakt(id){const N=window.NOTEN,S=N.find(s=>s.id===id)||N[1],c=S.takte[0].match(/^0([A-G][#b]?)(m(?!aj))?/),moll=!!c[2],m=s=>moll?s.replace(/A(?=\d)/g,'Ab').replace(/E(?=\d)/g,'Eb'):s,x=moll?'m':'';
+ return{id:'auf_'+id,bpm:104,swing:0,lead:S.lead,harm:S.harm===S.lead?'brass':S.harm,einmal:true,tr:(midi(c[1]+'4')%12+6)%12-6,takte:[
+ '0C'+x+'|'+m('0,2,C5 2,1,C5 3,1,C5 4,2,E5 6,2,G5 8,3,C6 11,1,B5 12,2,G5 14,2,E5')+'|'+m('0,2,G4 2,1,G4 3,1,G4 4,2,C5 6,2,E5 8,3,G5 11,1,G5 12,2,E5 14,2,C5')+'|0,2,C2 2,1,C2 3,1,C2 4,2,C3 6,2,C2 8,2,C2 10,2,C3 12,2,G2 14,2,Bb2|0 3 6 8 11 14|4 12|0:90 2:60 4:80 6:60 8:85 10:60 12:80 14:70|2 3 6 10 11 14',
+ '0Ab 8Bb|0,3,C6 3,1,Bb5 4,2,Ab5 6,2,C6 8,3,D6 11,1,C6 12,2,Bb5 14,2,D6|0,3,Eb5 3,1,Eb5 4,2,C5 6,2,Eb5 8,3,F5 11,1,F5 12,2,D5 14,2,F5|0,2,Ab1 2,2,Ab2 4,2,Ab1 6,2,Ab2 8,2,Bb1 10,2,Bb2 12,2,Bb1 14,2,Bb2|0 3 6 8 11 14|4 12 15|0:85 2:60 4:80 6:60 8:85 10:60 12:80 14:70|2 3 6 10 11 14',
+ '0F'+x+' 8G|'+m('0,2,A5 2,2,C6 4,2,A5 6,2,F5 8,1,G5 9,1,A5 10,1,B5 11,1,C6 12,2,D6 14,2,B5')+'|'+m('0,2,F5 2,2,A5 4,2,F5 6,2,C5 8,2,D5 10,2,D5 12,2,G5 14,2,F5')+'|0,2,F1 2,2,F2 4,2,F1 6,2,A1 8,2,G1 10,2,G2 12,1,G1 13,1,G1 14,1,G2 15,1,B1|0 3 6 8 10 12 14|4 8 9 10 11 12 13 14 15|0:85 2:60 4:80 6:60 8:90 9:50 10:85 11:50 12:90 13:60 14:90 15:70|2 6 8 10 12 14'.replace('A1',moll?'Ab1':'A1'),
+ '0C'+x+'|0,1,C6 2,7,C6|'+m('0,1,G5 2,7,E5')+'|0,1,C2 2,6,C2|0 2|0 2|0:90 2:90|0']}}
 /* ---------- Ein Lied als Schleife berechnen ---------- */
 async function lied(S){
- const st=60/S.bpm/4,len=S.takte.length*16*st,tail=1.6,a=new OfflineAudioContext(2,Math.ceil((len+tail)*SR),SR),nb=rausch(a,2);
+ const st=60/S.bpm/4,tr=S.tr||0,len=S.takte.length*16*st,tail=1.6,a=new OfflineAudioContext(2,Math.ceil((len+tail)*SR),SR),nb=rausch(a,2);
  const out=a.createDynamicsCompressor();out.threshold.value=-15;out.ratio.value=4;out.attack.value=.004;out.release.value=.16;const mg=a.createGain();mg.gain.value=.8;mg.connect(out).connect(a.destination);
  // Kleiner Raum
  const hall=a.createConvolver(),ir=a.createBuffer(2,SR*1.1,SR);for(let c=0;c<2;c++){const x=ir.getChannelData(c);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,3.2)}hall.buffer=ir;const hg=a.createGain();hg.gain.value=.5;hall.connect(hg).connect(mg);
@@ -29,11 +37,11 @@ async function lied(S){
  const swp=(t,d,f0,f1,g,dst)=>{const o=a.createOscillator(),v=a.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.45);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(v).connect(dst);o.start(t);o.stop(t+d)};
  const L=bus(.92,0,.22),H=bus(.42,-.32,.25),B=bus(.62,0,0),D=bus(.85,0,.05),C=bus(.2,.34,.3),X=bus(.4,.25,.12);
  const takt=(z,b)=>{const[ch,l,h,ba,k,s,hh,p]=z.split('|').map(x=>x.split(' ').filter(Boolean));
-  const no=(e,f)=>{const[q,d,n]=e.split(',');f(at(b,+q),+d*st,hz(midi(n)))};
+  const no=(e,f)=>{const[q,d,n]=e.split(',');f(at(b,+q),+d*st,hz(midi(n)+tr))};
   l.forEach(e=>no(e,(t,d,f)=>I[S.lead](f,t,d,1,L)));h.forEach(e=>no(e,(t,d,f)=>I[S.harm](f,t,d,1,H)));
   ba.forEach(e=>no(e,(t,d,f)=>{const v=env(t,d*.86,.62,.006,.18,.6,.03);v.connect(B);const x=flt('lowpass',f*9,f*3.2,t,.07,2.5,v);osc('sawtooth',f,t,t+d+.2,x,.7);osc('sine',f,t,t+d+.2,v,.8)}));
   // Akkorde als kurze Schläge auf den Nebenzeiten
-  const ak=ch.map(c=>{const m=c.match(/^(\d+)([A-G].*)$/);return[+m[1],akkord(m[2])]});for(const q of[2,6,10,14]){const c=ak.filter(x=>x[0]<=q).pop();c&&c[1].forEach(n=>I.organ(hz(n),at(b,q),st*1.2,1,C))}
+  const ak=ch.map(c=>{const m=c.match(/^(\d+)([A-G].*)$/);return[+m[1],akkord(m[2])]});for(const q of[2,6,10,14]){const c=ak.filter(x=>x[0]<=q).pop();c&&c[1].forEach(n=>I.organ(hz(n+tr),at(b,q),st*1.2,1,C))}
   k.forEach(q=>{const t=at(b,+q);swp(t,.24,165,46,.95,D);nz(t,.012,'highpass',2500,.7,.25,D)});
   s.forEach(q=>{const t=at(b,+q),g=+q%4?.32:.55;nz(t,.17,'bandpass',2100,.7,g*1.5,D);swp(t,.11,260,170,g*.7,D)});
   hh.forEach(e=>{const[q,v]=e.split(':');nz(at(b,+q),+q%4===2?.07:.04,'highpass',7800,.8,+v/100*.24,D)});
@@ -41,7 +49,7 @@ async function lied(S){
   if(b%8===0)nz(at(b,0),1.1,'highpass',5200,.5,.2,D)};
  // Takt für Takt planen, damit nie alle Noten gleichzeitig rechnen. Firefox kennt suspend hier nicht und plant alles auf einmal
  takt(S.takte[0],0);for(let b=1;b<S.takte.length;b++)if(a.suspend)a.suspend(b*16*st-.05).then(()=>{takt(S.takte[b],b);a.resume()});else takt(S.takte[b],b);
- const r=await a.startRendering(),n=Math.round(len*SR),d=[0,1].map(c=>{const x=r.getChannelData(c),y=x.slice(0,n);for(let i=n;i<x.length;i++)y[i-n]+=x[i];return y});
+ const r=await a.startRendering(),n=S.einmal?r.length:Math.round(len*SR),d=[0,1].map(c=>{const x=r.getChannelData(c),y=x.slice(0,n);for(let i=n;i<x.length;i++)y[i-n]+=x[i];return y});
  // Alle Lieder gleich laut
  let e=0;for(let i=0;i<n;i+=7)e+=d[0][i]*d[0][i]+d[1][i]*d[1][i];const g=Math.min(4,.15/Math.sqrt(e/(n/7*2)+1e-9));return{d:d.map(x=>x.map(v=>Math.tanh(v*g))),n}}
 
@@ -75,11 +83,12 @@ return store=>({ac:null,geteilt:null,
  // Fehlzündung beim Gaswegnehmen
  knall(t){const a=this.ac,s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='lowpass';x.frequency.value=700;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.07)},
  // Ein Lied im Voraus berechnen, damit es am Start sofort da ist. Eines nach dem andern, das schont schwache Geräte
- vor(n){const a=this.ac;if(!n||!a||this.jobs[n])return;this.jobs[n]=1;this.q=(this.q||Promise.resolve()).then(()=>lied(window.NOTEN.find(s=>s.id===n))).then(r=>{const b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i));this.bufs[n]=b}).catch(e=>console.error(e))},
+ vor(n){const a=this.ac;if(!n||!a||this.jobs[n])return;this.jobs[n]=1;this.q=(this.q||Promise.resolve()).then(()=>lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n))).then(r=>{const b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i));this.bufs[n]=b}).catch(e=>console.error(e))},
  // Wird in jedem Bild aufgerufen: sorgt dafür, dass genau ein Lied läuft
- lied(n,rate=1){this.want=n;const a=this.ac;if(!a)return;
+ // ab: einmal abspielen, eingestiegen wird bei dieser Sekunde
+ lied(n,rate=1,ab){this.want=n;const a=this.ac;if(!a)return;
   this.vor(n);
   const c=this.cur,t=a.currentTime;if(c&&c.n!==n){c.g.gain.setTargetAtTime(0,t,.07);c.s.stop(t+.4);this.free=t+.42;this.cur=null}
   if(this.cur){if(this.cur.r!==rate){this.cur.r=rate;this.cur.s.playbackRate.setTargetAtTime(rate,t,.25)}return}
-  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain();s.buffer=this.bufs[n];s.loop=true;s.playbackRate.value=rate;s.connect(g).connect(this.mu);s.start();this.cur={n,s,g,r:rate}},
+  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain();s.buffer=this.bufs[n];s.loop=ab===undefined;s.playbackRate.value=rate;s.connect(g).connect(this.mu);s.start(0,Math.max(0,ab||0));this.cur={n,s,g,r:rate}},
  render:lied})})();
