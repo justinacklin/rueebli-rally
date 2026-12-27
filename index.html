@@ -86,7 +86,7 @@
  <div id="s-tasten" hidden>
   <label class="regler" style="grid-template-columns:auto 1fr 46px;font-size:14px">Empfindlichkeit beim Lenken<input type="range" id="sens" min="50" max="170" step="5"><output></output></label>
   <div id="kb"></div><div class="reihe"><div class="note" id="kbn" style="flex:1">Tippe auf ein Feld und drück die neue Taste.</div><button class="wahl" id="kbr" style="flex:none">Zurücksetzen</button></div></div>
- <div id="s-items" hidden><div id="itl"></div><div id="itd"></div><div class="note">Du trägst zwei Items. Halte die Taste, am Handy tippe Halten: Panzer, Banane oder Bombe hängt dann hinten am Kart und fängt einen Treffer ab. Loslassen oder nochmals tippen wirft. Mit Zurückschauen fliegt es nach hinten.</div></div>
+ <div id="s-items" hidden><div id="itl"></div><div id="itd"></div><div class="note">Du trägst zwei Items. Halte die Taste, am Handy tippe Halten: Panzer, Banane oder Bombe hängt dann hinten am Kart und fängt ein Geschoss ab, aber keine Explosion. Loslassen wirft. Nach vorne: E, Stick nach vorne oder Knopf hochwischen. Nach hinten: Zurückschauen, Stick zurück oder runterwischen.</div></div>
  <div id="s-tipps" hidden>
   <div><b>Driften</b>In der Kurve lenken und Drift halten. Funken werden blau, orange, violett. Loslassen gibt Turbo.</div>
   <div><b>Trick</b>Beim Absprung hüpfen. Nach der Landung gibt es Schub.</div>
@@ -878,8 +878,8 @@ const songOf=c=>{const t=WELT[c.track.theme]?.lied||c.track.theme;return window.
 function musik(){const r=race;if(!r||r.mode==='attract')return snd.lied('menu');const t=raceT(),e=r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
 
 /* ================= ITEMS (eigene Erfindungen) ================= */
-const ITEMS={p:{n:'Bananenschale',d:'legst du hinter dich'},s:{n:'Grüner Panzer',d:'schiesst geradeaus und prallt an Banden ab'},r:{n:'Roter Panzer',d:'jagt den Fahrer vor dir'},o:{n:'Bombe',d:'fliegt voraus und explodiert'},e:{n:'Pilz',d:'gibt dir einen Temposchub'},g:{n:'Schutzschild',d:'schützt dich vor einem Treffer'},k:{n:'Superhupe',d:'wirft alle in deiner Nähe raus und zerstört sogar den Stachelpanzer'},
- B:{n:'Drei Bananen',d:'hängen hinter dir, jeder Druck legt eine ab'},S:{n:'Drei grüne Panzer',d:'kreisen als Schutz um dich, jeder Druck schiesst einen'},R:{n:'Drei rote Panzer',d:'kreisen als Schutz um dich, jeder Druck schiesst einen'},E:{n:'Drei Pilze',d:'geben dir drei Schübe'},G:{n:'Goldener Pilz',d:'gibt dir Schub, so oft du drückst'},T:{n:'Superstern',d:'macht dich unverwundbar und schnell'},C:{n:'Rakete',d:'fliegt von selbst an allen vorbei'},c:{n:'Räppler',d:'gibt dir zwei Räppler und einen kleinen Stupser'},u:{n:'Geist',d:'klaut einem Gegner das Item und macht dich unsichtbar'},
+const ITEMS={p:{n:'Bananenschale',d:'legst du hinter dich oder wirfst sie nach vorne'},s:{n:'Grüner Panzer',d:'schiesst geradeaus und prallt an Banden ab'},r:{n:'Roter Panzer',d:'jagt den Fahrer vor dir'},o:{n:'Bombe',d:'fliegt voraus und explodiert'},e:{n:'Pilz',d:'gibt dir einen Temposchub'},g:{n:'Schutzschild',d:'schützt dich vor einem Treffer'},k:{n:'Superhupe',d:'wirft alle in deiner Nähe raus und zerstört sogar den Stachelpanzer'},
+ B:{n:'Drei Bananen',d:'hängen hinter dir, jeder Druck legt eine ab oder wirft sie nach vorne'},S:{n:'Drei grüne Panzer',d:'kreisen als Schutz um dich, jeder Druck schiesst einen'},R:{n:'Drei rote Panzer',d:'kreisen als Schutz um dich, jeder Druck schiesst einen'},E:{n:'Drei Pilze',d:'geben dir drei Schübe'},G:{n:'Goldener Pilz',d:'gibt dir Schub, so oft du drückst'},T:{n:'Superstern',d:'macht dich unverwundbar und schnell'},C:{n:'Rakete',d:'fliegt von selbst an allen vorbei'},c:{n:'Räppler',d:'gibt dir zwei Räppler und einen kleinen Stupser'},u:{n:'Geist',d:'klaut einem Gegner das Item und macht dich unsichtbar'},
  b:{n:'Stachelpanzer',d:'sucht sich den Ersten'},t:{n:'Tintenfisch',d:'spritzt allen vor dir Tinte ins Gesicht'},l:{n:'Blitz',d:'macht alle anderen klein und langsam'},f:{n:'Feuerblume',d:'wirft Feuerbälle, so oft du drückst'},w:{n:'Bumerang',d:'fliegt voraus und kommt zurück, dreimal'},a:{n:'Schnappblume',d:'beisst alles vor dir und zieht dich voran'},8:{n:'Wilde Acht',d:'lässt acht Items um dich kreisen'}};
 const HALT='prso',CODES='prsoegkBSREGTCcubtlfwa8',ORB={B:'ppp',S:'sss',R:'rrr',E:'eee',8:'cepsrotT'},ORBN=['B','S','R','E','8'],MENGE={f:10,w:3}; // HALT: diese Items kann man hinten am Kart halten
 for(const k in ITEMS)ITEMS[k].i=Symbol64('item_'+k);
@@ -950,23 +950,23 @@ function haltWeg(k){race.parts.burst(k.pos,12,['#fff8e6','#ffc629'],6,.3);if(k.o
 /* Was hinten am Kart hängt und auffahrende Gegner trifft */
 const hinten=k=>haelt(k)||(k.orb[0]==='p'?'p':null),vorne=k=>race.karts.filter(o=>o!==k&&!o.fin&&o.dist>k.dist).sort((x,y)=>x.dist-y.dist);
 /* Item Taste. Einfache Items: los. Panzer, Banane und Bombe: halten. Dreier und Acht: zuerst kreisen lassen, dann einzeln werfen */
-function druck(k,back){const it=k.item,r=race;if(!it||k.spin>0||k.fin||k.rak>0)return;const ich=k===r.me?1:nah(k.pos);
+function druck(k,back,vor){const it=k.item,r=race;if(!it||k.spin>0||k.fin||k.rak>0)return;const ich=k===r.me?1:nah(k.pos);
  if(HALT.includes(it)){if(!k.ab)k.halt=true;return}
- if(k.orb){if(k.cd>0||k.ab&&HALT.includes(k.orb[0]))return;k.cd=.18;const c=k.orb[0];orbWeg(k);einsatz(k,c,back);return}
- if(it==='E'){k.orb=ORB.E;druck(k,back);return}
+ if(k.orb){if(k.cd>0||k.ab&&HALT.includes(k.orb[0]))return;k.cd=.18;const c=k.orb[0];orbWeg(k);einsatz(k,c,back,vor);return}
+ if(it==='E'){k.orb=ORB.E;druck(k,back,vor);return}
  if(ORB[it]){k.orb=ORB[it];fx('orb',ich);return}
  if(it==='G'){if(!k.zt)k.zt=7.5;if(k.cd<=0){k.cd=.45;einsatz(k,'e')}return}
  if(it==='a'){if(!k.zt){k.zt=8;fx('orb',ich)}else if(k.cd<.5)beissen(k);return}
  if(MENGE[it]){if(k.cd>0||k.ab||it==='w'&&r.projs.some(p=>p.k==='w'&&p.own===k.id))return;if(!k.n){k.n=MENGE[it];if(it==='f')k.zt=8}k.cd=.2;einsatz(k,it,back);if(--k.n<=0)k.weg();return}
  useItem(k,back)}
-function useItem(k,back){const it=k.item;if(!it||k.spin>0||k.fin||k.ab&&(HALT.includes(it)||it==='C')){k.halt=false;return}k.weg();einsatz(k,it,back)}
+function useItem(k,back,vor){const it=k.item;if(!it||k.spin>0||k.fin||k.ab&&(HALT.includes(it)||it==='C')){k.halt=false;return}k.weg();einsatz(k,it,back,vor)}
 /* Die Wirkung eines einzelnen Items, egal ob aus dem Platz, aus dem Kreis oder aus der Wilden Acht */
-function einsatz(k,it,back){const r=race,tr=r.tr,ich=k===r.me?1:nah(k.pos),id=k.id+'_'+(r.pid++),top=P.top*r.cls;if(!'uCTlk'.includes(it))fx('use_'+it,ich);
+function einsatz(k,it,back,vor){const r=race,tr=r.tr,ich=k===r.me?1:nah(k.pos),id=k.id+'_'+(r.pid++),top=P.top*r.cls;if(!'uCTlk'.includes(it))fx('use_'+it,ich);
  const pj=o=>{addProj({...o});emitEv({t:'pj',p:o})},wink=()=>{const f=tr.frame(k.u,F);return Math.atan2(k.fwd.dot(f.B),k.fwd.dot(f.T))+(back?Math.PI:0)},ev=o=>{gameEvent(o);emitEv(o)};
  if(it==='e'){k.boost(1.5,1.38);r.parts.burst(k.pos,14,['#d93829','#fff8e6'],6,.32,.5)}
  if(it==='c'){for(let i=0;i<2;i++)getCoin(k);k.boost(.35,1.14)}
  if(it==='g'){k.shield=9;k.ev.push('trick')}
- if(it==='p')pj({id,k:'p',u:k.u-2.4/tr.ds,lat:k.lat,own:k.id});
+ if(it==='p')pj({id,k:'p',u:k.u+(vor?2:-2.4)/tr.ds,lat:k.lat,vu:vor?Math.max(k.v,8)+30:0,own:k.id});
  if(it==='s')pj({id,k:'s',u:k.u+(back?-2.4:2.2)/tr.ds,lat:k.lat,vu:top+(back?14:27),vl:wink(),own:k.id});
  if(it==='f')pj({id,k:'f',u:k.u+(back?-2.4:2.2)/tr.ds,lat:k.lat,vu:back?18:Math.max(k.v,14)+17,vl:wink(),own:k.id});
  if(it==='r')pj({id,k:'r',u:k.u+(back?-2.4:2)/tr.ds,lat:k.lat,vu:back?-34:top+16,tg:back?'':vorne(k)[0]?.id||'',own:k.id});
@@ -999,8 +999,8 @@ const FRIEDLICH='eEGcgTC'; // stören niemanden, alles andere teilen sich die Bo
 function botItem(k,tr,dt){k.useT-=dt;if(k.rak>0)return;const it=k.item,c=k.orb?k.orb[0]:it,t=raceT(),ruhe=!FRIEDLICH.includes(c);if(HALT.includes(it)&&!k.halt&&!k.ab&&k.skill>.95&&k.useT<3.5)k.halt=true;if(k.useT>0||ruhe&&t<(race.botW||0)&&!(c==='k'&&race.projs.some(p=>p.k==='b'&&p.nah&&p.tg===k.id)))return;
  const nahe=(a,b,l)=>race.karts.some(o=>{if(o===k||o.fin)return false;const d=wrapD(o.u-k.u,tr.n)*tr.ds;return d>a&&d<b&&Math.abs(o.lat-k.lat)<l}),spaet=k.useT<-16,ger=Math.abs(tr.K[Math.floor(k.u)%tr.n])<.012;let ja=true,back=false;
  if(!k.orb&&ORB[it]&&it!=='E'){druck(k);k.useT=rnd(9,4);return} // zuerst als Schutz kreisen lassen
- if(c==='r'||c==='b'||c==='t')ja=k.rank>1||spaet;if(c==='s'||c==='f'){ja=ger&&nahe(4,38,3);if(!ja&&(nahe(-22,-4,2.5)&&ger||spaet))ja=back=true}if(c==='p')ja=nahe(-16,-3,5)||spaet;if(c==='o'||c==='w')ja=nahe(6,30,4.5)&&ger||spaet;if('eEG'.includes(c))ja=ger;if(c==='k')ja=race.projs.some(p=>p.k==='b'&&p.nah)||nahe(-13,13,14)||spaet;if(c==='C')ja=!k.ab;
- if(!ja)return;if(HALT.includes(it))useItem(k,back);else druck(k,back);if(ruhe)race.botW=t+rnd(4.5,2.5);k.useT=k.item===it&&(k.n||k.orb||k.zt)?'G'===it?rnd(1.6,.8):it==='E'?rnd(4,1.5):rnd(6,3):rnd(8,4)}
+ if(c==='r'||c==='b'||c==='t')ja=k.rank>1||spaet;if(c==='s'||c==='f'){ja=ger&&nahe(4,38,3);if(!ja&&(nahe(-22,-4,2.5)&&ger||spaet))ja=back=true}let vor=false;if(c==='p'){ja=nahe(-16,-3,5)||spaet;if(!ja&&ger&&k.useT<-2)ja=vor=nahe(16,40,3)}if(c==='o'||c==='w')ja=nahe(6,30,4.5)&&ger||spaet;if('eEG'.includes(c))ja=ger;if(c==='k')ja=race.projs.some(p=>p.k==='b'&&p.nah)||nahe(-13,13,14)||spaet;if(c==='C')ja=!k.ab;
+ if(!ja)return;if(HALT.includes(it))useItem(k,back,vor);else druck(k,back,vor);if(ruhe)race.botW=t+rnd(4.5,2.5);k.useT=k.item===it&&(k.n||k.orb||k.zt)?'G'===it?rnd(1.6,.8):it==='E'?rnd(4,1.5):rnd(6,3):rnd(8,4)}
 function bell(k){const r=race;ring(k.pos,k.up,'#ffc629');for(let i=0;i<40;i++){const a=i/40*6.28;r.parts.emit(k.pos.x,k.pos.y+.8,k.pos.z,Math.cos(a)*24,1,Math.sin(a)*24,.6,.7,i%2?'#ffd23d':'#fff8e6')}fx('use_k',k===r.me?1:nah(k.pos));
  let tr=0;for(const o of r.karts)if(o!==k&&o.local&&o.pos.distanceTo(k.pos)<15&&o.hit('k'))tr=1;if(tr)jubel(k);for(const p of[...r.projs])if(p.own!==k.id&&p.mesh.position.distanceTo(k.pos)<17)rmProj(p.id)}
 /* Druckwelle: ein Ring, der sich auf der Strasse ausbreitet */
@@ -1033,7 +1033,7 @@ function padInfo(p){const i=p.id||'';PAD.n=/nintendo|057e|pro controller|joy-con
 /* Leiste am unteren Rand: zeigt, was die Tasten gerade tun. Im Rennen nur bis kurz nach dem Start */
 function legende(){const[a,b,l,r,s,y]=PAD.n,L=cur===null?[[b,'Gas'],[a,'Bremse, rückwärts'],[r,'Drift'],[l,'Item, halten schützt hinten'],[y,'Zurückschauen']]:[[a,'Auswählen']];
  if(cur!==null){if(cur!=='menu'&&cur!=='res')L.push([b,cur==='pause'?'Weiterfahren':'Zurück']);const t=$(cur).querySelector('.reiter')?'Reiter':cur==='solo'?'Strecken':'';if(t)L.push([l+' '+r,t]);const p=PSTART[cur];if(p)L.push([s,p[1]])}
- $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item, ${y} zurückschauen, ${s} Pause.`}
+ $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item (Stick vor oder zurück bestimmt die Wurfrichtung), ${y} zurückschauen, ${s} Pause.`}
 const PSTART={menu:['bSolo','Einzelrennen'],solo:['go','Losfahren'],lobby:['go2','Rennen starten'],chars:['cok','Übernehmen'],res:['rn','Nochmals']};
 function padModus(an){if(padOn===an)return;padOn=an;document.body.classList.toggle('pad',an);hudItem='?';legende();layout()}
 // Wer zur Maus oder zum Finger greift, sieht keine Controller Hinweise mehr
@@ -1045,7 +1045,7 @@ function pollPad(){let p=null;for(const x of navigator.getGamepads?.()||[])if(x?
  let s=Math.abs(ax)>.14?clamp((ax-Math.sign(ax)*.14)/.78,-1,1):0;s=Math.sign(s)*Math.pow(Math.abs(s),1.25);if(now[14])s=-1;if(now[15])s=1;
  for(const i of[0,1])PAD.w[i]=now[i]&&(cur!==null||PAD.w[i]); // Taste vom Menü zuerst loslassen, sonst zählt sie als Gas oder Bremse
  if(cur===null&&!$('leg').hidden&&raceT()>1)$('leg').hidden=true;
- PAD.n2=now[12]?-1:now[13]?1:Math.abs(ay)>.3?clamp((ay-Math.sign(ay)*.3)/.55,-1,1):0;PAD.s=clamp(s*Math.max(1,sens),-1,1)*Math.min(1,sens+.25);PAD.g=now[1]&&!PAD.w[1];PAD.b=now[0]&&!PAD.w[0];PAD.d=now[5]||now[7];PAD.bk=now[3];PAD.i=(now[4]||now[6]||now[2])&&cur===null;if((hit(4)||hit(6)||hit(2))&&cur===null)PAD.it=true;
+ PAD.y=now[12]?-1:now[13]?1:ay;PAD.n2=now[12]?-1:now[13]?1:Math.abs(ay)>.3?clamp((ay-Math.sign(ay)*.3)/.55,-1,1):0;PAD.s=clamp(s*Math.max(1,sens),-1,1)*Math.min(1,sens+.25);PAD.g=now[1]&&!PAD.w[1];PAD.b=now[0]&&!PAD.w[0];PAD.d=now[5]||now[7];PAD.bk=now[3];PAD.i=(now[4]||now[6]||now[2])&&cur===null;if((hit(4)||hit(6)||hit(2))&&cur===null)PAD.it=true;
  if(hit(9)&&(cur===null||cur==='pause'))togglePause();
  else if(cur!==null){if(padOn&&!$(cur).contains(document.activeElement))padStart();
   const q=Math.abs(ax)>Math.abs(ay),d=now[12]?'u':now[13]?'d':now[14]?'l':now[15]?'r':q&&Math.abs(ax)>.55?(ax<0?'l':'r'):!q&&Math.abs(ay)>.55?(ay<0?'u':'d'):'',t=performance.now();if(d&&(d!==padDir||t>padN)){padN=t+(d!==padDir?380:150);padNav(d);fx('ui_move')}padDir=d;
@@ -1071,8 +1071,8 @@ function padBack(){if(cur==='pause')return resume();const b=$(cur).querySelector
 let toastT;function toast(s){const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
 /* ---------- Tastatur: jede Aktion hat zwei Plätze, frei belegbar in den Einstellungen ---------- */
-const AKT={gas:['Gas','KeyW','ArrowUp'],brake:['Bremsen','KeyS','ArrowDown'],left:['Links','KeyA','ArrowLeft'],right:['Rechts','KeyD','ArrowRight'],drift:['Hüpfen, Drift','Space',''],item:['Item','ShiftLeft','Enter'],back:['Zurückschauen','KeyQ',''],reset:['Zurück auf Strecke','KeyR',''],pause:['Pause','KeyP','']};
-const defK=()=>Object.fromEntries(Object.entries(AKT).map(([k,v])=>[k,[v[1],v[2]]]));let KB=(()=>{const d=defK(),o=store.get('tasten',{});for(const k in d)if(Array.isArray(o[k]))d[k]=[0,1].map(i=>String(o[k][i]||''));if(!store.get('tasten2',0)){store.set('tasten2',1);const n=defK();for(const k in d)if(k!=='drift'&&k!=='item')d[k]=d[k].map(x=>x==='Space'||x==='ShiftLeft'||x==='Enter'?'':x);d.drift=n.drift;d.item=n.item;store.set('tasten',d)}return d})(),kn=store.get('tnamen',{}),sens=clamp(+store.get('sens',1)||1,.5,1.7),wart=null;
+const AKT={gas:['Gas','KeyW','ArrowUp'],brake:['Bremsen','KeyS','ArrowDown'],left:['Links','KeyA','ArrowLeft'],right:['Rechts','KeyD','ArrowRight'],drift:['Hüpfen, Drift','Space',''],item:['Item','ShiftLeft','Enter'],vor:['Item nach vorne','KeyE',''],back:['Zurückschauen','KeyQ',''],reset:['Zurück auf Strecke','KeyR',''],pause:['Pause','KeyP','']};
+const defK=()=>Object.fromEntries(Object.entries(AKT).map(([k,v])=>[k,[v[1],v[2]]]));let KB=(()=>{const d=defK(),o=store.get('tasten',{});for(const k in d)if(Array.isArray(o[k]))d[k]=[0,1].map(i=>String(o[k][i]||''));if(!store.get('tasten2',0)){store.set('tasten2',1);const n=defK();for(const k in d)if(k!=='drift'&&k!=='item')d[k]=d[k].map(x=>x==='Space'||x==='ShiftLeft'||x==='Enter'?'':x);d.drift=n.drift;d.item=n.item;store.set('tasten',d)}for(const k in d)if(k!=='vor'&&!o.vor&&d[k].includes('KeyE'))d.vor=['',''];return d})(),kn=store.get('tnamen',{}),sens=clamp(+store.get('sens',1)||1,.5,1.7),wart=null;
 const KN={ArrowUp:'Pfeil hoch',ArrowDown:'Pfeil runter',ArrowLeft:'Pfeil links',ArrowRight:'Pfeil rechts',Space:'Leertaste',ShiftLeft:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl rechts',AltLeft:'Alt',Enter:'Enter',Tab:'Tab',Backspace:'Rücktaste'},keyName=c=>!c?'frei':KN[c]||kn[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num '),code=e=>e.code==='ShiftRight'?'ShiftLeft':e.code,is=(a,c)=>KB[a].includes(c);
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 addEventListener('keydown',e=>{snd.init();wach();const c=code(e);
@@ -1080,16 +1080,18 @@ addEventListener('keydown',e=>{snd.init();wach();const c=code(e);
  const rg=document.activeElement?.type==='range';if(typing()&&!(rg&&/ArrowUp|ArrowDown|Escape/.test(c)))return;const game=!!race?.me&&!$('hud').hidden&&!anyScreen(),any=Object.values(KB).some(a=>a.includes(c));
  if(game&&(any||/^(Arrow|Space)/.test(c)))e.preventDefault();
  if(anyScreen()&&cur!=='ed'&&/^Arrow/.test(c)){e.preventDefault();padNav({ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[c]);fx('ui_move');return}
- if(e.repeat)return;keys[c]=true;if(is('gas',c)&&race?.me?.glide)tief=c;if(is('item',c)&&!anyScreen())inp.item=true;
+ if(e.repeat)return;keys[c]=true;if(is('gas',c)&&race?.me?.glide)tief=c;if(is('item',c)&&!anyScreen())inp.item=true;if(is('vor',c)&&!anyScreen())inp.item=wurf=1;
  if(c==='Escape'&&anyScreen()&&cur!=='menu')padBack();else if(c==='Escape'||(is('pause',c)&&(cur===null||cur==='pause')))togglePause();
  if(is('reset',c)&&race?.me&&!anyScreen()&&raceT()>0&&!race.me.fin&&race.me.frz<=0)race.me.respawn(race.tr)},true);
 addEventListener('keyup',e=>keys[code(e)]=false);addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const dn=a=>!!(keys[KB[a][0]]||keys[KB[a][1]]);
+let wurf=0; // Wurf nach vorne oder hinten für den nächsten Einsatz: 1 vorne, -1 hinten
 let tief=null; // Gastaste, die erst im Gleitflug gedrückt wurde: Nase runter
 function readInput(){let s=(dn('right')?1:0)-(dn('left')?1:0),g=dn('gas'),b=dn('brake'),d=dn('drift'),bk=dn('back');
  if(PAD.on){if(PAD.s)s=PAD.s;g=g||PAD.g;b=b||PAD.b;d=d||PAD.d;bk=bk||PAD.bk;if(PAD.it)inp.item=true}PAD.it=false;
  if(touch.on){if(touch.s)s=touch.s;const t=raceT();g=g||(t>-.4||touch.d);b=b||touch.b;d=d||touch.d;if(b)g=false}
  if(!race?.me?.glide||!keys[tief])tief=null;inp.nase=b?1:PAD.on&&PAD.n2||touch.on&&touch.n||(tief?-1:0);
+ {const y=PAD.on?PAD.y:0;inp.wurf=dn('vor')||y<-.6?1:y>.75?-1:0}
  inp.steer=s;inp.gas=g;inp.brake=b;inp.drift=d;inp.back=bk;inp.sens=sens;inp.itemDn=dn('item')||PAD.on&&PAD.i||touch.i||touch.h;const t0=raceT();if(t0<0&&t0>-5&&g&&race?.me){race.shake=Math.max(race.shake,.07);if((race.rb=(race.rb||0)-1)<0){race.rb=9;rumble(.12,.35,150);if(touch.on)navigator.vibrate?.(18)}}}
 const raceT=()=>race?clock()-race.t0:0;
 
@@ -1132,13 +1134,16 @@ function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(
    const g=r.karts.find(k=>k.id===p.tg);if(!g||g.fin||p.t>40){rmProj(p.id);continue}const d=wrapD(g.u-p.u,tr.n)*tr.ds;if(p.nah||d>-4&&d<9){p.nah=(p.nah||0)+dt;p.u=g.u;p.lat=g.lat}else{p.u=mod(p.u+p.vu*dt/tr.ds,tr.n);p.lat=lerp(p.lat,d>0&&d<60?g.lat:0,damp(2.5,dt))}}
   else if(p.k==='o'){if(p.t<.8){p.u=mod(p.u+p.vu*dt/tr.ds,tr.n);const w=tr.W[Math.floor(p.u)]+2;p.lat=clamp(p.lat,-w,w)}else if(p.t>3.6){bumm(p,6);continue}}
   else if(p.k==='w'){const g=r.karts.find(k=>k.id===p.own);if(!g||p.t>6){rmProj(p.id);continue}if(p.t<.85)p.u+=p.vu*dt/tr.ds;else{const d=wrapD(g.u-p.u,tr.n)*tr.ds;p.u+=(Math.sign(d)*30+g.v)*dt/tr.ds;p.lat+=clamp(g.lat-p.lat,-14*dt,14*dt);if(Math.abs(d)<1.4){rmProj(p.id,false);continue}}p.u=mod(p.u,tr.n)}
+  else if(p.k==='p'&&p.vu){ // nach vorne geworfene Banane: fliegt eine Sekunde im Bogen und bleibt dann liegen
+   p.u=mod(p.u+p.vu*dt/tr.ds,tr.n);const w=tr.W[Math.floor(p.u)]+1.5;p.lat=clamp(p.lat,-w,w);p.hh=Math.sin(Math.min(1,p.t)*Math.PI)*4;if(p.t>=1){p.vu=p.hh=0;if(tr.gap[Math.floor(p.u)]){rmProj(p.id);continue}}}
   else if(p.t>45){rmProj(p.id);continue}
   if('rsfw'.includes(p.k)){const x=r.projs.find(o=>o!==p&&o.k!=='b'&&!(o.own===p.own&&'fw'.includes(o.k))&&Math.abs(wrapD(o.u-p.u,tr.n))*tr.ds<1.6&&Math.abs(o.lat-p.lat)<1.3&&p.t>.15&&o.t>.15);if(x){if(x.k==='o')bumm(x,6);else rmProj(x.id);if(p.k!=='w'){rmProj(p.id);continue}}} // Geschosse heben sich gegenseitig auf
   const f=tr.frame(p.u,F),rr=tr.rampAt(p.u);p.mesh.position.copy(f.c).addScaledVector(f.B,p.lat).addScaledVector(f.N,(p.hh||0)+(p.k==='p'?.6:p.k==='f'?.35+Math.abs(Math.sin(p.t*9))*.7:p.k==='w'?.95:p.k==='o'?.25+(p.vu&&p.t<.8?Math.sin(p.t/.8*Math.PI)*3.2:0):p.k==='b'?(p.nah?3.4+Math.sin(p.nah*9)*.4-Math.max(0,p.nah-.75)*14:2.6):.3)+Math.max(0,rr*RH,tr.miniAt(p.u,p.lat)));p.mesh.quaternion.setFromRotationMatrix(M4.makeBasis(f.B,f.N,tmpA.copy(f.T).negate()));if(p.k==='b'&&p.nah){const g=r.karts.find(k=>k.id===p.tg);p.mesh.position.copy(g.pos).addScaledVector(g.up,3.4-Math.max(0,p.nah-.75)*14);p.mesh.rotateY(p.nah*12);if(p.nah>.95){bumm(p,6.5);continue}}
   if(p.k==='o'){p.mesh.scale.setScalar(1.15*(p.t>2.3?1+Math.max(0,Math.sin(p.t*22))*.2:1));const q=p.mesh.position;if(Math.random()<dt*40)r.parts.emit(q.x,q.y+1.3,q.z,rnd(2,-2),rnd(3,1),rnd(2,-2),.3,.22,'#ffd23d',5)}
   else if(p.k!=='p'){p.mesh.rotateY(p.k==='b'||p.k==='f'?0:p.t*(p.k==='w'?22:15));if(p.k==='b')p.mesh.scale.setScalar(1.25);const q=p.mesh.position;r.parts.emit(q.x+rnd(.3,-.3),q.y+.1,q.z+rnd(.3,-.3),rnd(1,-1),rnd(1.2),rnd(1,-1),.35,.36,{r:'#ff6a55',s:'#8ff09a',b:'#7db4ff',f:Math.random()<.5?'#ff8a1c':'#ffd23d',w:'#bfe6ff'}[p.k],2)}if(p.k==='p'){const w=Math.min(1,p.t*4),z=1+Math.sin(p.t*5)*.07;p.mesh.scale.set(w*z,w*(2-z),w*z);if(Math.random()<dt*3)r.parts.emit(p.mesh.position.x+rnd(1,-1),p.mesh.position.y,p.mesh.position.z+rnd(1,-1),0,rnd(1.6,.8),0,1,.2,'#fff3a0',-.3)}
   if(p.k==='b'||p.k==='o'&&p.t<.35)continue;
-  let weg=false;if(p.k!=='o')for(const k of r.karts)if(k.local&&(hinten(k)||k.orb)&&!k.ab&&!(k.id===p.own&&(p.t<.7||p.k==='w'))&&Math.abs(k.h)<2&&Math.abs(k.lat-p.lat)<2){const d=wrapD(p.u-k.u,tr.n)*tr.ds,e=Math.abs(k.lat-p.lat);if(hinten(k)&&e<1.5&&d<-.2&&d>-3.6||'rs'.includes(k.orb[0]||'-')&&d*d+e*e<7.5){haltWeg(k);emitEv({t:'rm',id:p.id});rmProj(p.id);weg=true;break}}if(weg)continue;
+  // Was hinten hängt, fängt jedes Geschoss ab, nur keine Explosionen (Bombe, Stachelpanzer)
+  let weg=false;if(p.k!=='o')for(const k of r.karts)if(k.local&&(hinten(k)||k.orb)&&!k.ab&&!(k.id===p.own&&(p.t<.7||p.k==='w'))&&Math.abs(k.h-(p.hh||0))<2&&Math.abs(k.lat-p.lat)<2){const d=wrapD(p.u-k.u,tr.n)*tr.ds,e=Math.abs(k.lat-p.lat);if(hinten(k)&&e<1.8&&d<.3&&d>-3.8||'rs'.includes(k.orb[0]||'-')&&d*d+e*e<7.5){haltWeg(k);emitEv({t:'rm',id:p.id});rmProj(p.id);weg=true;break}}if(weg)continue;
   for(const k of r.karts)if(k.local&&!k.ab&&!(k.id===p.own&&(p.t<.9||p.k==='w'||p.k==='f'))&&!(k.geist>0||k.rak>0)&&!p.tr?.has(k)&&k.frz<=0&&Math.abs(k.h-(p.hh||0))<2&&Math.abs(wrapD(k.u-p.u,tr.n))*tr.ds<1.8&&Math.abs(k.lat-p.lat)<1.5){if(p.k==='o'){emitEv({t:'bum',id:p.id});bumm(p,6);break}
    const ja=k.hit(p.k);if(ja&&p.k==='f')k.spin=.75;if(p.k==='w'){(p.tr||=new Set()).add(k);if(ja)jubel(r.karts.find(x=>x.id===p.own));continue}if(ja&&p.own!==k.id)jubel(r.karts.find(x=>x.id===p.own));emitEv({t:'rm',id:p.id});rmProj(p.id);break}}
  if(r.mode==='net'&&t>-3.5&&(r.send-=dt)<=0){r.send=.045;const a=r.karts.filter(k=>k.local).map(pack);if(a.length)netFast({s:a,t:+t.toFixed(3)})}}
@@ -1493,7 +1498,7 @@ document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=Symbol64(e.dataset.
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick??=()=>{const c=cur;if(c==='set'){wart=null;show(setFrom)}else show('menu')});
 $('bSolo').onclick=()=>streckenwahl(false);$('sback').onclick=()=>$('solo').classList.contains('gruppe')&&net.role?lobby():show('menu');$('lmap').onclick=()=>streckenwahl(true);$('go').onclick=()=>{goWide();soloStart(allTracks()[selT]||TRACKS[0])};$('bNet').onclick=()=>{show('net');$('nm').value=store.get('name','')||myChar().n};$('bChar').onclick=()=>openChars('menu');$('bEd').onclick=()=>openEd();$('bSet').onclick=()=>openSet('menu');
 $('nm').oninput=()=>store.set('name',$('nm').value);$('mk').onclick=netHost;$('jn').onclick=()=>{goWide();netJoin(false)};$('jw').onclick=()=>netJoin(true);$('cp').onclick=e=>{const u=new URL(location.href);u.hash='';u.searchParams.set('raum',net.code);copy(u.href,e.target)};$('go2').onclick=()=>{goWide();netStart()};$('lch').onclick=()=>openChars('lobby');$('lv').onclick=()=>netLeave('');
-$('pbtn').onclick=togglePause;{const b=$('item');b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp.item=touch.i=true};b.onpointerup=b.onpointercancel=()=>touch.i=false}$('pc').onclick=resume;$('pr2').onclick=()=>{const c=lastCfg;delete c.t0;begin(c,'solo')};$('pSet').onclick=()=>openSet('pause');$('pq').onclick=quit;
+$('pbtn').onclick=togglePause;$('pc').onclick=resume;$('pr2').onclick=()=>{const c=lastCfg;delete c.t0;begin(c,'solo')};$('pSet').onclick=()=>openSet('pause');$('pq').onclick=quit;
 $('rq').onclick=quit;$('rn').onclick=()=>{if(race.mode==='net')quit();else $('pr2').onclick()};
 // Klang der Oberfläche: gilt für jeden Knopf, data-fx oder die Art des Knopfs bestimmt welcher
 const wach=()=>{if(snd.ac&&snd.ac.state!=='running'&&!document.hidden)snd.ac.resume()};document.addEventListener('visibilitychange',()=>{if(document.hidden)snd.ac?.suspend();else wach()});
@@ -1502,8 +1507,12 @@ addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.t
 addEventListener('pointerdown',e=>{snd.init();wach();if(e.pointerType==='touch'&&!touch.on){touch.on=true;document.body.classList.add('touch');show(cur)}});if(matchMedia('(pointer:coarse)').matches){touch.on=true;document.body.classList.add('touch')}
 {let sx=0,sy=0,id=null;const s=$('st'),kn=$('kn');s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);id=e.pointerId;const[x,y]=toLocal(e),t=$('tc');sx=x;sy=y;kn.style.left=x-t.offsetLeft-42+'px';kn.style.bottom=t.offsetTop+t.offsetHeight-y-42+'px'};s.onpointermove=e=>{if(e.pointerId!==id)return;const[x,y]=toLocal(e),d=clamp((x-sx)*sens/62,-1,1);touch.s=Math.abs(d)<.08?0:d;if(!race?.me?.glide)sy=y;const v=clamp((y-sy)/50,-1,1);touch.n=Math.abs(v)<.25?0:v;kn.style.transform=`translate(${d*40}px,${v*40}px)`} // im Gleiter zählt auch hoch und runter, gemessen ab dem Absprung
 ;s.onpointerup=s.onpointercancel=()=>{id=null;touch.s=touch.n=0;kn.style.transform=''};
- const hold=(i,k)=>{const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true;if(k==='i')inp.item=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false};hold('td','d');hold('ti','i');$('th').onpointerdown=e=>{e.preventDefault();const k=race?.me;if(!k||cur!==null||raceT()<=0)return;if(k.halt){touch.h=false;return}druck(k);if(k.halt){touch.h=true;fx('ui_toggle',.8);navigator.vibrate?.(18)}}; // Tippen hängt das Item hinten an, nochmals tippen setzt es ein
- hold('tb','b')}
+ const hold=(i,k)=>{const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false};hold('td','d');hold('tb','b');
+ // Item Knöpfe: antippen setzt ein, hochwischen wirft nach vorne, runterwischen nach hinten. Was man werfen kann, fliegt darum erst beim Loslassen
+ for(const i of['ti','item','th']){const b=$(i);let y0=null;b.onpointerdown=e=>{e.preventDefault();const k=race?.me;if(!k||cur!==null||raceT()<=0)return;b.setPointerCapture(e.pointerId);y0=toLocal(e)[1];
+   if(i==='th'&&!k.halt){y0=null;druck(k);if(k.halt){touch.h=true;fx('ui_toggle',.8);navigator.vibrate?.(18)}return} // Halten hängt das Item hinten an, Los wirft es
+   if(k.halt)touch.i=true;else if(k.orb&&HALT.includes(k.orb[0]))touch.orb=true;else{touch.i=true;inp.item=true}};
+  b.onpointerup=b.onpointercancel=e=>{if(y0===null)return;const d=toLocal(e)[1]-y0;y0=null;wurf=e.type==='pointercancel'?0:d<-26?1:d>26?-1:0;touch.i=touch.h=false;if(touch.orb){touch.orb=false;inp.item=true}}}}
 /* Vollbild: Das iPhone lässt es für Webseiten nicht zu. Dort helfen das Symbol auf dem Home-Bildschirm oder Wischen, bis Safari die Leisten einzieht */
 for(const i of['bVoll','sVoll']){$(i).hidden=alsApp||!(kannVoll||iphone);$(i).onclick=()=>{if(iphone)$('tipp').hidden=false;else if(istVoll())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else vollAn()}}
 $('tippOk').onclick=()=>$('tipp').hidden=true;
@@ -1523,7 +1532,7 @@ addEventListener('contextmenu',e=>{if(e.target===ren.domElement||$('tc').contain
 
 /* --- Hauptschleife --- */
 let last=performance.now(),slow=0,cnt=0,acc=0;
-function advance(dt){if(!race||paused)return;readInput();{const k=race.me;if(inp.item){inp.item=false;if(k&&cur===null&&raceT()>0){if(k.halt)useItem(k,inp.back);else druck(k,inp.back)}}if(touch.h&&!k?.halt)touch.h=false;if(k?.halt&&!inp.itemDn&&!k.fin)useItem(k,inp.back)}if(cur!==null&&race.me){inp.gas=inp.brake=inp.drift=false;inp.steer=inp.nase=0}simulate(dt);race.karts.forEach(k=>look(k,dt));stimmung(dt)}
+function advance(dt){if(!race||paused)return;readInput();{const k=race.me;const w=wurf||inp.wurf,zu=inp.back||w<0,vo=w>0;if(inp.item){inp.item=false;if(k&&cur===null&&raceT()>0){if(k.halt)useItem(k,zu,vo);else druck(k,zu,vo);if(!k.halt)wurf=0}}if(touch.h&&!k?.halt)touch.h=false;if(k?.halt&&!inp.itemDn&&!k.fin){useItem(k,zu,vo);wurf=0}if(!k?.halt)wurf=0}if(cur!==null&&race.me){inp.gas=inp.brake=inp.drift=false;inp.steer=inp.nase=0}simulate(dt);race.karts.forEach(k=>look(k,dt));stimmung(dt)}
 function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;pollPad();const dt=clamp(raw,.001,.1);if(document.hidden)return;musik();
  if(cur==='chars'&&pvS){pvM.root.rotation.y=now/1400;OB.U.uT.value=now/1000;{const z=['','froh','wild','','froh','schreck'][Math.floor(now/1700)%6];mimik(pvM.ge,z,Math.sin(now/900),dt);wehen(pvM.sl,now/1000,13,0)}cam.up.set(0,1,0);const w=innerWidth>innerHeight&&innerWidth>560;cam.fov=34;cam.position.set(0,2.6,9.5);cam.lookAt(w?(innerWidth<900?-2.6:-1.5):0,w?.9:-1.2,0);cam.updateProjectionMatrix();ren.render(pvS,cam);return}
  if(cur==='ed'||cur==='ecode'){if(cur==='ed'&&E.w!==innerWidth+'x'+innerHeight){E.w=innerWidth+'x'+innerHeight;edDraw()}return}
