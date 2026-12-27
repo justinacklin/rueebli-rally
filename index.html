@@ -1019,6 +1019,7 @@ function stimmung(dt){const r=race,p=r.parts;gischt(dt);const WU=WELT[r.cfg.trac
 function gameEvent(e){const r=race;if(!r)return;const k=r.karts.find(x=>x.id===e.k);
  if(e.t==='pj'&&e.p){const p=e.p,N=v=>isFinite(+v)?+v:0;addProj({id:String(p.id).slice(0,40),k:p.k,u:N(p.u),lat:N(p.lat),vu:N(p.vu),vl:N(p.vl),tg:p.tg,own:p.own})}
  if(e.t==='rm')rmProj(e.id);if(e.t==='jub')jubel(k,false);if(e.t==='hw'&&k){if(k.orb){if(k.local)orbWeg(k);else k.orb=k.orb.slice(1)}else if(k.local){if(k.halt)k.weg()}else k.hi=0}
+ if(e.t==='ziel'&&k){const p=r.projs.find(p=>p.id===e.id);if(p&&!p.nah)p.tg=k.id}
  if(e.t==='bum'){const p=r.projs.find(p=>p.id===e.id);if(p)bumm(p,6)}
  if(e.t==='biss'&&k){k.bs=.4;if(!k.local)fx('biss',nah(k.pos)*.6);const o=r.karts.find(x=>x.id===e.o);if(o?.local&&!o.ab&&o.hit('a'))jubel(k)}
  if(e.t==='klau'){const o=r.karts.find(x=>x.id===e.o);if(o?.local){o.weg();if(o===r.me){r.ruf='Ein Geist klaut dein Item!';r.rufT=raceT();fx('use_u')}}}
@@ -1131,6 +1132,8 @@ function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(
    if(tr.gap[F.i]&&(p.loch=(p.loch||0)+dt)>.25||p.t>(p.k==='f'?3.2:10)){rmProj(p.id,p.k!=='f');continue}p.pos.copy(F.c).addScaledVector(F.B,p.lat)}
   else if(p.k==='r'){p.u=mod(p.u+(p.vu||0)*dt/tr.ds,tr.n);const g=r.karts.find(k=>k.id===p.tg);if(g){const d=wrapD(g.u-p.u,tr.n)*tr.ds;if(d<45)p.lat+=clamp(g.lat-p.lat,-13*dt,13*dt);else p.lat*=1-dt*.5;p.hh=lerp(p.hh||0,g.glide&&Math.abs(d)<40||g.glide&&p.hh>1?Math.max(0,g.h):0,damp(5,dt))}if(p.t>9){rmProj(p.id);continue}}
   else if(p.k==='b'){ // sucht den Ersten, kreist kurz über ihm und schlägt dann ein
+   // Überholt jemand den Gejagten, wechselt das Ziel zum neuen Ersten, bis der Panzer über seinem Opfer kreist. Online entscheidet der Rechner des Werfers
+   if(!p.nah&&r.karts.find(k=>k.id===p.own)?.local){const e=r.order.find(k=>!k.fin),z=r.karts.find(k=>k.id===p.tg);if(e&&e!==z&&(!z||z.fin||(e.dist-z.dist)*tr.ds>1)){p.tg=e.id;emitEv({t:'ziel',id:p.id,k:e.id})}}
    const g=r.karts.find(k=>k.id===p.tg);if(!g||g.fin||p.t>40){rmProj(p.id);continue}const d=wrapD(g.u-p.u,tr.n)*tr.ds;if(p.nah||d>-4&&d<9){p.nah=(p.nah||0)+dt;p.u=g.u;p.lat=g.lat}else{p.u=mod(p.u+p.vu*dt/tr.ds,tr.n);p.lat=lerp(p.lat,d>0&&d<60?g.lat:0,damp(2.5,dt))}}
   else if(p.k==='o'){if(p.t<.8){p.u=mod(p.u+p.vu*dt/tr.ds,tr.n);const w=tr.W[Math.floor(p.u)]+2;p.lat=clamp(p.lat,-w,w)}else if(p.t>3.6){bumm(p,6);continue}}
   else if(p.k==='w'){const g=r.karts.find(k=>k.id===p.own);if(!g||p.t>6){rmProj(p.id);continue}if(p.t<.85)p.u+=p.vu*dt/tr.ds;else{const d=wrapD(g.u-p.u,tr.n)*tr.ds;p.u+=(Math.sign(d)*30+g.v)*dt/tr.ds;p.lat+=clamp(g.lat-p.lat,-14*dt,14*dt);if(Math.abs(d)<1.4){rmProj(p.id,false);continue}}p.u=mod(p.u,tr.n)}
