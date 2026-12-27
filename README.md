@@ -2,7 +2,7 @@
 
 Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Strecken und Items.
 
-- **Solo:** 88 Strecken, jede mit eigenem Thema, eigenem Lied und eigenen Hindernissen, gegen bis zu 11 Bots.
+- **Solo:** 24 Strecken, jede mit eigenem Thema, eigenem Lied und eigenen Hindernissen, gegen bis zu 11 Bots.
 - **Mit Freunden:** bis zu 8 Fahrer über einen Raumcode, dazu Zuschauer am Fernseher.
 - **Selber bauen:** Editor für Strecken und Figuren, Regler für das Fahrgefühl.
 

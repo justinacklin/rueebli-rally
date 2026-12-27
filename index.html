@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Rüebli Rally"><meta name="theme-color" content="#12633a">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=14"></head><body>
+<link rel="stylesheet" href="stil.css?v=15"></head><body>
 <div id="app"><canvas id="gl"></canvas>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -28,7 +28,7 @@
 </div><button class="rund" id="bSet" aria-label="Einstellungen"><i data-s="zahnrad"></i></button><button class="rund" id="bVoll" aria-label="Vollbild" hidden><i data-s="vollbild"></i></button></div>
 
 <div class="scr" id="solo" hidden>
- <div class="kopf"><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Strecke wählen</h2><div class="punkte" id="tPkt"></div></div>
+ <div class="kopf"><button class="rund" id="sback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Strecke wählen</h2><div class="punkte" id="tPkt"></div></div>
  <div class="karten" id="tList"></div>
  <div class="tafel leiste">
   <div class="feld">Tempo<select id="cls"><option value=".84">Gemütlich</option><option value="1" selected>Normal</option><option value="1.17">Schnell</option></select></div>
@@ -47,15 +47,16 @@
  <div class="note" id="nst"></div>
 </div></div>
 
-<div class="scr" id="lobby" hidden><div class="tafel mitte" style="max-width:860px">
- <div class="kopf"><button class="rund" id="lv" aria-label="Raum verlassen"><i data-s="zurueck"></i></button><h2>Raum <span id="rc"></span></h2><button id="lch"><i data-s="figur"></i>Figur</button><button id="cp">Link kopieren</button></div>
- <div class="zwei"><div><div id="lp"></div><div class="note" id="lst"></div></div>
- <div id="lh"><div class="karten" id="tList2"></div>
-  <div class="reihe"><div class="feld">Tempo<select id="cls2"><option value=".84">Gemütlich</option><option value="1" selected>Normal</option><option value="1.17">Schnell</option></select></div>
-  <div class="feld">Runden<select id="laps2"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></div></div>
-  <div class="reihe" style="align-items:end"><div class="feld">Bots bis<select id="bots2"><option value="0">keine</option><option value="4">4</option><option value="8">8</option><option value="12" selected>12</option></select></div>
-  <button class="p" id="go2"><i data-s="fahne"></i>Rennen starten</button></div></div></div>
-</div></div>
+<div class="scr" id="lobby" hidden>
+ <div class="kopf"><button class="rund" id="lv" aria-label="Raum verlassen"><i data-s="zurueck"></i></button><h2>Raum <span id="rc"></span></h2><button id="cp">Link kopieren</button><button id="lch"><i data-s="figur"></i>Figur</button></div>
+ <div class="raum"><button class="karte" id="lmap"></button>
+  <div class="tafel" id="lfahrer"><div class="lt">Fahrer <span id="lz"></span></div><div id="lp"></div><div class="note" id="lst"></div></div></div>
+ <div class="tafel leiste" id="lh">
+  <div class="feld">Tempo<select id="cls2"><option value=".84">Gemütlich</option><option value="1" selected>Normal</option><option value="1.17">Schnell</option></select></div>
+  <div class="feld">Runden<select id="laps2"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></div>
+  <div class="feld">Bots bis<select id="bots2"><option value="0">keine</option><option value="4">4</option><option value="8">8</option><option value="12" selected>12</option></select></div>
+  <button class="p" id="go2"><i data-s="fahne"></i>Rennen starten</button></div>
+</div>
 
 <div class="scr" id="chars" hidden><div class="tafel">
  <div class="kopf"><button class="rund" id="cback" data-back aria-label="Zurück ohne Übernehmen"><i data-s="zurueck"></i></button><div class="reiter" id="cTabs"><button class="wahl on" data-t="c-wahl">Figur wählen</button><button class="wahl" data-t="c-bau">Selber gestalten</button></div></div>
@@ -104,14 +105,14 @@
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=14"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=6"></script><script src="klang.js?v=3"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=6"></script><script src="klang.js?v=3"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=2';
 import{Haus}from'./haus.js?v=1';
 import{Kit}from'./welten/kit.js?v=3';
 // Liste aller neuen Welten, dort eintragen
-import{NEU}from'./welten/alle.js?v=42';
+import{NEU}from'./welten/alle.js?v=43';
 // Neu gebaute alte Strecken
 import chilbi2 from'./welten/chilbi2.js?v=3';
 import eis2 from'./welten/eis2.js?v=3';
@@ -853,11 +854,20 @@ function buildEreignisse(tr,sc,parts){const th=tr.d.theme,F0=newF(),B0=new THREE
  for(const z of tr.klapp){const fa=tr.frame(z.u,newF()),fb=tr.frame(z.u+KL*2/tr.ds,newF()),w=fa.w+fa.sh,FK=WELT[th]?.klapp||['#4b5068','#ffc629','#22252b'],fl=[fa,fb].map((f,i)=>{const g=gr(),b=new Bake(),v=i?1:-1;b.als('metall').add(G.box,FK[0],0,-.22,v*KL/2,w*2,.44,KL).add(G.box,FK[2],0,-.75,v*KL/2,w*1.6,.7,KL*.94);for(let x=-5;x<=5;x++)b.als('lack').add(G.box,x%2?FK[1]:FK[2],x*w/5.5,.01,v*(KL-.6),w/5.5,.05,1.1);
    for(const s of[-1,1]){b.als('metall').add(G.box,FK[1],s*w,.5,v*KL/2,.4,1,KL);b.als('fels').add(G.cyl,FK[2],s*(w+1.1),-.2,0,2.1,.9,2.1,0,0,Math.PI/2)}for(let y=1;y<4;y++)b.als(null).add(G.box,'#fff8e6',0,.01,v*(y*KL/4),.34,.04,1.6);mesh(b,g);setz(g,f,0,0);return[g,g.quaternion.clone(),v]}),lm=[false,true].map(x=>{const m=new THREE.Mesh(G.sph,new THREE.MeshBasicMaterial({color:'#ff3b20'}));m.scale.setScalar(.7);sc.add(m);m.position.copy(fa.c).addScaledVector(fa.B,(x?1:-1)*(w+1)).addScaledVector(fa.N,4.6).addScaledVector(fa.T,-3);const q=mesh(new Bake().als('metall').add(G.cyl8,FK[2],0,-2.6,0,.18,5.2,.18),sc);q.position.copy(m.position);return m});let auf=false;
   tick.push((dt,t)=>{const a=klappAt(z,t),p=mod(t+z.o,KT);for(const[g,q,v]of fl)g.quaternion.copy(q).multiply(Q0.setFromAxisAngle(P0.set(1,0,0),-v*a));const an=p>6.6;lm.forEach((m,i)=>m.material.color.set(an&&Math.sin(t*12+i*3.1)>0?'#ff3b20':an?'#3a1210':'#46d86a'));if(p>8&&p<9!==auf){auf=!auf;if(auf&&nah2(fa.c))fx('land',nah(fa.c))}})}
+ // Sprungmatten: gespanntes Tuch im Ring, wippt leicht. Das Warenhaus zeichnet seine Matratzen selber
+ if(th!=='haus')for(const m of tr.matten){const f=tr.frame(m.u,newF()),g=gr(),k=gr(g),FM=WELT[th]?.teller||['#d93829','#fff8e6','#ffc629'],b=new Bake().als('lack').add(G.tor,FM[2],0,.42,0,2.9,2.9,1.7,Math.PI/2);for(let i=0;i<8;i++){const a=i*Math.PI/4;b.als('metall').add(G.cyl8,'#c8ccd8',Math.cos(a)*2.9,.1,Math.sin(a)*2.9,.13,.7,.13)}mesh(b,g);
+  const c=new Bake().als('stoff');for(let i=0;i<10;i++)c.add(new THREE.CylinderGeometry(2.75,2.75,.1,3,1,false,i*Math.PI/5,Math.PI/5),FM[i%2],0,0,0);c.als('leucht').add(G.cyl,FM[2],0,.05,0,.95,.08,.95);mesh(c,k);setz(g,f,m.lat,.02);tick.push((dt,t)=>{k.position.y=.44+Math.sin(t*5+m.u)*.07})}
+ // Aufwind: durchscheinende Windhose im Gleitflug, hebt und beschleunigt. Der Gletscher hat seinen eigenen Schneetornado
+ if(th!=='eis2')for(const w of tr.wirbel){const f=tr.frame(w.u,newF()),g=gr(),H=62,FW=WELT[th]?.windhose||['#e8f6ff','#ffffff'],R=[];g.position.copy(f.c).addScaledVector(f.B,w.lat);g.position.y-=20;
+  for(let s=0;s<2;s++){const p=[],c=[],x=[],n=36,m=16;for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){const q=j/m,a=i/n*6.2832,r=(3.4+Math.pow(q,1.5)*13)*(1-s*.25)+Math.sin(a*3+q*12+s*2)*.8,v=.3+.7*Math.pow(.5+.5*Math.sin(a*4+q*9+s*2),2);p.push(Math.cos(a+q*5)*r,q*H,Math.sin(a+q*5)*r);c.push(v,v,v)}for(let j=0;j<m;j++)for(let i=0;i<n;i++){const o=j*(n+1)+i;x.push(o,o+1,o+n+1,o+1,o+n+2,o+n+1)}
+   const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setAttribute('color',new THREE.Float32BufferAttribute(c,3));q.setIndex(x);const M=new THREE.Mesh(q,new THREE.MeshBasicMaterial({color:FW[s],vertexColors:true,transparent:true,opacity:.42,depthWrite:false,side:THREE.DoubleSide}));M.renderOrder=11;g.add(M);R.push(M)}
+  tick.push((dt,t)=>{R.forEach((m,i)=>{m.rotation.y=-t*(2.4+i);m.position.x=Math.sin(t+i)*.8});if(dt>0&&g.position.distanceToSquared(cam.position)<60000&&Math.random()<dt*40){const a=rnd(6.28),y=rnd(50,8),r=4+y*.2;parts.emit(g.position.x+Math.cos(a)*r,g.position.y+y,g.position.z+Math.sin(a)*r,-Math.sin(a)*15,rnd(11,5),Math.cos(a)*15,rnd(.9,.5),rnd(1.3,.5),FW[Math.random()<.5?0:1],-3)}})}
  // Lawine: Schneebrocken und Staub rollen quer über die Strasse
- for(const l of tr.lawinen){const N=150,im=new THREE.InstancedMesh(G.lo,stoff({color:'#ffffff',vertexColors:false}),N),Z=Array.from({length:N},(_,i)=>({d:(i*.618%1)*l.l,o:(i*.382%1),r:1+(i*.77%1)*1.5}));im.geometry=G.lo.clone();im.geometry.setAttribute('mt',new THREE.Float32BufferAttribute(new Float32Array(im.geometry.attributes.position.count).fill(ART.schnee),1));im.frustumCulled=false;im.castShadow=true;sc.add(im);const M=new THREE.Matrix4(),f0=tr.frame(l.u,newF()),mi=tr.frame(l.u+l.l/2/tr.ds,newF()).c.clone();let zu=false;
+ const LW=WELT[th]?.lawine||['#ffffff','Lawine!','schnee'];
+ for(const l of tr.lawinen){const N=150,im=new THREE.InstancedMesh(G.lo,stoff({color:LW[0],vertexColors:false}),N),Z=Array.from({length:N},(_,i)=>({d:(i*.618%1)*l.l,o:(i*.7549%1),r:1+(i*.37%1)*1.7}));im.geometry=G.lo.clone();im.geometry.setAttribute('mt',new THREE.Float32BufferAttribute(new Float32Array(im.geometry.attributes.position.count).fill(ART[LW[2]]),1));im.frustumCulled=false;im.castShadow=true;sc.add(im);const M=new THREE.Matrix4(),f0=tr.frame(l.u,newF()),mi=tr.frame(l.u+l.l/2/tr.ds,newF()).c.clone();let zu=false;
   const FL=Z.map(z=>tr.frame(l.u+z.d/tr.ds,newF()));
-  tick.push((dt,t)=>{const q=lawAt(l,t),an=q.h<l.w+14&&q.v>-l.w-26;im.visible=an&&mi.distanceToSquared(cam.position)<90000;const k=race?.me;if(q.warn&&!zu&&k&&t>0){const d=mod(l.u-k.u,tr.n)*tr.ds;if(d<150||d>tr.L-l.l){race.ruf='Lawine!';race.rufT=raceT();race.shake=Math.max(race.shake,.4);fx('land',.8)}}zu=q.warn;if(!im.visible)return;
-   Z.forEach((z,i)=>{const x=q.v-z.o*(q.v-q.h),f=FL[i],aus=Math.max(0,Math.abs(x)-l.w),s=z.r*clamp(1-aus/14);P0.copy(f.c).addScaledVector(f.B,-l.sg*x).addScaledVector(f.N,z.r*.35+Math.abs(Math.sin(t*5+i))*.7+(x<0?aus*.35:-aus*.3));im.setMatrixAt(i,M.compose(P0,Q0.setFromAxisAngle(f.T,l.sg*x*.6+i),P1.setScalar(Math.max(.01,s))));if(dt>0&&Math.random()<dt*3)parts.emit(P0.x,P0.y+1,P0.z,rnd(3,-3),rnd(6,2),rnd(3,-3),rnd(1.2,.6),rnd(2.6,1),'#ffffff',4)});im.instanceMatrix.needsUpdate=true})}
+  tick.push((dt,t)=>{const q=lawAt(l,t),an=q.h<l.w+14&&q.v>-l.w-26;im.visible=an&&mi.distanceToSquared(cam.position)<90000;const k=race?.me;if(q.warn&&!zu&&k&&t>0){const d=mod(l.u-k.u,tr.n)*tr.ds;if(d<150||d>tr.L-l.l){race.ruf=LW[1];race.rufT=raceT();race.shake=Math.max(race.shake,.4);fx('land',.8)}}zu=q.warn;if(!im.visible)return;
+   Z.forEach((z,i)=>{const x=q.v-z.o*(q.v-q.h),f=FL[i],aus=Math.max(0,Math.abs(x)-l.w),s=z.r*clamp(1-aus/14);P0.copy(f.c).addScaledVector(f.B,-l.sg*x).addScaledVector(f.N,z.r*.35+Math.abs(Math.sin(t*5+i))*.7+(x<0?aus*.35:-aus*.3));im.setMatrixAt(i,M.compose(P0,Q0.setFromAxisAngle(f.T,l.sg*x*.6+i),P1.setScalar(Math.max(.01,s))));if(dt>0&&Math.random()<dt*3)parts.emit(P0.x,P0.y+1,P0.z,rnd(3,-3),rnd(6,2),rnd(3,-3),rnd(1.2,.6),rnd(2.6,1),LW[0],4)});im.instanceMatrix.needsUpdate=true})}
  return(dt,t)=>{for(const f of tick)f(dt,t)}}
 
 /* ================= TON: klang.js erzeugt alles selber, hier steht nur, wann was klingt ================= */
@@ -1022,7 +1032,7 @@ addEventListener('gamepadconnected',e=>{padInfo(e.gamepad);toast('Controller ver
 function padInfo(p){const i=p.id||'';PAD.n=/nintendo|057e|pro controller|joy-con/i.test(i)?['B','A','L','R','+','X']:/054c|dualsense|dualshock|sony|playstation|wireless controller/i.test(i)?['✕','○','L1','R1','Options','△']:['A','B','LB','RB','Start','Y'];PAD.name=PAD.n[2];legende()}
 /* Leiste am unteren Rand: zeigt, was die Tasten gerade tun. Im Rennen nur bis kurz nach dem Start */
 function legende(){const[a,b,l,r,s,y]=PAD.n,L=cur===null?[[b,'Gas'],[a,'Bremse, rückwärts'],[r,'Drift'],[l,'Item, halten schützt hinten'],[y,'Zurückschauen']]:[[a,'Auswählen']];
- if(cur!==null){if(cur!=='menu'&&cur!=='res')L.push([b,cur==='pause'?'Weiterfahren':'Zurück']);const t=$(cur).querySelector('.reiter')?'Reiter':cur==='solo'||cur==='lobby'?'Strecken':'';if(t)L.push([l+' '+r,t]);const p=PSTART[cur];if(p)L.push([s,p[1]])}
+ if(cur!==null){if(cur!=='menu'&&cur!=='res')L.push([b,cur==='pause'?'Weiterfahren':'Zurück']);const t=$(cur).querySelector('.reiter')?'Reiter':cur==='solo'?'Strecken':'';if(t)L.push([l+' '+r,t]);const p=PSTART[cur];if(p)L.push([s,p[1]])}
  $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item, ${y} zurückschauen, ${s} Pause.`}
 const PSTART={menu:['bSolo','Einzelrennen'],solo:['go','Losfahren'],lobby:['go2','Rennen starten'],chars:['cok','Übernehmen'],res:['rn','Nochmals']};
 function padModus(an){if(padOn===an)return;padOn=an;document.body.classList.toggle('pad',an);hudItem='?';legende();layout()}
@@ -1372,10 +1382,11 @@ function seiten(el,L,per,on,make,nach){const n=Math.ceil(L.length/per)||1;el._p=
 const shapes={};function shape(t){const k=JSON.stringify(t.pts);if(!shapes[k]){const C=new Track(t).C,xs=C.map(p=>p.x),zs=C.map(p=>p.z),x=Math.min(...xs),y=Math.min(...zs),w=Math.max(...xs)-x,h=Math.max(...zs)-y,s=100/Math.max(w/1.7,h),d='M'+C.filter((_,i)=>i%5===0).map(p=>((p.x-x-w/2)*s).toFixed(1)+' '+((p.z-y-h/2)*s).toFixed(1)).join('L')+'Z';shapes[k]=`<svg viewBox="-96 -60 192 120" fill="none" stroke-linejoin="round"><path d="${d}" stroke="#1c1917" stroke-width="15"/><path d="${d}" stroke="#fff8e6" stroke-width="7"/><circle r="7" fill="#ff7417" stroke="#1c1917" stroke-width="4"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle></svg>`}return shapes[k]}
 const VBILD=2,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
 const bildVon=t=>(TRACKS.find(x=>x.id===t.id)||TRACKS.find(x=>x.theme===t.theme||WELT[x.theme]?.thema_alt===t.theme)||TRACKS[0]).id;
+const karteHtml=(t,z)=>`<img src="vorschau/${bildVon(t)}.jpg?v=${VBILD}" alt="" draggable="false">${shape(t)}<span class="titel" style="--band:${BAND[t.theme]||WELT[t.theme]?.band||'#b8e04a'}"><b>${esc(t.name)}</b><small>${z}</small></span>`;
 /* Acht Strecken pro Seite, zwei Reihen zu vier. Eigene Strecken zeigen das Bild ihrer Landschaft und den Umriss gross */
 function trackCards(el,get,set){const best=store.get('best',{}),A=allTracks(),neu=()=>{const n=Math.ceil(A.length/8);for(const b of el.querySelectorAll('.karte'))b.classList.toggle('on',get()===+b.dataset.i);if(el.id==='tList')$('tPkt').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i===el._p?'on':''}"></i>`).join(''):''};
  seiten(el,A,8,get(),(t,i)=>{const b=document.createElement('button'),eigen=!TRACKS.some(x=>x.id===t.id);b.className='karte'+(eigen?' eigen':'');b.dataset.i=i;const z=best[t.id+'_'+$('laps').value+'_'+ +$('cls').value];
-  b.innerHTML=`<img src="vorschau/${bildVon(t)}.jpg?v=${VBILD}" alt="" draggable="false">${shape(t)}<span class="titel" style="--band:${BAND[t.theme]||WELT[t.theme]?.band||'#b8e04a'}"><b>${esc(t.name)}</b><small>${z?fmt(z):''}</small></span>`;
+  b.innerHTML=karteHtml(t,z?fmt(z):'');
   b.onclick=()=>{set(i);snd.vor(songOf({track:t}));neu()};return b},neu);neu();
  if(!el._w){el._w=1;let x0=null,y0=0,zu=0; // wischen oder am Mausrad drehen blättert
   el.addEventListener('pointerdown',e=>{[x0,y0]=toLocal(e)});el.addEventListener('pointerup',e=>{if(x0===null)return;const[x,y]=toLocal(e),d=x-x0;x0=null;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(y-y0)*1.5){el._zu=performance.now();el.querySelectorAll('.blatt')[d<0?1:0]?.click()}});
@@ -1383,7 +1394,7 @@ function trackCards(el,get,set){const best=store.get('best',{}),A=allTracks(),ne
   el.addEventListener('wheel',e=>{const d=e.deltaY||e.deltaX,t=performance.now();if(t-zu<350||Math.abs(d)<8)return;zu=t;el.querySelectorAll('.blatt')[d>0?1:0]?.click()},{passive:true})}}
 /* Aus einem select wird ein Umschalter */
 for(const id of['cls','laps','bots','cls2','laps2','bots2']){const s=$(id),d=document.createElement('div');d.className='seg';s.hidden=true;s.after(d);for(const o of s.options){const b=document.createElement('button');b.textContent=o.text;b.dataset.fx='ui_toggle';b.onclick=()=>{s.value=o.value;s.dispatchEvent(new Event('change'))};d.append(b)}(s.onchange=()=>[...d.children].forEach((b,i)=>{b.classList.toggle('on',i===s.selectedIndex);b.setAttribute('aria-pressed',i===s.selectedIndex)}))()}
-for(const id of['cls','laps'])$(id).addEventListener('change',()=>trackCards($('tList'),()=>selT,i=>selT=i));
+for(const id of['cls','laps'])$(id).addEventListener('change',()=>$('solo').classList.contains('gruppe')||trackCards($('tList'),()=>selT,i=>selT=i));
 function tabs(id,on){for(const b of $(id).children)b.onclick=()=>{for(const x of $(id).children){x.classList.toggle('on',x===b);$(x.dataset.t).hidden=x!==b}on?.(b.dataset.t)},b.dataset.fx='ui_toggle'}
 function togglePause(){if(!race||race.mode==='attract')return;if(cur===null){tonKnopf();show('pause');if(race.mode==='solo')paused=clock();fx('pause');$('pr2').disabled=race.mode==='net';$('pn').textContent=race.mode==='net'?'Das Rennen läuft für die anderen weiter.':''}else if(cur==='pause')resume()}
 function resume(){if(paused&&race)race.t0+=clock()-paused;paused=0;fx('resume');show(null)}
@@ -1393,8 +1404,11 @@ const fmt=t=>{const m=Math.floor(t/60);return m+':'+(t%60).toFixed(2).padStart(5
 function drawRes(){const r=race;$('rt').textContent=r.me?.fin?(r.me.rank===1?'Gewonnen!':r.me.rank+'. Platz'):'Resultat';const H=r.order.map((k,i)=>`<div class="r${i+1}${k===r.me?' me':''}"><b>${i+1}</b><span>${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}</em></div>`).join('');if(r.rh!==H){$('rb').className=r.rh?'':'rein';r.rh=H;$('rb').innerHTML=H}
  const best=store.get('best',{}),id=r.cfg.track.id+'_'+r.laps+'_'+r.cls;if(r.mode==='solo'&&r.me?.fin&&!r.saved){r.saved=true;if(!best[id]||r.me.fin<best[id]){best[id]=r.me.fin;store.set('best',best);r.nb=true;fx('record')}}$('rs').textContent=r.mode==='solo'?(r.nb?'Neue Bestzeit!':'Deine Bestzeit: '+fmt(best[id]||0)):'';$('rn').lastElementChild.textContent=r.mode==='net'?'Zum Raum':'Nochmals';$('rq').hidden=r.mode==='net'}
 
-function lobby(){show('lobby');$('rc').textContent=net.code;$('lh').hidden=net.role!=='host';if(net.role==='host'){trackCards($('tList2'),()=>net.set.tr,i=>{net.set.tr=i;pushLobby()});pushLobby()}drawLobby()}
-function drawLobby(){const n=(net.players||[]).length;if(n>(drawLobby.n||0)&&cur==='lobby')fx('join');drawLobby.n=n;$('lp').className=n>4?'viele':'';$('lp').innerHTML=(net.players||[]).map(p=>`<div><span>${esc(p.name)}${p.id===net.id?' (du)':''}${p.watch?', schaut zu':''}</span><span>${p.watch?'':p.pts+(n>4?' Pkt.':' Punkte')}</span></div>`).join('');$('lst').textContent=net.role==='client'?'Strecke: '+(net.tn||'')+'. Der Ersteller startet das Rennen.'+(net.via==='relay'?' (Verbunden über den Umweg)':''):'Lass diese Seite offen, sonst ist der Raum für alle weg.'}
+function lobby(){show('lobby');$('rc').textContent=net.code;$('lh').hidden=net.role!=='host';if(net.role==='host')pushLobby();else drawLobby()}
+/* Strecke für den Raum: dieselbe grosse Auswahl wie im Einzelrennen. Antippen wählt und führt zurück in den Raum */
+function streckenwahl(raum){$('solo').classList.toggle('gruppe',raum);if(raum)$('tList')._p=undefined;trackCards($('tList'),()=>raum?net.set.tr:selT,i=>{if(raum){net.set.tr=i;lobby()}else selT=i});show('solo')}
+function drawLobby(){const n=(net.players||[]).length;if(n>(drawLobby.n||0)&&cur==='lobby')fx('join');drawLobby.n=n;$('lp').className=n>4?'viele':'';$('lp').innerHTML=(net.players||[]).map(p=>`<div><span>${esc(p.name)}${p.id===net.id?' (du)':''}${p.watch?', schaut zu':''}</span><span>${p.watch?'':p.pts+(n>4?' Pkt.':' Punkte')}</span></div>`).join('');const fahrer=(net.players||[]).filter(p=>!p.watch).length,A=allTracks(),host=net.role==='host',t=host?A[net.set.tr]:A.find(x=>x.name===net.tn),k=$('lmap');$('lz').textContent=fahrer+' von 8';k.disabled=!host;k.hidden=!t;if(t&&k._t!==t.id+host){k._t=t.id+host;k.innerHTML=karteHtml(t,host?'<i>Strecke ändern</i>':'')}
+ $('lst').textContent=net.role==='client'?(t?'':'Strecke: '+(net.tn||'')+'. ')+'Der Ersteller wählt die Strecke und startet das Rennen.'+(net.via==='relay'?' (Verbunden über den Umweg)':''):'Lass diese Seite offen, sonst ist der Raum für alle weg.'}
 
 /* --- Figuren --- */
 let pvS,pvM,ed;function preview(){OB.landschaft(THEMES.land,0);OB.licht(0);OB.licht(1);if(!pvS){pvS=new THREE.Scene();pvS.background=new THREE.Color('#ffb347');pvS.add(new THREE.HemisphereLight(0xffffff,0xff9a50,2.2));const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(3,6,5);pvS.add(l);const f=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,.4,40),new THREE.MeshLambertMaterial({color:0x12633a}));f.position.y=-.2;pvS.add(f)}
@@ -1477,7 +1491,7 @@ function hud(){{const b=$('blitz');if(race.blitz){race.blitz=0;b.classList.remov
 /* --- Knöpfe --- */
 document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=Symbol64(e.dataset.s));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick??=()=>{const c=cur;if(c==='set'){wart=null;show(setFrom)}else show('menu')});
-$('bSolo').onclick=()=>{trackCards($('tList'),()=>selT,i=>selT=i);show('solo')};$('go').onclick=()=>{goWide();soloStart(allTracks()[selT]||TRACKS[0])};$('bNet').onclick=()=>{show('net');$('nm').value=store.get('name','')||myChar().n};$('bChar').onclick=()=>openChars('menu');$('bEd').onclick=()=>openEd();$('bSet').onclick=()=>openSet('menu');
+$('bSolo').onclick=()=>streckenwahl(false);$('sback').onclick=()=>$('solo').classList.contains('gruppe')&&net.role?lobby():show('menu');$('lmap').onclick=()=>streckenwahl(true);$('go').onclick=()=>{goWide();soloStart(allTracks()[selT]||TRACKS[0])};$('bNet').onclick=()=>{show('net');$('nm').value=store.get('name','')||myChar().n};$('bChar').onclick=()=>openChars('menu');$('bEd').onclick=()=>openEd();$('bSet').onclick=()=>openSet('menu');
 $('nm').oninput=()=>store.set('name',$('nm').value);$('mk').onclick=netHost;$('jn').onclick=()=>{goWide();netJoin(false)};$('jw').onclick=()=>netJoin(true);$('cp').onclick=e=>{const u=new URL(location.href);u.hash='';u.searchParams.set('raum',net.code);copy(u.href,e.target)};$('go2').onclick=()=>{goWide();netStart()};$('lch').onclick=()=>openChars('lobby');$('lv').onclick=()=>netLeave('');
 $('pbtn').onclick=togglePause;{const b=$('item');b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);inp.item=touch.i=true};b.onpointerup=b.onpointercancel=()=>touch.i=false}$('pc').onclick=resume;$('pr2').onclick=()=>{const c=lastCfg;delete c.t0;begin(c,'solo')};$('pSet').onclick=()=>openSet('pause');$('pq').onclick=quit;
 $('rq').onclick=quit;$('rn').onclick=()=>{if(race.mode==='net')quit();else $('pr2').onclick()};
