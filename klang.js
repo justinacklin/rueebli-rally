@@ -45,10 +45,13 @@ async function lied(S){
  // Alle Lieder gleich laut
  let e=0;for(let i=0;i<n;i+=7)e+=d[0][i]*d[0][i]+d[1][i]*d[1][i];const g=Math.min(4,.15/Math.sqrt(e/(n/7*2)+1e-9));return{d:d.map(x=>x.map(v=>Math.tanh(v*g))),n}}
 
-return store=>({ac:null,vm:store.get('vm',.7),vs:store.get('vs',.85),mAn:store.get('mAn',store.get('vm',.7)>0),sAn:store.get('sAn',store.get('vs',.85)>0),bufs:{},jobs:{},want:null,cur:null,last:{},
- init(){if(this.ac)return;try{const a=this.ac=new(window.AudioContext||webkitAudioContext)();this.out=a.createDynamicsCompressor();this.out.threshold.value=-10;this.out.ratio.value=5;this.out.connect(a.destination);
+return store=>({ac:null,geteilt:null,
+ // Splitscreen: beide Rahmen spielen über den Tonausgang und die Lieder der Hauptseite, je etwas nach links und rechts
+ teile(snd,pan){this.geteilt={snd,pan};this.bufs=snd.bufs;this.jobs=snd.jobs},
+ aus(){if(!this.ac)return;try{this.cur?.s.stop();for(const o of[this.el,...this.eo.map(x=>x[0]),this.lt.s,this.lg.s,this.lw.s])o.stop();this.out.disconnect();this.pan?.disconnect()}catch{}this.ac=null},vm:store.get('vm',.7),vs:store.get('vs',.85),mAn:store.get('mAn',store.get('vm',.7)>0),sAn:store.get('sAn',store.get('vs',.85)>0),bufs:{},jobs:{},want:null,cur:null,last:{},
+ init(){if(this.ac)return;try{const g=this.geteilt;if(g&&!g.snd.ac)return;const a=this.ac=g?g.snd.ac:new(window.AudioContext||webkitAudioContext)();this.out=a.createDynamicsCompressor();this.out.threshold.value=-10;this.out.ratio.value=5;if(g){const p=this.pan=a.createStereoPanner();p.pan.value=g.pan;this.out.connect(p).connect(a.destination)}else this.out.connect(a.destination);
   this.m=a.createGain();this.mu=a.createGain();this.du=a.createGain();this.m.connect(this.out);this.mu.connect(this.du).connect(this.out);this.nb=rausch(a,2);this.vol();
-  const lp=(ty,f,q)=>{const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;s.loop=true;x.type=ty;x.frequency.value=f;x.Q.value=q;g.gain.value=0;s.connect(x).connect(g).connect(this.m);s.start();return{x,g}};
+  const lp=(ty,f,q)=>{const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;s.loop=true;x.type=ty;x.frequency.value=f;x.Q.value=q;g.gain.value=0;s.connect(x).connect(g).connect(this.m);s.start();return{x,g,s}};
   // Motor: zwei Zylinder plus Knattern, dazu Schleifen für Reifen, Wiese und Fahrtwind
   this.ef=a.createBiquadFilter();this.ef.type='lowpass';this.ef.Q.value=2;this.eg=a.createGain();this.eg.gain.value=0;this.es=a.createGain();this.es.gain.value=.75;this.el=a.createOscillator();const lg=a.createGain();lg.gain.value=.25;this.el.type='square';this.el.connect(lg).connect(this.es.gain);this.el.start();
   this.eo=[['sawtooth',1,.8],['square',.5,.7],['triangle',2.01,.3]].map(([t,m,g])=>{const o=a.createOscillator(),v=a.createGain();o.type=t;v.gain.value=g;o.connect(v).connect(this.ef);o.start();return[o,m]});this.ef.connect(this.es).connect(this.eg).connect(this.m);

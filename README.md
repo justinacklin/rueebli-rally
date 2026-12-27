@@ -11,3 +11,5 @@ Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Str
 Ton ohne Audiodateien: `noten.js` enthält die Lieder, `effekte.js` die Rezepte der Soundeffekte, `klang.js` erzeugt daraus den Klang. `symbole.js` enthält die gezeichneten Symbole. Lieder, Effekte und Symbole entstanden mit Gemini. Nach einer Änderung an einer dieser Dateien die Zahl hinter `?v=` in `index.html` erhöhen.
 
 Eigener Server: `index.html?server=meinserver.ch:9000` und `?broker=wss://meinserver.ch:8084/mqtt`
+
+Splitscreen: `sofa.js`. Die Hauptseite liest beide Controller und zeigt Mitmachen, Strecke, Pause und Resultat, im Rennen laufen zwei Rahmen mit `index.html?sofa=0` und `?sofa=1`. Im Code heisst dort die Hauptseite `S2` und der Spieler `NB`.

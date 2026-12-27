@@ -206,3 +206,19 @@ html.hochseite,html.hochseite body{height:auto;overflow:visible}html.hochseite b
 .low #lobby{gap:9px}.low #lobby .kopf h2{padding:5px 12px}.low .raum{gap:10px}.low #lmap .titel{padding:4px 9px 5px}.low #lmap .titel b{font-size:15px}.low #lmap i{font-size:13px;padding:5px 8px}.low #lfahrer{padding:11px 11px 8px;gap:6px}.low #lfahrer .lt{font-size:14px}.low #lfahrer .note{font-size:12px;line-height:1.2}
 /* Kleine Handys quer: Einstellungen in einer Zeile, damit die Streckenbilder gross bleiben */
 @media(max-width:740px) and (orientation:landscape){.low .scr .leiste{flex-wrap:nowrap;gap:8px;padding:9px 10px 8px}.low .scr .leiste .seg button{padding-inline:7px;font-size:13px;min-height:34px}.low .scr .leiste .p{padding-inline:12px;font-size:15px;min-height:38px;white-space:nowrap;margin-left:auto}}
+/* ---------- Splitscreen: zwei Rahmen nebeneinander, .halb steht im Rahmen selber ---------- */
+.touch #bSofa{display:none}
+#halb{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--tinte)}#halb iframe{width:100%;height:100%;border:0;display:block;pointer-events:none}
+#halbL{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:var(--tanne)}#halbL span{font:400 calc(40px*var(--z,1))/1 "Bowlby One",Impact,sans-serif;color:var(--creme);text-transform:uppercase}
+#sofa{padding:0!important;overflow:hidden}#sofa>.rund{position:absolute;left:22px;top:20px;z-index:2}
+.sofas{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 24px 26px}.sofas+.sofas{border-left:6px solid var(--tinte)}
+.sn{font:400 24px/1 "Bowlby One",Impact,sans-serif;text-transform:uppercase;color:#fff;background:var(--sp);border:3px solid var(--tinte);border-radius:10px;box-shadow:0 4px 0 var(--tinte);padding:10px 18px}
+.sofas .tafel{width:min(400px,100%);text-align:center;gap:8px}.sofas.ok .tafel{background:var(--kraut)}.sofas p{margin:0;font-weight:700;line-height:1.75}.sofas .sf{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sofas kbd{font:800 14px/22px Barlow,sans-serif;display:inline-block;min-width:22px;padding:0 7px;background:var(--tinte);color:var(--creme);border-radius:11px}
+/* Halbes Bild: nur Runde, Räppler, Items, Karte und Platz */
+.halb #pbtn,.halb #time,.halb #board{display:none!important}.halb #tl{left:14px}.halb #coins{position:static;height:auto}.halb #hud{zoom:var(--z,1)!important}
+.halb #map{width:132px;height:132px}.halb #rank{font-size:62px;right:18px;bottom:20px}.halb #sub{max-width:62%}.halb #leg{flex-wrap:wrap;justify-content:center;gap:4px 14px;width:max-content;max-width:94%;zoom:1}
+.halb.low #leg,.halb.hoch #leg{display:flex}
+/* Mit Controller fehlen die Blätter Knöpfe, dann braucht es auch ihre Spalten nicht */
+.pad:not(.hoch) .karten{grid-template-columns:repeat(4,minmax(0,1fr))}
+#res.mittig .tafel{margin:auto}
