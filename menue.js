@@ -30,7 +30,7 @@ function tapete(T,a,b,asp){const k=a+b+asp.toFixed(1);if(tx[k])return tx[k];cons
 /* ---------- Leiste unten ---------- */
 const text=s=>{$('ft').innerHTML=s||''};
 function leiste(){const s=cur(),da=LEISTE.includes(s),[a,b,l,r]=D.tasten();$('fuss').hidden=!da;document.body.classList.toggle('mitfuss',da);if(!da)return;
- $('fz').style.visibility=s==='menu'?'hidden':'';const kz=$('fz').firstElementChild;kz.textContent=b;kz.hidden=!pad();$('fz').lastElementChild.textContent=s==='lobby'?'Raum verlassen':'Zurück';
+ $('fz').style.visibility=s==='menu'?'hidden':'';const kz=$('fz').firstElementChild;kz.textContent=pad()?b:D.zTaste();kz.hidden=!pad()&&touch();$('fz').lastElementChild.textContent=s==='lobby'?'Raum verlassen':'Zurück';
  const rt=$(s).querySelector('.reiter')||s==='wagen'||s==='solo';$('fh').innerHTML=pad()?(rt?`<span><kbd>${l}</kbd><kbd>${r}</kbd>Blättern</span>`:'')+(s==='sofa'?'':`<span><kbd>${a}</kbd>OK</span>`):touch()?'':s==='sofa'?'':'<span><kbd>Enter</kbd>OK</span>'}
 
 /* ---------- Knöpfe ---------- */

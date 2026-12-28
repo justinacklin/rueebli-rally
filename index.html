@@ -152,7 +152,7 @@ import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=6';
 import{Titel}from'./titel.js?v=1';
-import{Sofa,SPIELER}from'./sofa.js?v=8';import{Menue}from'./menue.js?v=6';
+import{Sofa,SPIELER}from'./sofa.js?v=9';import{Menue}from'./menue.js?v=7';
 import{CUPS,PUNKTE,TEMPO,zeichen,tacho,sterne,pokalBild}from'./cups.js?v=4';import{Sieg}from'./sieg.js?v=1';import{Film}from'./film.js?v=1';
 import{Geist}from'./geist.js?v=2';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
@@ -1146,13 +1146,13 @@ const KN={ArrowUp:'Pfeil hoch',ArrowDown:'Pfeil runter',ArrowLeft:'Pfeil links',
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
 addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(cur==='titel'){if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(F\d+|Escape|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();titelWeiter()}return}if(cur==='film'){if(!e.repeat&&!/^(F\d+|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();filmZu()}return}if(cur==='sieger'&&!SG.fertig){if(!e.repeat&&!/^(F\d+|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();SG.weiter()}return}if(sofa?.taste(e,true)){e.preventDefault();return}if(sofa?.lauf&&cur===null&&/^(Arrow|Space)/.test(c))e.preventDefault();
  if(wart){e.preventDefault();e.stopPropagation();if(c!=='Escape'&&c){for(const k in KB)KB[k]=KB[k].map(x=>x===c?'':x);KB[wart[0]][wart[1]]=c;if(e.key.length===1&&e.key!==' '){kn[c]=e.key.toUpperCase();store.set('tnamen',kn)}store.set('tasten',KB);fx('ui_ok')}wart=null;drawKeys();return}
- const rg=document.activeElement?.type==='range';if(typing()&&!(rg&&/ArrowUp|ArrowDown|Escape/.test(c)))return;const game=!!race?.me&&!$('hud').hidden&&!anyScreen(),any=Object.values(KB).some(a=>a.includes(c));
+ const rg=document.activeElement?.type==='range';if(typing()&&!(rg&&/ArrowUp|ArrowDown|Escape|Backspace/.test(c)))return;const game=!!race?.me&&!$('hud').hidden&&!anyScreen(),any=Object.values(KB).some(a=>a.includes(c));
  if(game&&(any||/^(Arrow|Space)/.test(c)))e.preventDefault();
  if(anyScreen()&&cur!=='ed'&&/^Arrow/.test(c)){e.preventDefault();padNav({ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[c]);fx('ui_move');return}
  // Enter ohne gewählten Knopf nimmt den grossen Knopf
  if(c==='Enter'&&!e.repeat&&anyScreen()&&!['ed','ecode','laden'].includes(cur)&&!$(cur).contains(document.activeElement)){e.preventDefault();const b=$(PSTART[cur]?.[0]);if(b?.offsetParent){if(!b.disabled)b.click()}else{padStart();if($(cur).contains(document.activeElement))document.activeElement.click()}return}
  if(e.repeat)return;keys[c]=true;if(is('gas',c)&&race?.me?.glide)tief=c;if(is('item',c)&&!anyScreen())inp.item=true;if(is('vor',c)&&!anyScreen())inp.item=wurf=1;
- if(c==='Escape'&&anyScreen()&&cur!=='menu')padBack();else if(c==='Escape'||(is('pause',c)&&(cur===null||cur==='pause')))togglePause();
+ const zur=c==='Escape'||c==='Backspace'&&(cur!==null||!any);if(zur)e.preventDefault();if(zur&&anyScreen()&&cur!=='menu')padBack();else if(zur||(is('pause',c)&&(cur===null||cur==='pause')))togglePause();
  if(is('reset',c)&&race?.me&&!anyScreen()&&raceT()>0&&!race.me.fin&&race.me.frz<=0)race.me.respawn(race.tr)},true);
 addEventListener('keyup',e=>{keys[code(e)]=false;sofa?.taste(e,false)});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const dn=a=>!!(keys[KB[a][0]]||keys[KB[a][1]]);
@@ -1457,6 +1457,9 @@ const toLocal=e=>ROT?[e.clientY,innerWidth-e.clientX]:[e.clientX,e.clientY];
 // Android kann echtes Querformat im Vollbild. Wo das nicht geht (iPhone, Claude App), übernimmt layout()
 const istVoll=()=>!!(document.fullscreenElement||document.webkitFullscreenElement),kannVoll=!!(wurzel.requestFullscreen||wurzel.webkitRequestFullscreen),
  alsApp=!!navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,iphone=/iPhone|iPod/.test(navigator.userAgent)&&!alsApp&&!kannVoll;
+// Im Vollbild gehört Esc dem Browser. Chrome und Edge geben die Taste auf Wunsch her (gedrückt halten beendet dann das Vollbild), sonst gilt überall die Rücktaste
+let escDa=false;const zTaste=()=>istVoll()&&!escDa?'Rücktaste':'Esc';
+async function escHolen(){escDa=false;try{if(!istVoll())navigator.keyboard?.unlock?.();else if(navigator.keyboard?.lock){await navigator.keyboard.lock(['Escape']);escDa=true}}catch{}menue?.leiste();sofa?.male()}
 async function vollAn(){try{if(!istVoll())await(wurzel.requestFullscreen?wurzel.requestFullscreen({navigationUI:'hide'}):wurzel.webkitRequestFullscreen());if(touch.on)await screen.orientation.lock('landscape')}catch{}layout()}
 async function goWide(){if(touch.on&&kannVoll&&!alsApp)await vollAn();else layout()}
 const anyScreen=()=>cur!==null;
@@ -1561,13 +1564,15 @@ let pvS,pvM,ed;function pvBau(){OB.landschaft(THEMES.land,0);OB.licht(0);OB.lich
 function preview(){pvBau();const go=pvM?.go;if(pvM)pvS.remove(pvM.root);pvM=kartModel(ed);pvM.go=go;pvS.add(pvM.root)}
 /* Splitscreen, Mitmachen: jeder Spieler hat seine eigene Spalte mit Podest in seiner Farbe */
 const sofaM=[null,null,null,null],sofaF=[['#ff8f7d','#d3281c'],['#5cc6ff','#0f63c9'],['#ffe27a','#e59a00'],['#93e58a','#1f9443']];
-function sofaBild(now,dt){const f=pvS.background,W=VW(),h=VH(),n=sofa.sitz.length,raster=document.body.classList.contains('hoch'),sp=raster?Math.min(2,n):n,ze=Math.ceil(n/sp),w=W/sp,H=h/ze;ren.setScissorTest(true);cam.up.set(0,1,0);cam.fov=n>2&&!raster?44:34;cam.aspect=w/H;cam.position.set(0,2.6,9.5);cam.lookAt(0,n>2?-.9:-.1,0);cam.updateProjectionMatrix();OB.U.uT.value=now/1000;if(pvM)pvM.root.visible=false;
- for(let i=0;i<n;i++){const m=sofaM[i],X=i%sp*w,Y=h-(Math.floor(i/sp)+1)*H;ren.setViewport(X,Y,w,H);ren.setScissor(X,Y,w,H);pvS.background=menue.tapete(THREE,...sofaF[i],w/H);if(m){m.root.visible=true;m.root.rotation.y=now/1400+i*2;const s=sofa.sitz[i];mimik(m.ge,s.ok?'froh':['','','wild'][Math.floor(now/1700+i)%3],Math.sin(now/900+i),dt);wehen(m.sl,now/1000,13,0);m.g.position.y=s.ok?Math.abs(Math.sin(now/160))*.25:0}ren.render(pvS,cam);if(m)m.root.visible=false}
- ren.setScissorTest(false);ren.setViewport(0,0,W,h);pvS.background=f;cam.aspect=W/h;cam.updateProjectionMatrix();if(pvM)pvM.root.visible=true}
+const sofaV=[0,0,0,0],sofaG=[0,0,0,0],SBREIT=1.3; // ab diesem Seitenverhältnis stehen die Walzen neben dem Kart statt darunter
+function sofaBild(now,dt){const f=pvS.background,W=VW(),h=VH(),n=sofa.sitz.length,raster=document.body.classList.contains('hoch'),sp=raster?Math.min(2,n):n,ze=Math.ceil(n/sp),w=W/sp,H=h/ze;$('sofas').classList.toggle('breit',w/H>SBREIT);ren.setScissorTest(true);cam.up.set(0,1,0);cam.fov=n>2&&!raster?44:34;cam.aspect=w/H;cam.position.set(0,2.6,9.5);cam.lookAt(0,n>2?-.9:-.1,0);cam.updateProjectionMatrix();OB.U.uT.value=now/1000;if(pvM)pvM.root.visible=false;
+ for(let i=0;i<n;i++){const m=sofaM[i],X=i%sp*w,Y=h-(Math.floor(i/sp)+1)*H;ren.setViewport(X,Y,w,H);ren.setScissor(X,Y,w,H);pvS.background=menue.tapete(THREE,...sofaF[i],w/H);{const t=sofa.sitz[i].q?sofa.sitz[i].teil:0,b=w/H>SBREIT;sofaV[i]=lerp(sofaV[i],t?1:0,damp(9,dt));sofaG[i]=lerp(sofaG[i],t===3?1:0,damp(9,dt)); // beim Fahrzeug macht das Kart den Walzen Platz: breit nach rechts, schmal nach oben
+   const v=sofaV[i],q=sofaG[i],g=b?1+v*.1+q*.2:1+v*.45+q*.3,ax=.5-(b?v*.25:0),ay=.5+(b?q*.07:-v*.17+q*.07),mx=.5,my=b?.5-v*.06:.5-v*.02;cam.setViewOffset(w,H,(mx-(1-ax)*g)*w,(my-ay*g)*H,w*g,H*g)}if(m){m.root.visible=true;m.root.rotation.y=now/1400+i*2;const s=sofa.sitz[i];mimik(m.ge,s.ok?'froh':['','','wild'][Math.floor(now/1700+i)%3],Math.sin(now/900+i),dt);wehen(m.sl,now/1000,13,0);m.g.position.y=s.ok?Math.abs(Math.sin(now/160))*.25:0}ren.render(pvS,cam);if(m)m.root.visible=false}
+ cam.clearViewOffset();ren.setScissorTest(false);ren.setViewport(0,0,W,h);pvS.background=f;cam.aspect=W/h;cam.updateProjectionMatrix();if(pvM)pvM.root.visible=true}
 /* Bilder für die Auswahl: jede Figur und jedes Fahrzeug wird einmal klein gezeichnet, eines pro Bild, damit nichts ruckelt */
 const bildDa={},bildL=[],SW0=new THREE.Color(0),WS0=new THREE.Color(0xffffff);let bS;
 // art: leer für den Kopf der Figur, sonst fz, rd oder gl für das Teil
-function bildAn(el,ch,wagen){const k=(wagen||'f')+(wagen?ch[wagen]+ch.k1+ch.k2:JSON.stringify({...ch,n:0,...ohne}));el._k=k;if(bildDa[k])el.src=bildDa[k];else{el.removeAttribute('src');bildL.push([el,k,ch,wagen])}}
+function bildAn(el,ch,wagen){const k=(wagen||'f')+(wagen?ch[wagen]+ch.k1+ch.k2:JSON.stringify({...ch,n:0,...ohne}));if(el._k===k&&(el.src||bildL.some(j=>j[0]===el&&j[1]===k)))return;el._k=k;if(bildDa[k])el.src=bildDa[k];else{el.removeAttribute('src');bildL.push([el,k,ch,wagen])}}
 function bildMalen(){let j;do j=bildL.shift();while(j&&(!j[0].isConnected||j[0]._k!==j[1]));if(!j)return;const[el,k,ch,wagen]=j;if(!bildDa[k]){
   if(!bS){bS=new THREE.Scene();bS.add(new THREE.HemisphereLight(0xffffff,0xffc890,2.3));const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(3,6,5);bS.add(l)}
   const n=Math.min(200,ren.domElement.width,ren.domElement.height),hn=wagen?Math.round(n*.56):n,q=n/pxr,qh=hn/pxr,teil=wagen==='rd'||wagen==='gl',m=teil?null:wagen?kartModel({...ch,rd:'normal'},true):kopfModell(ch),o=teil?new THREE.Mesh(wagen==='rd'?radGeo(ch):gleiterGeo(ch),kMat):wagen?m.root:m.hd,a=cam.aspect;if(m){m.ge.bz=2;mimik(m.ge,'',0,.2);if(wagen)m.hd.visible=m.sl.visible=m.ar.visible=false}
@@ -1589,26 +1594,30 @@ const steckbrief=()=>{if(cur==='chars')menue.text(esc(ed.n));const c=CHARS.find(
 const TEILE=[['fz','Auto',WAGEN],['rd','Räder',RAEDER],['gl','Gleiter',GLEITER]];
 const werteHtml=c=>balken(c).map((v,i)=>`<div><span>${WERTE[i]}</span><i style="--w:${Math.round(v*100)}%"></i></div>`).join('');
 /* Drei Walzen für Auto, Räder und Gleiter. pos läuft weich zum gewählten Teil und geht am Ende wieder vorne weiter.
-   Finger und Maus ziehen, Mausrad, Pfeile, Controller: hoch und runter dreht, links und rechts wechselt die Walze */
+   Finger und Maus ziehen, Mausrad, Pfeile, Controller: hoch und runter dreht, links und rechts wechselt die Walze.
+   Im Splitscreen hat jeder Spieler eigene Walzen (sofa.js). cx sagt, für wen: ch Figur, an gewählte Walze, setze(Teil, id), text(), fertig(nr) */
 let walzen=null,wAn=0;
-function openWagen(){if(!walzen)walzenBau();show('wagen');$('wok').textContent=pfad==='menu'?'Übernehmen':'Weiter';wAn=0;for(const w of walzen){w.pos=w.ziel=w.K.indexOf(ed[w.k]);w.bild();w.lage()}wagenText();preview()}
-function wagenText(){const[k,,T]=TEILE[wAn],t=T[ed[k]];$('ww').textContent=t.t;menue.text(t.n);$('wWerte').innerHTML=werteHtml(ed);walzen.forEach((w,i)=>{w.el.classList.toggle('on',i===wAn);w.nm.textContent=w.T[ed[w.k]].n})}
-function walzenBau(){walzen=TEILE.map(([k,name,T],nr)=>{const K=Object.keys(T),n=K.length,el=document.createElement('div'),ro=document.createElement('button'),w={k,K,el,ro,pos:0,ziel:0};el.className='walze';ro.className='rolle';ro.dataset.fx='ui_toggle';ro.setAttribute('aria-label',name+' wählen');
-  const nm=document.createElement('em'),pf=g=>{const b=document.createElement('button');b.className='wpf';b.tabIndex=-1;b.dataset.fx='ui_toggle';b.innerHTML=Symbol64('weiter');if(g<0)b.classList.add('auf');b.setAttribute('aria-label',name+(g<0?' zurück':' weiter'));b.onclick=()=>w.dreh(g);return b};const h=document.createElement('b');h.textContent=name;
+function openWagen(){if(!walzen){walzen=walzenBau({get ch(){return ed},get an(){return wAn},set an(v){wAn=v},setze(k,id){ed={...ed,[k]:id};preview()},text:wagenText,fertig:nr=>padFocus(walzen[nr+1]?.ro||$('wok'))});$('wTeile').replaceChildren(...walzen.map(w=>w.el))}show('wagen');$('wok').textContent=pfad==='menu'?'Übernehmen':'Weiter';wAn=0;walzenAuf(walzen);wagenText();preview()}
+// Walzen auf die Teile der Figur stellen. nah: nur so viele Bilder links und rechts davon zeichnen
+function walzenAuf(L,nah){for(const w of L){w.pos=w.ziel=w.K.indexOf(w.cx.ch[w.k]);w.bild(nah);w.lage()}}
+function wagenText(){const[k,,T]=TEILE[wAn],t=T[ed[k]];$('ww').textContent=t.t;menue.text(t.n);$('wWerte').innerHTML=werteHtml(ed);walzenText(walzen)}
+function walzenText(L){L.forEach((w,i)=>{w.el.classList.toggle('on',i===w.cx.an);w.nm.textContent=w.T[w.cx.ch[w.k]].n})}
+function walzenBau(cx){return TEILE.map(([k,name,T],nr)=>{const K=Object.keys(T),n=K.length,el=document.createElement('div'),ro=document.createElement('button'),w={k,K,cx,el,ro,pos:0,ziel:0,H:0};el.className='walze';ro.className='rolle';ro.dataset.fx='ui_toggle';ro.setAttribute('aria-label',name+' wählen');
+  const nm=document.createElement('em'),pf=g=>{const b=document.createElement('button');b.className='wpf';b.tabIndex=-1;b.dataset.fx='ui_toggle';b.innerHTML=Symbol64('weiter');if(g<0)b.classList.add('auf');b.setAttribute('aria-label',name+(g<0?' zurück':' weiter'));b.onclick=()=>w.dreh(g);return b};const h=document.createElement('b');h.textContent=name;h.onclick=()=>w.an();
   const S=K.map(id=>{const d=document.createElement('span'),im=document.createElement('img');d.className='wt';im.alt=T[id].n;im.draggable=false;d.append(im);ro.append(d);return d});el.append(h,pf(-1),ro,pf(1),nm);w.nm=nm;w.T=T;
-  w.bild=()=>{const L=K.map((id,i)=>[Math.abs(mod(i-w.pos+n/2,n)-n/2),i]).sort((a,b)=>a[0]-b[0]);for(const[,i]of L)bildAn(S[i].firstChild,{...ed,[k]:K[i]},k)}; // die sichtbaren zuerst zeichnen
-  w.lage=()=>{const H=ro.clientHeight/3;S.forEach((d,i)=>{const o=mod(i-w.pos+n/2,n)-n/2,a=Math.abs(o);d.style.visibility=a>2?'hidden':'';if(a<=2){d.style.transform=`translateY(${(o*H*(1-.05*a)).toFixed(1)}px) scale(${(1-.16*Math.min(1,a)).toFixed(3)})`;d.style.opacity=a<.5?1:Math.max(0,1-.42*a).toFixed(2);d.style.zIndex=a<.5?2:1}d.classList.toggle('on',a<.5)})};
-  w.setz=z=>{w.ziel=z;const id=K[mod(Math.round(z),n)];wAn=nr;if(id!==ed[k]){ed={...ed,[k]:id};preview()}wagenText()};
-  w.dreh=g=>w.setz(Math.round(w.ziel)+g);w.an=()=>{if(wAn!==nr){wAn=nr;wagenText()}};ro._walze=w;ro._waehl=w.an;
+  w.bild=(nah=99)=>{const L=K.map((id,i)=>[Math.abs(mod(i-w.pos+n/2,n)-n/2),i]).sort((a,b)=>a[0]-b[0]);for(const[a,i]of L)if(a<=nah)bildAn(S[i].firstChild,{...cx.ch,[k]:K[i]},k)}; // die sichtbaren zuerst zeichnen
+  w.lage=()=>{const H=(w.H=ro.clientHeight)/3;S.forEach((d,i)=>{const o=mod(i-w.pos+n/2,n)-n/2,a=Math.abs(o);d.style.visibility=a>2?'hidden':'';if(a<=2){d.style.transform=`translateY(${(o*H*(1-.05*a)).toFixed(1)}px) scale(${(1-.16*Math.min(1,a)).toFixed(3)})`;d.style.opacity=a<.5?1:Math.max(0,1-.42*a).toFixed(2);d.style.zIndex=a<.5?2:1}d.classList.toggle('on',a<.5)})};
+  w.setz=z=>{w.ziel=z;const id=K[mod(Math.round(z),n)];cx.an=nr;if(id!==cx.ch[k])cx.setze(k,id);cx.text()};
+  w.dreh=g=>w.setz(Math.round(w.ziel)+g);w.an=()=>{if(cx.an!==nr){cx.an=nr;cx.text()}};ro._walze=w;ro._waehl=w.an;
   // Tasten und Controller bestätigen: weiter zur nächsten Walze, am Schluss zum grossen Knopf
-  ro.onclick=e=>{if(e.detail)return;const x=walzen[nr+1]?.ro||$('wok');padFocus(x)};
+  ro.onclick=e=>{if(!e.detail)cx.fertig(nr)};
   let zug=null;ro.onpointerdown=e=>{const y=e.clientY;zug={id:e.pointerId,y,y0:y,p:w.pos,t:e.timeStamp,v:0,weg:0};try{ro.setPointerCapture(e.pointerId)}catch{}w.zug=true;w.an()};
   ro.onpointermove=e=>{if(zug?.id!==e.pointerId)return;const y=e.clientY,H=ro.getBoundingClientRect().height/3,dt=Math.max(1,e.timeStamp-zug.t);zug.v=zug.v*.6+(zug.y-y)/H/dt*.4;zug.weg=Math.max(zug.weg,Math.abs(y-zug.y0));zug.y=y;zug.t=e.timeStamp;w.pos=zug.p+(zug.y0-y)/H;w.lage()};
   const los=e=>{if(zug?.id!==e.pointerId)return;const z=zug,q=ro.getBoundingClientRect(),H=q.height/3;zug=null;w.zug=false;if(z.weg<8&&e.type==='pointerup'){w.pos=z.p;return w.setz(Math.round(z.p)+clamp(Math.round((z.y0-q.top-q.height/2)/H),-1,1))} // angetippt
    w.setz(Math.round(w.pos+(e.timeStamp-z.t<80?clamp(z.v*160,-3,3):0)))};ro.onpointerup=los;ro.onpointercancel=los;
-  let rad=0,rt=0;el.addEventListener('wheel',e=>{const t=performance.now();if(t-rt>250)rad=0;rad+=e.deltaMode?e.deltaY*30:e.deltaY;if(Math.abs(rad)<30||t-rt<90)return;rt=t;w.dreh(Math.sign(rad));rad=0;fx('ui_move')},{passive:true});return w});
- $('wTeile').replaceChildren(...walzen.map(w=>w.el))}
-function walzenTakt(dt){for(const w of walzen){if(w.zug||w.pos===w.ziel)continue;w.pos+=(w.ziel-w.pos)*damp(13,dt);if(Math.abs(w.pos-w.ziel)<.004){w.pos=w.ziel=mod(w.ziel,w.K.length)}w.lage()}
+  let rad=0,rt=0;el.addEventListener('wheel',e=>{const t=performance.now();if(t-rt>250)rad=0;rad+=e.deltaMode?e.deltaY*30:e.deltaY;if(Math.abs(rad)<30||t-rt<90)return;rt=t;w.dreh(Math.sign(rad));rad=0;fx('ui_move')},{passive:true});return w})}
+function rollen(L,dt){for(const w of L){if(w.H!==w.ro.clientHeight)w.lage();if(w.zug||w.pos===w.ziel)continue;w.pos+=(w.ziel-w.pos)*damp(13,dt);if(Math.abs(w.pos-w.ziel)<.004){w.pos=w.ziel=mod(w.ziel,w.K.length)}w.lage()}}
+function walzenTakt(dt){rollen(walzen,dt);
  // Der Gleiter klappt auf, solange seine Walze dran ist
  const m=pvM;if(m){m.go=lerp(m.go??(wAn===2?1:0),wAn===2?1:0,damp(10,dt));m.gl.visible=m.go>.03;m.gl.scale.set(Math.max(.01,m.go),1,1)}}
 const opts=(el,o)=>el.innerHTML=Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');opts($('cs'),SPEC);opts($('ch'),HATS);opts($('et'),Object.fromEntries(Object.entries(THEMES).filter(([k])=>!WELT[k]?.statt).map(([k,t])=>[k,t.n])));
@@ -1737,7 +1746,7 @@ function hud(){{const b=$('blitz');if(race.blitz){race.blitz=0;b.classList.remov
 
 /* --- Knöpfe --- */
 const roheC=()=>[...(navigator.getGamepads?.()||[])].some(p=>p?.connected);
-menue=S2?{knopf(){},zeig(){},leiste(){},text(){}}:Menue({$,store,cur:()=>cur,show,symbol:Symbol64,pad:()=>padOn,touch:()=>touch.on,tasten:()=>PAD.n,gang:openGang,zurueck:padBack});
+menue=S2?{knopf(){},zeig(){},leiste(){},text(){}}:Menue({$,store,cur:()=>cur,show,symbol:Symbol64,pad:()=>padOn,touch:()=>touch.on,tasten:()=>PAD.n,gang:openGang,zurueck:padBack,zTaste});
 document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=Symbol64(e.dataset.s));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick??=()=>{const c=cur;if(c==='set'){wart=null;show(setFrom)}else show('menu')});
 menue.knopf($('bEinzel'),()=>menue.modus('einzel'));$('sofa').querySelector('[data-back]').onclick=()=>sofa.verlassen();$('sback').onclick=()=>sofa.an?openGang(pfad):$('solo').classList.contains('gruppe')&&net.role?lobby():openWagen();$('lmap').onclick=()=>streckenwahl(true);$('go').onclick=()=>{gp=null;const t=allTracks()[selT]||TRACKS[0];$('solo')._zuletzt=true;if(sofa.an)return sofa.los({track:cleanTrack(t),laps:+$('laps').value,cls:+$('cls').value});goWide();soloStart(t)};menue.knopf($('bMehr'),e=>{if(touch.on&&!roheC())return toast('Dafür braucht es Controller, zum Beispiel am PC');if(kannVoll&&e.isTrusted&&!alsApp)vollAn();sofa.oeffnen(menue.zahl)});menue.knopf($('bNet'),()=>{show('net');$('nm').value=store.get('name','')||myChar().n});menue.knopf($('bChar'),()=>openChars('menu'));menue.knopf($('bEd'),()=>openEd());$('bSet').onclick=()=>openSet('menu');
@@ -1760,7 +1769,7 @@ addEventListener('pointerdown',e=>{snd.init();wach();if(e.pointerType==='touch'&
 /* Vollbild: Das iPhone lässt es für Webseiten nicht zu. Dort helfen das Symbol auf dem Home-Bildschirm oder Wischen, bis Safari die Leisten einzieht */
 for(const i of['bVoll','sVoll']){$(i).hidden=alsApp||!(kannVoll||iphone);$(i).onclick=()=>{if(iphone)$('tipp').hidden=false;else if(istVoll())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else vollAn()}}
 $('tippOk').onclick=()=>$('tipp').hidden=true;
-for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{$('sVoll').lastElementChild.textContent=istVoll()?'Vollbild beenden':'Vollbild';layout()});
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>{$('sVoll').lastElementChild.textContent=istVoll()?'Vollbild beenden':'Vollbild';layout();escHolen()});
 if(iphone){wurzel.classList.add('hochseite');let nein=false;$('wischNo').onclick=()=>{nein=true;$('wisch').hidden=true};
  // Nur in den Menüs fragen, nie während der Fahrt. Leisten sind da, wenn quer deutlich Höhe fehlt
  setInterval(()=>{const leisten=innerWidth>innerHeight&&innerHeight<Math.min(screen.width,screen.height)-50;$('wisch').hidden=!(leisten&&!nein&&!zoom()&&$('tipp').hidden&&['menu','solo','net','lobby'].includes(cur)&&!typing())},250)}
@@ -1829,7 +1838,7 @@ function advance(dt){if(!race||paused)return;readInput();{const k=race.me;const 
 function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;pollPad();const dt=clamp(raw,.001,.1);if(document.hidden)return;musik();if(cam.view&&cur!=='gang')cam.clearViewOffset();
  if(cur==='sieger'&&SG.da){SG.zeichne(now,dt);return}
  if((cur==='chars'||cur==='wagen')&&pvS&&pvM){bildMalen();if(cur==='wagen')walzenTakt(dt);else if(pvM.gl.visible)pvM.gl.visible=false;pvM.root.rotation.y=now/1400;OB.U.uT.value=now/1000;{const z=['','froh','wild','','froh','schreck'][Math.floor(now/1700)%6];mimik(pvM.ge,z,Math.sin(now/900),dt);wehen(pvM.sl,now/1000,13,0)}cam.up.set(0,1,0);pvS.background=menue.tapete(THREE,'#46cdf5','#0a86d2',VW()/VH());const w=innerWidth>innerHeight&&innerWidth>560;cam.aspect=VW()/VH();cam.fov=w?34:50;const fl=cur==='wagen'?pvM.go||0:0;cam.position.set(0,2.6,9.5+(w?0:fl*2.2));cam.lookAt(w?(innerWidth<900?-2.6:-1.5):0,(w?cur==='wagen'?1.45:.9:-1.5)+(w?0:fl*.25),0);cam.updateProjectionMatrix();ren.render(pvS,cam);return}
- if(cur==='sofa'&&pvS){sofaBild(now,dt);return}
+ if(cur==='sofa'&&pvS){bildMalen();for(const s of sofa.sitz)if(s.q&&s.teil)rollen(s.w,dt);sofaBild(now,dt);return}
  if(cur==='laden')return; // Der Ladebildschirm zeichnet selber
  if(cur==='ed'||cur==='ecode'){if(cur==='ed'&&E.w!==innerWidth+'x'+innerHeight){E.w=innerWidth+'x'+innerHeight;edDraw()}return}
  if(race?.mode==='attract'&&(cur==='titel'||menue?.verdeckt()))return;
@@ -1857,8 +1866,8 @@ if(S2){document.body.classList.add('halb');touch.on=false;document.body.classLis
   async start(s){$('film').hidden=true;const c=JSON.parse(s);c.track=cleanTrack(c.track);paused=0;PAD.w=[true,true];begin(c,'net');show('laden');const r=race;if(S2.sitz.length>2)setStufe(2);await aufwaermen(r,()=>{},()=>race===r)},
   t0(t,weg){race.t0=t;race.cd=9;if(weg){race.weg=true;race.snap=true}else race.sf=0;last=performance.now();cnt=acc=0;if(cur==='laden')show(null)},
   halt(an,d=0){if(an){paused=clock();for(const k in keys)keys[k]=false}else{race.t0+=d;paused=0;PAD.w=[true,true]}}})}
-else sofa=Sofa({$,clock,esc,fmt,mod,snd,fx,store,allChars,istAlt,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
- modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
+else sofa=Sofa({$,zTaste,clock,esc,fmt,mod,snd,fx,store,allChars,istAlt,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
+ modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,walzenBau,walzenAuf,walzenText,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
  leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rq').hidden=$('rn').disabled=false},neu:attract,menu(){if(!race)attract();show('menu')}});
 if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
 requestAnimationFrame(frame);
