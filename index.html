@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#12633a">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=20"></head><body>
+<link rel="stylesheet" href="stil.css?v=21"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -21,6 +21,7 @@
 <div id="leg" hidden></div>
 <div id="toast" hidden></div>
 
+<div class="scr" id="titel" hidden><h1 class="logo"><b>Kario</b> <br>Kart 8</h1><div class="tfuss"><span></span><div class="lbalken"><i></i></div></div><button data-fx="ui_ok" aria-label="Zum Hauptmenü"></button></div>
 <div class="scr" id="menu"><div class="links">
  <h1 class="logo"><b>Kario</b> <br>Kart 8</h1>
  <button class="p" id="bCup"><i data-s="pokal"></i>Cup fahren</button>
@@ -904,7 +905,8 @@ if(store.get('snd',true)===false){store.set('vs',0);store.set('vm',0);store.set(
 const snd=Klang(store);if(S2)snd.teile(S2.snd,NB?.3:-.3);const fx=(n,g,p)=>{if(cur==='laden'||cur===null&&raceT()<0&&n!=='count'||race?.mode==='attract'&&!/^(ui_|pause|resume|join)/.test(n))return;snd.play(n,g,p)},nah=q=>{const d=q.distanceTo(cam.position);return d>45?0:Math.min(.8,9/(d+3))}; // Beim Laden, im Kameraflug und hinter dem Titelbild nur Musik (dort klingen nur die Knöpfe), danach bis zum Start nur das Zählen. Fremde Geräusche werden mit dem Abstand leiser
 const songOf=c=>{const t=WELT[c.track.theme]?.lied||c.track.theme;return window.NOTEN.some(n=>n.id===t)?t:'land'};
 // Zum Kameraflug kommt die Fanfare, vor dem Start ist es still, im Rennen läuft das Lied der Strecke, nach dem Ziel das Siegerlied
-function musik(){const r=race;if(cur==='laden'||S2&&(NB||!r)||sofa?.lauf)return snd.lied(null);if(cur==='sieger')return snd.lied('ziel');if(!r||r.mode==='attract')return snd.lied('menu');const t=raceT(),e=S2?r.karts.every(k=>!k.human||k.fin)&&Math.max(...r.karts.map(k=>k.human?k.fin:0)):r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return r.vor&&!r.weg&&!paused&&t<-2.7?snd.lied('auf_'+songOf(r.cfg),1,t+VORLAUF):snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
+const TITELLIED='menu'; // 'titel2' ist die zweite Aufnahme zum Zurückwechseln
+function musik(){const r=race;if(cur==='laden'||S2&&(NB||!r)||sofa?.lauf)return snd.lied(null);if(cur==='sieger')return snd.lied('ziel');if(!r||r.mode==='attract')return snd.lied(TITELLIED);const t=raceT(),e=S2?r.karts.every(k=>!k.human||k.fin)&&Math.max(...r.karts.map(k=>k.human?k.fin:0)):r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return r.vor&&!r.weg&&!paused&&t<-2.7?snd.lied('auf_'+songOf(r.cfg),1,t+VORLAUF):snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
 
 /* ================= ITEMS (eigene Erfindungen) ================= */
 const ITEMS={p:{n:'Bananenschale',d:'legst du hinter dich oder wirfst sie nach vorne'},s:{n:'Grüner Panzer',d:'schiesst geradeaus und prallt an Banden ab'},r:{n:'Roter Panzer',d:'jagt den Fahrer vor dir'},o:{n:'Bombe',d:'fliegt voraus und explodiert'},e:{n:'Pilz',d:'gibt dir einen Temposchub'},g:{n:'Schutzschild',d:'schützt dich vor einem Treffer'},k:{n:'Superhupe',d:'wirft alle in deiner Nähe raus und zerstört sogar den Stachelpanzer'},
@@ -1065,7 +1067,7 @@ function padInfo(p){const i=p.id||'';PAD.n=/quer/.test(i)?['Unten','Rechts','SL'
 /* Leiste am unteren Rand: zeigt, was die Tasten gerade tun. Im Rennen nur bis kurz nach dem Start */
 function legende(){const[a,b,l,r,s,y]=PAD.n,L=cur===null?[[b,'Gas'],[a,'Bremse, rückwärts'],[r,'Drift'],[l,'Item, halten schützt hinten'],[y,'Zurückschauen']]:[[a,'Auswählen']];
  if(cur!==null){if(cur!=='menu'&&cur!=='res'&&cur!=='sieger')L.push([b,cur==='pause'?'Weiterfahren':'Zurück']);const t=$(cur).querySelector('.reiter')||cur==='wagen'?'Reiter':cur==='solo'?'Strecken':'';if(t)L.push([l+' '+r,t]);const p=PSTART[cur];if(p)L.push([s,cur==='res'||cur==='sieger'?$(p[0]).textContent:p[1]])}
- $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||cur==='sofa'||cur==='laden'||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item (Stick vor oder zurück bestimmt die Wurfrichtung), ${y} zurückschauen, ${s} Pause.`}
+ $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||cur==='sofa'||cur==='laden'||cur==='titel'||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item (Stick vor oder zurück bestimmt die Wurfrichtung), ${y} zurückschauen, ${s} Pause.`}
 const PSTART={menu:['bCup','Cup fahren'],cups:['cuGo','Cup starten'],wagen:['wok','Weiter'],sieger:['sgW','Weiter'],solo:['go','Losfahren'],lobby:['go2','Rennen starten'],chars:['cok','Weiter'],res:['rn','Weiter']};
 function padModus(an){if(padOn===an)return;padOn=an;document.body.classList.toggle('pad',an);hudItem='?';legende();layout()}
 // Wer zur Maus oder zum Finger greift, sieht keine Controller Hinweise mehr
@@ -1078,6 +1080,7 @@ function pollPad(){let p=null;sofa?.takt();for(const x of S2?[S2.pad(NB)]:sofa?.
  for(const i of[0,1])PAD.w[i]=now[i]&&(cur!==null||PAD.w[i]); // Taste vom Menü zuerst loslassen, sonst zählt sie als Gas oder Bremse
  if(cur===null&&!$('leg').hidden&&raceT()>1)$('leg').hidden=true;
  PAD.y=now[12]?-1:now[13]?1:ay;PAD.n2=now[12]?-1:now[13]?1:Math.abs(ay)>.3?clamp((ay-Math.sign(ay)*.3)/.55,-1,1):0;PAD.s=clamp(s*Math.max(1,sens),-1,1)*Math.min(1,sens+.25);PAD.g=now[1]&&!PAD.w[1];PAD.b=now[0]&&!PAD.w[0];PAD.d=now[5]||now[7];PAD.bk=now[3];PAD.i=(now[4]||now[6]||now[2])&&cur===null;if((hit(4)||hit(6)||hit(2))&&cur===null)PAD.it=true;
+ if(cur==='titel'){if(now.some((x,i)=>x&&!padP[i]))titelWeiter();padP=now;return}
  if(cur==='sofa'){padP=now;return} // dort liest sofa.js beide Controller einzeln
  if(hit(9)&&(cur===null||cur==='pause'))togglePause();
  else if(cur!==null){if(padOn&&!$(cur).contains(document.activeElement))padStart();
@@ -1110,7 +1113,7 @@ const AKT={gas:['Gas','KeyW','ArrowUp'],brake:['Bremsen','KeyS','ArrowDown'],lef
 const defK=()=>Object.fromEntries(Object.entries(AKT).map(([k,v])=>[k,[v[1],v[2]]]));let KB=(()=>{const d=defK(),o=store.get('tasten',{});for(const k in d)if(Array.isArray(o[k]))d[k]=[0,1].map(i=>String(o[k][i]||''));if(!store.get('tasten2',0)){store.set('tasten2',1);const n=defK();for(const k in d)if(k!=='drift'&&k!=='item')d[k]=d[k].map(x=>x==='Space'||x==='ShiftLeft'||x==='Enter'?'':x);d.drift=n.drift;d.item=n.item;store.set('tasten',d)}for(const k in d)if(k!=='vor'&&!o.vor&&d[k].includes('KeyE'))d.vor=['',''];return d})(),kn=store.get('tnamen',{}),sens=clamp(+store.get('sens',1)||1,.5,1.7),wart=null;
 const KN={ArrowUp:'Pfeil hoch',ArrowDown:'Pfeil runter',ArrowLeft:'Pfeil links',ArrowRight:'Pfeil rechts',Space:'Leertaste',ShiftLeft:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl rechts',AltLeft:'Alt',Enter:'Enter',Tab:'Tab',Backspace:'Rücktaste'},keyName=c=>!c?'frei':KN[c]||kn[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num '),code=e=>e.code==='ShiftRight'?'ShiftLeft':e.code,is=(a,c)=>KB[a].includes(c);
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(sofa?.taste(e,true)){e.preventDefault();return}if(sofa?.lauf&&cur===null&&/^(Arrow|Space)/.test(c))e.preventDefault();
+addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(cur==='titel'){if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(F\d+|Escape|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();fx('ui_ok');titelWeiter()}return}if(sofa?.taste(e,true)){e.preventDefault();return}if(sofa?.lauf&&cur===null&&/^(Arrow|Space)/.test(c))e.preventDefault();
  if(wart){e.preventDefault();e.stopPropagation();if(c!=='Escape'&&c){for(const k in KB)KB[k]=KB[k].map(x=>x===c?'':x);KB[wart[0]][wart[1]]=c;if(e.key.length===1&&e.key!==' '){kn[c]=e.key.toUpperCase();store.set('tnamen',kn)}store.set('tasten',KB);fx('ui_ok')}wart=null;drawKeys();return}
  const rg=document.activeElement?.type==='range';if(typing()&&!(rg&&/ArrowUp|ArrowDown|Escape/.test(c)))return;const game=!!race?.me&&!$('hud').hidden&&!anyScreen(),any=Object.values(KB).some(a=>a.includes(c));
  if(game&&(any||/^(Arrow|Space)/.test(c)))e.preventDefault();
@@ -1402,7 +1405,7 @@ function runde(spaet){const c=net.cfg;if(net.role!=='host'||!c||c.nr!==net.nr)re
 function award(){if(net.role!=='host'||net.aw||race?.mode!=='net')return;const h=race.karts.filter(k=>k.human&&!k.bot);if(!h.length||!h.every(k=>k.fin))return;net.aw=true;race.order.forEach((k,i)=>{const p=net.players.find(x=>x.id===k.id);if(p)p.pts+=PUNKTE[i]||0});const c=net.set.cup;if(c&&c.nr<4){c.nr++;if(c.nr<4)net.set.tr=TRACKS.findIndex(t=>t.id===CUPS.find(x=>x.id===c.id).t[c.nr])}pushLobby()}
 
 /* ================= OBERFLÄCHE ================= */
-const SCR=['laden','menu','gang','cups','wagen','sieger','sofa','solo','net','lobby','chars','ed','ecode','set','pause','res'];let cur='menu',setFrom='menu',paused=0;
+const SCR=['titel','laden','menu','gang','cups','wagen','sieger','sofa','solo','net','lobby','chars','ed','ecode','set','pause','res'];let cur='menu',setFrom='menu',paused=0;
 function layout(){ // Rennen immer quer, Menüs so wie das Handy gehalten wird
  const inRace=cur==='laden'||!!race&&race.mode!=='attract'&&(cur===null||cur==='pause'||cur==='res'||(cur==='set'&&setFrom==='pause'));ROT=touch.on&&inRace&&innerHeight>innerWidth;
  const a=$('app');a.classList.toggle('rot',ROT);a.style.width=ROT?innerHeight+'px':'';a.style.height=ROT?innerWidth+'px':'';a.style.left=ROT?innerWidth+'px':'';const c=document.body.classList;c.toggle('low',VH()<=480);c.toggle('hoch',VW()<620&&VH()>VW());
@@ -1417,6 +1420,14 @@ async function vollAn(){try{if(!istVoll())await(wurzel.requestFullscreen?wurzel.
 async function goWide(){if(touch.on&&kannVoll&&!alsApp)await vollAn();else layout()}
 const anyScreen=()=>cur!==null;
 function show(s){cur=s;for(const x of SCR)$(x).hidden=x!==s;const g=!!race&&race.mode!=='attract';$('hud').hidden=!g||(s!==null&&s!=='pause'&&s!=='res');$('hud').classList.toggle('aus',s!==null);if(s!==null)$('tempo').style.opacity=0;$('tc').hidden=!(touch.on&&g&&race.me&&s===null);if(s===null)document.activeElement?.blur();legende();layout()}
+/* Startbildschirm: lädt das Titellied. Browser geben Ton erst nach einer Taste oder einem Klick frei, darum geht es von hier mit einer beliebigen Taste ins Menü.
+   Wer drückt, bevor das Lied da ist, kommt von selbst weiter, sobald es bereit ist. Erlaubt der Browser Ton sofort, spielt das Lied schon hier */
+let titelZu=null,titelWill=false;
+function titelStart(ziel){const t0=performance.now();titelZu=ziel;titelWill=false;snd.init();show('titel');const e=$('titel'),f=e.querySelector('.tfuss');
+ const los=()=>{const da=!snd.ac||!snd.mAn||!snd.vm||!!snd.bufs[TITELLIED]||performance.now()-t0>14000,s=!da?titelWill?'Gleich geht es los':'Lädt':padOn?'Beliebigen Knopf drücken':touch.on?'Tippen zum Starten':'Beliebige Taste drücken';if(cur!=='titel')return;
+  if(f.firstChild.textContent!==s)f.firstChild.textContent=s;e.classList.toggle('bereit',da);if(da&&titelWill){show(titelZu);return}setTimeout(los,60)};los()}
+function titelWeiter(){if(cur!=='titel')return;snd.init();wach();titelWill=true;if($('titel').classList.contains('bereit'))show(titelZu)}
+$('titel').querySelector('button').onclick=titelWeiter;
 const myTracks=()=>store.get('tracks',[]).flatMap(t=>{try{return[cleanTrack(t)]}catch{return[]}}),allTracks=()=>[...TRACKS,...myTracks()];
 const myChars=()=>store.get('chars',[]).map(cleanChar),allChars=()=>[...CHARS,...myChars()];
 const myChar=()=>cleanChar(store.get('me',CHARS[0]));
@@ -1734,6 +1745,6 @@ if(S2){document.body.classList.add('halb');touch.on=false;document.body.classLis
 else sofa=Sofa({$,clock,esc,fmt,mod,snd,fx,store,allChars,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
  modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,werteHtml,bereich:pvBau,waehlen:()=>openGang('cup'),strecken:()=>$('solo')._zuletzt?streckenwahl(false):cupwahl(false),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
  leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rq').hidden=false},neu:attract,menu(){if(!race)attract();show('menu')}});
-if(!S2)attract();if(S2);else if(q.get('raum')){show('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else show('menu');
+if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
 requestAnimationFrame(frame);
 </script></body></html>
