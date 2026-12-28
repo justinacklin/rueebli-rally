@@ -57,13 +57,14 @@ async function lied(S){
 
 /* ---------- Aufnahme laden ----------
    Das Lied läuft einmal von vorne und dann in der Schleife weiter. Anfang und Länge der Schleife stehen in LIEDER, die Naht ist in der Datei schon überblendet */
+const NURECHT=['menu','titel2','pause','ziel'];
 let fanfare=null; // gilt für alle Strecken, darum nur einmal laden
-async function aufnahme(a,n){const auf=n.startsWith('auf_');if(auf){if(fanfare)return fanfare;n='fanfare'}const L=window.LIEDER?.[n];if(!L)return null;const ab=new AbortController(),t=setTimeout(()=>ab.abort(),12000);
- try{const r=await fetch('lieder/'+n+'.mp3?v='+L[2],{signal:ab.signal});if(!r.ok)throw Error(r.status);const b=await a.decodeAudioData(await r.arrayBuffer());if(auf)fanfare=b;else b.schleife=[L[0],L[0]+L[1]];return b}catch(e){console.warn('Aufnahme fehlt, Lied wird berechnet:',n,e);return null}finally{clearTimeout(t)}}
+async function aufnahme(a,n){const auf=n.startsWith('auf_');if(auf){if(fanfare)return fanfare;n='fanfare'}const L=window.LIEDER?.[n];if(!L)return null;const ab=new AbortController(),t=setTimeout(()=>ab.abort(),auf?12000:45000);
+ try{const r=await fetch('lieder/'+n+'.mp3?v='+L[2],{signal:ab.signal,priority:'high'});if(!r.ok)throw Error(r.status);const b=await a.decodeAudioData(await r.arrayBuffer());if(auf)fanfare=b;else b.schleife=[L[0],L[0]+L[1]];return b}catch(e){console.warn('Aufnahme nicht geladen:',n,e);return null}finally{clearTimeout(t)}}
 
 /* ---------- Geräusche laden ----------
    MP3 hat vorne je nach Browser etwas Stille, darum beginnt jede Aufnahme erst beim ersten hörbaren Ton (an) */
-async function geraeusche(a,T){for(const[n,[z]]of Object.entries(window.SFX||{}))for(let i=0;i<z;i++)fetch('sfx/'+n+(z>1?i+1:'')+'.mp3?v='+SFXV).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>a.decodeAudioData(b)).then(b=>{const x=b.getChannelData(0);let j=0;while(j<x.length&&Math.abs(x[j])<.004)j++;b.an=Math.max(0,j/b.sampleRate-.002);(T[n]||=[]).push(b)}).catch(e=>console.warn('Geräusch fehlt:',n,e))}
+async function geraeusche(a,T){for(const[n,[z]]of Object.entries(window.SFX||{}))for(let i=0;i<z;i++)fetch('sfx/'+n+(z>1?i+1:'')+'.mp3?v='+SFXV,{priority:'low'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>a.decodeAudioData(b)).then(b=>{const x=b.getChannelData(0);let j=0;while(j<x.length&&Math.abs(x[j])<.004)j++;b.an=Math.max(0,j/b.sampleRate-.002);(T[n]||=[]).push(b)}).catch(e=>console.warn('Geräusch fehlt:',n,e))}
 
 return store=>({ac:null,geteilt:null,sfx:{},
  // Splitscreen: beide Rahmen spielen über den Tonausgang und die Lieder der Hauptseite, je etwas nach links und rechts
@@ -104,8 +105,11 @@ return store=>({ac:null,geteilt:null,sfx:{},
   const a=this.ac,s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='lowpass';x.frequency.value=700;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.07)},
  // Ein Lied im Voraus berechnen, damit es am Start sofort da ist. Eines nach dem andern, das schont schwache Geräte
  // eilig: kommt als Nächstes dran, sonst wartet das gewählte Lied auf alle, die man vorher in der Auswahl angetippt hat
- vor(n,eilig){const a=this.ac,J=this.jobs;if(!n||!a||this.bufs[n]||J.jetzt===n||n==='pause'&&!window.LIEDER?.pause)return;const L=J.L||=[],i=L.indexOf(n);if(i>=0){if(!eilig||!i)return;L.splice(i,1)}eilig?L.unshift(n):L.push(n);if(J.jetzt)return;
-  (async()=>{while(L.length){const n=J.jetzt=L.shift();try{let b=await aufnahme(a,n);if(!b){const r=await lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n)||window.NOTEN.find(s=>s.id==='menu'));b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i))}this.raeumen();this.bufs[n]=b}catch(e){console.error(e)}}J.jetzt=null})()},
+ vor(n,eilig){const a=this.ac,J=this.jobs;if(!n||!a||this.bufs[n]||J.jetzt===n||n==='pause'&&!window.LIEDER?.pause||J.warte?.[n]>performance.now())return;const L=J.L||=[],i=L.indexOf(n);if(i>=0){if(!eilig||!i)return;L.splice(i,1)}eilig?L.unshift(n):L.push(n);if(J.jetzt)return;
+  (async()=>{while(L.length){const n=J.jetzt=L.shift();try{let b=await aufnahme(a,n);
+   // Lädt eine Aufnahme nicht, gleich nochmals versuchen. Im Menü, in der Pause und bei der Siegerehrung nie das berechnete Ersatzlied, im Rennen erst nach drei Fehlern
+   if(!b&&window.LIEDER?.[n]){const f=(J.fehl||={})[n]=(J.fehl[n]||0)+1;if(f<3||NURECHT.includes(n)){(J.warte||={})[n]=performance.now()+Math.min(8000,400*2**f);continue}}
+   if(!b){const r=await lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n)||window.NOTEN.find(s=>s.id==='menu'));b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i))}this.raeumen();this.bufs[n]=b}catch(e){console.error(e)}}J.jetzt=null})()},
  // Aufnahmen brauchen viel Speicher: nur eine auf Vorrat behalten, dazu die laufende, die verlangte, das Pausenlied und das angehaltene Lied
  raeumen(){const B=this.bufs,K=Object.keys(B).filter(n=>B[n].schleife&&n!=='pause'&&n!==this.want&&n!==this.cur?.n&&n!==this.merk?.n);while(K.length>1)delete B[K.shift()]},
  // Wird in jedem Bild aufgerufen: sorgt dafür, dass genau ein Lied läuft
