@@ -12,6 +12,8 @@ Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Str
 
 `index.html` ist das Spiel, `haus.js` baut das Rüebli Warenhaus, `stil.css` die Oberfläche. Die Strecken liegen als einzelne Dateien in `welten/` (Werkzeugkasten `kit.js`, Reihenfolge in `alle.js`), ihre Bilder für die Auswahl in `vorschau/`. `netz.js` ist der Umweg für Geräte, die sich nicht direkt verbinden können.
 
+`kisten.js` baut die Itemboxen und alle Schanzen.
+
 `cups.js` enthält Cups, Punkte und Tempi, `wagen.js` die Fahrzeugteile mit ihren Werten und die neueren Figuren.
 
 Menüs: `menue.js` steuert Hintergründe, Knöpfe und die Leiste unten. Die Hintergrundbilder je Menüpunkt liegen in `menue/` und sind Szenen aus dem Spiel.
