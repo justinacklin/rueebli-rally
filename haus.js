@@ -1,6 +1,6 @@
 /* Rüebli Warenhaus: Halle, Läden, Wechselbänder, Paketturm und Dachgarten.
    Böden, Wände und Läden richten sich nach der Strecke: Wo Kart und Kamera durchmüssen, bleibt alles frei. */
-export function Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,clamp,damp,cam,bandV,raceT,hemi,sun,th}){
+export function Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,clamp,damp,cam,hemi,sun,th}){
  const own=tr.d.id==='haus',X0=-225,X1=150,Z0=-190,Z1=104,innen=(x,z)=>own&&x>X0&&x<X1&&z>Z0&&z<Z1,E=[1.1,14.1,39.1],n=tr.n;
  // Alle Querschnitte, an denen gefahren wird: Punkt und halbe Breite. Das Raster macht die Suche schnell
  const R=tr.C.map((c,i)=>[c.x,c.y,c.z,tr.W[i]+tr.S[i],Math.sqrt(Math.max(0,1-tr.N[i].y**2))*(tr.W[i]+tr.S[i])]);if(tr.cut)tr.cut.C.forEach((c,i)=>R.push([c.x,c.y,c.z,tr.cut.W[i]+2,0]));
@@ -17,7 +17,7 @@ export function Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,cl
   scatter(new Bake().add(G.cyl8,'#7a5230',0,1.4,0,.32,2.8,.32).add(G.krone,'#4f9c3a',0,4,0,2,1.9,2).add(G.krone,'#6bb544',.7,5.1,.3,1.4,1.3,1.4).geo(),90,5,.9,1.8,vMat,90);
   const paket=(b,x,y,z,w,h,d,c,ry=0)=>b.als('holz').add(G.rb,'#d8b07a',x,y+h/2,z,w,h,d,0,ry).als('lack').add(G.box,c,x,y+h/2,z,w*1.01,h*1.01,.5,0,ry).add(G.box,c,x,y+h/2,z,.5,h*1.012,d*1.012,0,ry);
   {const b=new Bake();paket(b,0,0,0,3.4,2.8,3,'#1f7a6c');paket(b,.4,2.8,0,2.2,1.8,2,'#ff7417',.4);scatter(b.geo(),26,5,.8,1.3,vMat,45)}
-  baender();matratzen();
+  matratzen();
   if(!own)return null;
 
   /* ---------- Böden und Dach ---------- */
@@ -103,21 +103,7 @@ export function Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,cl
 
   /* Drinnen ist das Licht wärmer und gleichmässiger, die Sonne kommt nur durch die Oberlichter */
   const si=th.si,ai=th.ai,WARM=new THREE.Color('#e6cfae');let d=0;
-  return(dt,t)=>{for(const f of ticks)f(dt,t);const p=cam.position,z=innen(p.x,p.z)&&p.y<39?1:0;d=dt>0?lerp(d,z,damp(4,dt)):z;sun.intensity=lerp(si,1.05,d);hemi.intensity=lerp(ai,2.5,d);hemi.groundColor.set(th.ag).lerp(WARM,d);laeuft(dt,t)}}
-
- /* ---------- Wechselbänder: grün läuft mit, rot läuft gegen dich ---------- */
- const BD=[];
- function baender(){if(!tr.baender.length)return;const k=document.createElement('canvas');k.width=k.height=128;const x=k.getContext('2d');x.fillStyle='#4a4f58';x.fillRect(0,0,128,128);x.fillStyle='#ffffff';x.beginPath();x.moveTo(20,84);x.lineTo(64,34);x.lineTo(108,84);x.lineTo(108,110);x.lineTo(64,60);x.lineTo(20,110);x.fill();
-  for(const b of tr.baender){const m=Math.ceil(b.l/tr.ds),p=[],u=[],I=[],f=newF();for(let i=0;i<=m;i++){const q=Math.min(i*tr.ds,b.l);tr.frame(b.u+q/tr.ds,f);for(const s of[-1,1]){const P=f.c.clone().addScaledVector(f.B,b.lat+s*b.w).addScaledVector(f.N,.07);p.push(P.x,P.y,P.z);u.push(s>0?1:0,q/8)}if(i)I.push(i*2-2,i*2-1,i*2,i*2-1,i*2+1,i*2)}
-   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(I);const t=new THREE.CanvasTexture(k);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;
-   const mat=new THREE.MeshBasicMaterial({map:t,side:THREE.DoubleSide});sc.add(new THREE.Mesh(g,mat));
-   // Ampel über dem Anfang jeder Spur
-   const F=tr.frame(b.u,newF()),a=new THREE.MeshBasicMaterial({color:'#58e06a'}),o=new THREE.Mesh(new THREE.BoxGeometry(b.w*2-.6,1,.5),a);o.position.copy(F.c).addScaledVector(F.B,b.lat).addScaledVector(F.N,7.2);o.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.B,F.N,F.T.clone().negate()));sc.add(o);
-   BD.push({b,t,mat,a,y:0})}
-  // Bogen, an dem die Ampeln hängen
-  const da=new Set();for(const b of tr.baender){if(da.has(Math.round(b.u)))continue;da.add(Math.round(b.u));const f=tr.frame(b.u,newF()),w=f.w+f.sh+.8,q=new Bake().als('lack');for(const s of[-1,1])q.add(G.rb,'#1f7a6c',s*w,3.9,-.1,1.1,9,1.1);q.add(G.rb,'#1f7a6c',0,8.3,-.1,w*2+1.1,.9,1);const m=new THREE.Mesh(q.geo(),vMat);m.castShadow=true;m.matrixAutoUpdate=false;m.matrix.makeBasis(f.B,f.N,f.T.clone().negate()).setPosition(f.c);sc.add(m)}}
- const GR=new THREE.Color('#5fdc6c'),RO=new THREE.Color('#ff5a48');
- function laeuft(dt){const t=raceT();for(const z of BD){const v=bandV(z.b,t),h=v>=0;z.y=mod(z.y-Math.abs(v)*dt/8,1);z.t.repeat.y=h?1:-1;z.t.offset.y=z.y;z.mat.color.copy(h?GR:RO);z.a.color.copy(h?GR:RO)}}
+  return(dt,t)=>{for(const f of ticks)f(dt,t);const p=cam.position,z=innen(p.x,p.z)&&p.y<39?1:0;d=dt>0?lerp(d,z,damp(4,dt)):z;sun.intensity=lerp(si,1.05,d);hemi.intensity=lerp(ai,2.5,d);hemi.groundColor.set(th.ag).lerp(WARM,d)}}
 
  /* ---------- Matratzen ---------- */
  function matratzen(){for(const m of tr.matten){const f=tr.frame(m.u,newF()),b=new Bake().als('stoff').add(G.rb,'#fff8e6',0,.3,0,6,.7,4.4);for(let i=0;i<5;i++)b.add(G.box,'#7fb7e0',-2.4+i*1.2,.66,0,.35,.03,4);b.add(G.rb,'#7fb7e0',0,.12,0,6.2,.4,4.6).add(G.cap,'#ffffff',0,.85,-1.5,.42,1.6,.5,0,0,Math.PI/2);const o=new THREE.Mesh(b.geo(),vMat);o.userData.fest=1;o.castShadow=o.receiveShadow=true;f.c.addScaledVector(f.B,m.lat);o.matrixAutoUpdate=false;o.matrix.makeBasis(f.B,f.N,f.T.clone().negate()).setPosition(f.c);sc.add(o)}}

@@ -134,7 +134,8 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import{Stoffe,ART}from'./stoffe.js?v=5';
 import Figuren from'./figuren.js?v=2';
 import{randDeko}from'./rand.js?v=2';
-import{Haus}from'./haus.js?v=2';
+import{Haus}from'./haus.js?v=3';
+import{Baender}from'./baender.js?v=1';
 import{Kit}from'./welten/kit.js?v=5';
 import{boxen,schanzen}from'./kisten.js?v=1';
 import{raum,raeumen,landungen}from'./bahnfrei.js?v=2';
@@ -422,6 +423,7 @@ class Kart{
 }
 // Wechselband: läuft 9 Sekunden vorwärts, dann 9 Sekunden rückwärts, das Band daneben immer umgekehrt
 const BANDV=7.5,bandV=(b,t)=>b.s===2?BANDV:b.s*BANDV*clamp(Math.sin(Math.max(0,t)/9*Math.PI+.35)*5,-1,1);
+const bandRest=(b,t)=>b.s===2?99:9*(1-mod(Math.max(0,t)/9+.35/Math.PI,1)); // Sekunden bis zum nächsten Wechsel
 /* Probeflüge über alle Löcher: lang, normal und im Sturzflug, links, Mitte, rechts. Dort darf keine Deko stehen (bahnfrei.js) */
 function probefluege(tr){const o=[],k=new Kart({id:'probe',name:'',ch:{},bot:true}),X={gas:true,brake:false,drift:false};
  for(const r of tr.ramps)for(const nase of r.f?[1,0,-1]:[0])for(const z of r.f?[-.32,0,.32]:[0])for(const l of[-.55,0,.55])for(const v of r.f?[26,P.top]:[P.top]){const W=tr.W[Math.floor(r.u)%tr.n];k.place(tr,r.u-16,l*W);Object.assign(k,{v,started:true,air:false,jump:false,glide:0,boostT:0,steer:0,vh:0,gv:0,pitch:0,trick:0,frz:0,ret:null,wz:0,ab:0,drift:0,slip:0});k.push.set(0,0,0);let luft=0,ende=r.u;
@@ -760,7 +762,7 @@ function buildWorld(tr){
  const mk=(p,no,c,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(no,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));if(p===pos){g.setAttribute('mt',new THREE.Float32BufferAttribute(smt,1));g.setAttribute('rp',new THREE.Float32BufferAttribute(srp,3))}const o=new THREE.Mesh(g,m);o.receiveShadow=true;sc.add(o);return o};
  mk(pos,nor,col,stoff({side:THREE.DoubleSide},'strasse'));if(glow.p.length)mk(glow.p,glow.n,glow.c,stoff({side:THREE.DoubleSide,emissive:th.night?0x44305a:0x221100}));if(neon.p.length)mk(neon.p,neon.n,neon.c,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  // Gelände
- let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const c of tr.C){x0=Math.min(x0,c.x);x1=Math.max(x1,c.x);z0=Math.min(z0,c.z);z1=Math.max(z1,c.z)}const cx=(x0+x1)/2,cz=(z0+z1)/2,sz=Math.max(x1-x0,z1-z0)+620,GN=WL?.fein||(fl?168:104),orb=tr.d.theme==='orbit',hs=tr.d.theme==='haus'?Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,clamp,damp,cam,bandV,raceT,hemi,sun,th}):null;
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const c of tr.C){x0=Math.min(x0,c.x);x1=Math.max(x1,c.x);z0=Math.min(z0,c.z);z1=Math.max(z1,c.z)}const cx=(x0+x1)/2,cz=(z0+z1)/2,sz=Math.max(x1-x0,z1-z0)+620,GN=WL?.fein||(fl?168:104),orb=tr.d.theme==='orbit',hs=tr.d.theme==='haus'?Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,clamp,damp,cam,hemi,sun,th}):null;
  const base=(x,z)=>{const dd=Math.max(0,Math.hypot(x-cx,z-cz)-(sz-620)*.62);return WL?WL.boden(x,z,dd):hs?hs.innen(x,z)?.3:Math.min(75,dd*.17):fl?Math.sin(x*.021)*Math.cos(z*.017)*1.6+Math.sin(x*.05+z*.03)*.6+1.6+Math.min(75,dd*.17):tr.d.theme==='nacht'?-5:orb?-9:(Math.sin(x*.021)*Math.cos(z*.017)*3.2+Math.sin(x*.05+z*.03)*1.1)-1.5+Math.min(75,dd*.17)+(tr.d.theme==='eis'?Math.abs(Math.sin(x*.03+1)*Math.sin(z*.026))*13:0)};
  const height=(x,z)=>{if(orb)return -9;if(WL?.flach!=null)return WL.flach;if(hs?.innen(x,z))return .3;let h=base(x,z),low=1e9,bl=0;for(let i=0;i<n;i+=3){const c=tr.C[i],d=Math.hypot(c.x-x,c.z-z),r=tr.W[i]+tr.S[i]+(tr.gap[i]?17:7);if(d<r+26){const tilt=Math.sqrt(Math.max(0,1-tr.N[i].y**2))*(tr.W[i]+tr.S[i]),y=c.y-1.6-tilt,t=clamp(1-(d-r)/26);if(d<r)low=Math.min(low,y);if(y-h<(WL?.damm??9)||y<h)if(t>bl){bl=t;tmpC.y=y}}}
   if(tr.cut)for(const c of tr.cut.C){const d=Math.hypot(c.x-x,c.z-z),y=c.y-1.1;if(d<12)low=Math.min(low,y);const t=clamp(1-(d-12)/14);if(t>bl){bl=t;tmpC.y=y}}
@@ -818,8 +820,8 @@ function buildWorld(tr){
  const mkI=(geo,arr,h,emi)=>{const m=new THREE.InstancedMesh(geo,stoff({emissive:emi}),Math.max(1,arr.length));m.frustumCulled=false;m.count=arr.length;sc.add(m);arr.forEach(a=>{const f=tr.frame(a.u,newF());a.p=f.c.clone().addScaledVector(f.B,a.lat).addScaledVector(f.N,h+Math.max(0,tr.rampAt(a.u)*RH));a.q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f.B,f.N,f.T.clone().negate()))});return m};
  const coinM=mkI(cg,tr.coins,.8,0x4a3000),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V(0,1,0),one=V(1,1,1),sv=V();
  for(const b of tr.boxes)ort1(b,1.1);const oben=tr.boxes.filter(b=>b.d).map(b=>({u:b.u,lat:b.lat,b,oben:1})),kis=boxen({THREE,G,stoff,ART,sc,cam,liste:[...tr.boxes,...oben.map(o=>ort1(o,2.3))]});schanzen({THREE,stoff,ART,vMat,sc,tr,newF,RAMP,RH,MINI:{w:MW,l:ML,h:MH}});
- const parts=new Parts(sc),POP=.38,ereig=buildEreignisse(tr,sc,parts);
- return{sc,fl,coinG:cg,kis,sun,sky,parts,tr,th,ter,tick(dt,t,focus){for(const[m,a,v]of dreh)m.rotation[a]+=v*dt;sky.position.copy(cam.position);schatten(sun,focus);welt&&welt(dt,t);amRand.tick(t);ereig(dt,raceT());padT.offset.y=-t*1.6%1;
+ const parts=new Parts(sc),POP=.38,band=Baender({THREE,G,Bake,vMat,tr,sc,cam,newF,mod,bandV,bandRest,raceT,fx,nah}),ereig=buildEreignisse(tr,sc,parts);
+ return{sc,fl,coinG:cg,kis,sun,sky,parts,tr,th,ter,tick(dt,t,focus){for(const[m,a,v]of dreh)m.rotation[a]+=v*dt;sky.position.copy(cam.position);schatten(sun,focus);welt&&welt(dt,t);amRand.tick(t);ereig(dt,raceT());band(dt);padT.offset.y=-t*1.6%1;
    // Aufploppen: kurz über die volle Grösse hinaus, dann zurückfedern
    const plopp=(a,box)=>{if(a.t>0){a.t-=dt;if(a.t<=0){a.pop=POP;if(box&&a.p.distanceToSquared(cam.position)<3600)parts.burst(a.p,9,['#ffffff','#bfe6ff','#ffd0f0'],4,.24,.35,2)}}
     let s=a.t>0?0:1;if(a.pop>0){a.pop-=dt;const x=clamp(1-a.pop/POP)-1;s=1+2.9*x*x*x+1.9*x*x}return s};
