@@ -1,6 +1,6 @@
 /* Menüs: Hauptmenü und Untermenüs mit einer Spalte Knöpfe links und einem Bild, das zum gewählten Punkt passt.
    Darüberfahren, Pfeiltasten und Controller wählen, ein Klick bestätigt. Unten läuft immer eine Leiste mit Zurück, Beschreibung und OK.
-   Die Bilder in menue/ stammen aus der Gemini App */
+   Die Bilder in menue/ sind gestellte Szenen aus dem Spiel */
 export function Menue(D){
 const{$,store,cur,pad,touch}=D,hg=$('hg'),ebene=hg.firstElementChild,V=5;
 const MUSTER=['gang','cups','solo','set','lobby'],LEISTE=['menu','modus','gang','chars','wagen','cups','solo','sofa','net','lobby','set'];
