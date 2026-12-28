@@ -81,13 +81,15 @@ function pause(txt){if(!lauf||phase!=='rennen'||pausiert||ende===2)return;pausie
 function weiter(){if(!pausiert)return;const d=clock()-pausiert;pausiert=0;if(flug)flug+=d;for(const s of sitz)s.api.halt(false,d);fx('resume');D.show(null)}
 function beenden(){D.cupAus();ablegen();D.strecken()}
 // Rennen weg, Rahmen für das nächste vorbereiten
-function ablegen(){++lauf_nr;pausiert=0;lauf=false;ende=0;for(const s of sitz)raus(s);$('halb').hidden=true;$('res').classList.remove('mittig');D.neu();phase='strecke';for(const s of sitz)rahmen(s)}
+function ablegen(){++lauf_nr;pausiert=0;lauf=false;ende=0;for(const s of sitz)raus(s);$('halb').hidden=true;$('halb').classList.remove('vorflug');$('res').classList.remove('mittig');D.neu();phase='strecke';for(const s of sitz)rahmen(s)}
 function resultat(){if(D.cupStand())return;$('res').classList.add('mittig');const r=sitz[0].api.race();if(!r)return;const o=sitz.map(s=>r.karts.find(k=>k.id==='p'+s.i)),v=o.reduce((m,k,i)=>k.rank<o[m].rank?i:m,0);$('rt').textContent='Spieler '+(v+1)+' gewinnt!';$('rs').textContent=o.map((k,i)=>'Spieler '+(i+1)+': '+k.rank+'. Platz').join(', ');
  const H=r.order.map((k,i)=>{const p=o.indexOf(k);return`<div class="r${i+1}"${p<0?'':` style="background:${FARBE[p]}"`}><b>${i+1}</b><span>${p<0?'':'S'+(p+1)+' '}${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}${D.punkt(i)}</em></div>`}).join('');if($('rb')._h!==H){$('rb')._h=H;$('rb').className='';$('rb').innerHTML=H}}
 
 /* ---------- Zu dritt: Karte und Rangliste im freien Viertel ---------- */
 let vi=null,vT=0;
 function viertel(){vi?.remove();vi=null;if(sitz.length!==3)return;vi=document.createElement('div');vi.className='viertel';vi.innerHTML='<canvas width="312" height="312"></canvas><ol></ol>';$('halb').append(vi)}
+// Highlights: der erste Rahmen kennt alle Fahrer und zeigt sie über die ganze Breite
+let fTick=0;function film(v){fTick=flug=0;const a=sitz[0].api;if(!a?.film?.(v))return;$('halb').classList.add('vorflug');$('rh').hidden=false;if(v)D.show('film')}
 function viertelBild(r){const t=performance.now();if(!vi||t-vT<120)return;vT=t;const m=sitz[0].f.contentDocument?.getElementById('map'),x=vi.firstChild.getContext('2d');if(m){x.clearRect(0,0,312,312);x.drawImage(m,0,0)}
  const H=r.order.map((k,i)=>{const p=k.human?+k.id.slice(1):-1;return`<li${p<0?'':` style="--f:${FARBE[p]}" class="ich"`}><b>${i+1}</b>${esc(k.name)}</li>`}).join('');if(vi._h!==H){vi._h=H;vi.lastChild.innerHTML=H}}
 
@@ -101,7 +103,7 @@ function takt(){if(phase==='aus')return;
  const ohne=()=>sitz.filter(s=>s.q.t!=='K'&&!lies(s.q)),w=ohne();if(w.length){for(const q of neue()){const s=ohne()[0];if(s)s.q=q}const x=ohne(),t=x.length?'Controller weg: '+wer(x)+'. Verbinde ihn wieder oder drück am neuen den unteren Knopf.':'Controller ist wieder da.';if(!pausiert)pause(t);else if($('pn').textContent!==t)$('pn').textContent=t}else{alt={};if(ohneC&&pausiert)$('pn').textContent='Controller ist wieder da.'}ohneC=w.length>0;
  if(pausiert)return;if(flug&&clock()>=flug)teilen();const r=sitz[0].api.race();if(!r?.order)return;viertelBild(r);const m=r.karts.filter(k=>k.human);
  if(!ende&&m.every(k=>k.fin)){ende=1;rTick=performance.now()+3200}
- if(ende===1&&performance.now()>rTick){ende=2;resultat();D.show('res')}else if(ende===2&&D.cur()==='res'&&performance.now()>rTick+300){rTick=performance.now();resultat()}}
+ if(ende===1&&performance.now()>rTick){ende=2;fTick=performance.now()+2300;resultat();D.show('res')}else if(ende===2&&fTick&&performance.now()>fTick){fTick=0;film(false)}if(ende===2&&D.cur()==='res'&&performance.now()>rTick+300){rTick=performance.now();resultat()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 // Tastatur: im Rennen weiter an den Rahmen des Sitzes, beim Mitmachen Enter, Pfeile und Esc
 function taste(e,ab){const s=sitz.find(s=>s.q?.t==='K');
@@ -116,7 +118,7 @@ const verlassen=()=>{schliessen();D.menu()};
 let letzter=null;
 function alle(){const L=sitz.map(s=>lies(s.q)).filter(Boolean);if(!L.length)return null;const an=p=>p.buttons.some((_,i)=>B(p,i))||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.5,a=L.find(an);if(a)letzter=a.id;const st=L.reduce((m,p)=>Math.hypot(p.axes[0]||0,p.axes[1]||0)>Math.hypot(m.axes[0]||0,m.axes[1]||0)?p:m);
  return bau(letzter||L[0].id,[st.axes[0]||0,st.axes[1]||0],Array.from({length:17},(_,i)=>L.some(p=>B(p,i))))}
-const S={get an(){return phase!=='aus'},get lauf(){return lauf},get phase(){return phase},sitz,takt,taste,alle,oeffnen,verlassen,pause,weiter,beenden,fertig:ablegen,feld,fahren:start,order:()=>sitz[0].api.race().order,flugWeg,
+const S={get an(){return phase!=='aus'},get lauf(){return lauf},get phase(){return phase},sitz,takt,taste,alle,oeffnen,verlassen,pause,weiter,beenden,fertig:ablegen,feld,fahren:start,order:()=>sitz[0].api.race().order,film,fotos(){try{return sitz[0].api.fotos()}catch(e){console.error(e);return[]}},filmZu(){if(D.cur()==='film')D.show('res');sitz[0].api?.film(false)},flugWeg,
  los:t=>start(baue(t)),nochmals(){pausiert=0;D.show(null);start(cfg)},
  // Für die Rahmen
  snd,pad:i=>lies(sitz[i].q),tastatur:i=>sitz[i].q?.t==='K',melde(i,api){sitz[i].api=api},an_:(i,m)=>{for(const s of sitz){const a=s.i!==i&&s.api;if(!a)continue;if(m.s)a.recv(m);else if(m.m==='ev')a.ev(JSON.stringify(m.e))}}};
