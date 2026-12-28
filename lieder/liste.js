@@ -1,5 +1,11 @@
-/* Aufnahmen der Lieder, mit Gemini erzeugt: id aus noten.js : [Länge der Schleife in Sekunden, Version der Datei] */
+/* Aufnahmen der Lieder, mit Gemini erzeugt: id aus noten.js : [Anfang der Schleife, Länge der Schleife in Sekunden, Version der Datei] */
 window.LIEDER={
-land:[99.42857,1],
-eis:[108.09785,1],
+chilbi:[0.4669,74.12497,2],
+eis:[7.315,108.09785,2],
+fluss:[0.7437,126.31578,2],
+haus:[4.2608,86.57483,2],
+land:[0.3036,99.42857,2],
+menu:[59.9985,69.81816,2],
+nacht:[7.4728,88.598,2],
+orbit:[6.4008,115.2,2],
 };
