@@ -128,7 +128,7 @@
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=7"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=1"></script><script src="klang.js?v=10"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=7"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=2"></script><script src="klang.js?v=10"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=5';
@@ -139,7 +139,7 @@ import{Kit}from'./welten/kit.js?v=5';
 import{raum,raeumen,landungen}from'./bahnfrei.js?v=2';
 import Vorspann,{FLUG,STEH,VORLAUF}from'./vorspann.js?v=1';
 // Liste aller neuen Welten, dort eintragen
-import{NEU}from'./welten/alle.js?v=45';
+import{NEU}from'./welten/alle.js?v=46';
 // Neu gebaute alte Strecken
 import chilbi2 from'./welten/chilbi2.js?v=4';
 import eis2 from'./welten/eis2.js?v=4';
@@ -1010,7 +1010,7 @@ function druck(k,back,vor){const it=k.item,r=race;if(!it||k.spin>0||k.fin||k.rak
  useItem(k,back)}
 function useItem(k,back,vor){const it=k.item;if(!it||k.spin>0||k.fin||k.ab&&(HALT.includes(it)||it==='C')){k.halt=false;return}k.weg();einsatz(k,it,back,vor)}
 /* Die Wirkung eines einzelnen Items, egal ob aus dem Platz, aus dem Kreis oder aus der Wilden Acht */
-function einsatz(k,it,back,vor){const r=race,tr=r.tr,ich=k===r.me?1:nah(k.pos),id=k.id+'_'+(r.pid++),top=P.top*r.cls;if(!'uCTlk'.includes(it))fx('use_'+it,ich);
+function einsatz(k,it,back,vor){const r=race,tr=r.tr,ich=k===r.me?1:nah(k.pos),id=k.id+'_'+(r.pid++),top=P.top*r.cls;if(!'uCTlke'.includes(it))fx('use_'+it,ich);
  const pj=o=>{addProj({...o});emitEv({t:'pj',p:o})},wink=()=>{const f=tr.frame(k.u,F);return Math.atan2(k.fwd.dot(f.B),k.fwd.dot(f.T))+(back?Math.PI:0)},ev=o=>{gameEvent(o);emitEv(o)};
  if(it==='e'){k.boost(1.5,1.38);r.parts.burst(k.pos,14,['#d93829','#fff8e6'],6,.32,.5)}
  if(it==='c'){for(let i=0;i<2;i++)getCoin(k);k.boost(.35,1.14)}
@@ -1272,9 +1272,10 @@ function look(k,dt){const r=race,m=k.m;if(k.frz>0&&k.v===0&&k.h>1)k.h-=0;
    k.sw=(k.sw||0)+dt*(14+30*sw);while(k.sw>1){k.sw--;const s=Math.random()<.5?-1:1,q=at(s*rnd(.42,.25),rnd(2.05,1.5),rnd(.15,-.2));p.emit(q.x,q.y,q.z,k.fwd.x*k.v*.72+tmpA.x*s*rnd(2.6,1),k.fwd.y*k.v*.72+rnd(3.4,1.4),k.fwd.z*k.v*.72+tmpA.z*s*rnd(2.6,1),rnd(.6,.4),rnd(.36,.22),Math.random()<.3?'#ffffff':'#4cc4ff',11);
     if(Math.random()<.5){const w=at(s*rnd(1.6,1),rnd(1.7,.3),1.4);for(let i=0;i<4;i++)p.emit(w.x-face.x*i*.28,w.y-face.y*i*.28,w.z-face.z*i*.28,k.fwd.x*k.v*.35,k.fwd.y*k.v*.35,k.fwd.z*k.v*.35,.26,.15,'#f2fbff')}}}
   if(k.off&&k.v>7&&Math.random()<.6){const q=at(rnd(.6,-.6),.1,-.9);p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(2.5,.5),rnd(1,-1),.5,.55,(k.ab&&r.w.fl?'#7a5534':r.w.th.ground2),2)}}
- if(k===r.me){if(k.wa&&!k.air&&!k.ev.includes('land')&&k.spin<=0)fx('landhop',.8);k.wa=k.air;if(k.h<-3&&!k.fs)fx('fall');k.fs=k.h<-3;if(!k.rs&&raceT()>=0){k.rs=1;if(k.boostT>0)fx('rocket')}}
+ if(k===r.me){if(k.wa&&!k.air&&!k.ev.includes('land')&&k.spin<=0)fx('landhop',.8);k.wa=k.air;if(k.h<-3&&!k.fs)fx('fall');k.fs=k.h<-3;if(!k.rs&&raceT()>=0){k.rs=1;if(k.boostT>0)k.ev.push('mt3')}}
  if(k.ev.length&&k.ev.includes('boost')){const e=k.ev.find(x=>x.startsWith('mt'));k.bl=e?+e[2]:2}
- for(const e of k.ev){if(e==='boost'&&k===r.me)r.kick=k.bl===3?1.1:k.bl===2?.85:.6;if(e==='pop'){p.burst(k.pos,22,['#ffc629','#fff8e6','#8fd4ff'],8,.34);}if(e!=='jump'||!k.glide)fx(e==='glide'?'jump':e==='spinboost'?'mt3':e,k===r.me?1:/hit|boost|mt|bonk|pop/.test(e)?nah(k.pos)*.6:0);
+ const nurEin=k.ev.some(e=>/^mt|^spinboost/.test(e))||k.ev.includes('jump')&&!k.glide; // Jeder Schub hat genau einen Ton: Drift, Startboost und Rampe bringen ihren eigenen mit
+ for(const e of k.ev){if(e==='boost'&&k===r.me)r.kick=k.bl===3?1.1:k.bl===2?.85:.6;if(e==='pop'){p.burst(k.pos,22,['#ffc629','#fff8e6','#8fd4ff'],8,.34);}if((e!=='jump'||!k.glide)&&!(e==='boost'&&nurEin))fx(e==='glide'?'jump':e==='spinboost'?'mt3':e,k===r.me?1:/hit|boost|mt|bonk|pop/.test(e)?nah(k.pos)*.6:0);
   if(e==='sturz'){for(const s of[-1,0,1])p.burst(tmpC.copy(k.pos).addScaledVector(k.up,2.6).addScaledVector(tmpA,s*1.4),9,[k.ch.k1,k.ch.k2,'#fff8e6'],6,.42,.8,3)}
   if(e==='hit'){p.burst(k.pos,18,['#ffffff','#ffd23d'],8);if(k===r.me){r.shake=.5;navigator.vibrate?.(120);rumble(1,.8,380)}}if(e==='wall'){p.burst(k.pos,8,'#fff3c9',5,.2,.35);if(k===r.me){r.shake=Math.max(r.shake,.22);rumble(.5,.3,120)}}if(e==='land'||e==='respawn')p.burst(k.pos,8,'#ffffff',3,.45,.4,1);if(e==='trick'||e==='spinboost')p.burst(k.pos,14,['#b8e04a','#ff7417','#fff8e6'],6,.28,.6,3);if(k===r.me&&(e==='boost'||e==='land'))rumble(.15,.5,e==='boost'?220:90);if(e==='jump'&&k===r.me)r.shake=Math.max(r.shake,.1)}k.ev.length=0}
 
