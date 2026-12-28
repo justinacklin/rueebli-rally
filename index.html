@@ -113,7 +113,7 @@
  <div id="s-tipps" hidden>
   <div><b>Driften</b>In der Kurve lenken und Drift halten. Funken werden blau, orange, violett. Loslassen gibt Turbo.</div>
   <div><b>Trick</b>Beim Absprung hüpfen. Nach der Landung gibt es Schub.</div>
-  <div><b>Raketenstart</b>Bei der 2 aufs Gas und halten.</div>
+  <div><b>Raketenstart</b>Genau bei der 2 aufs Gas und halten: grösster Turbo. Später wird er kleiner, zu früh würgt der Motor ab. Am Handy mit dem Driftknopf.</div>
   <div><b>Windschatten</b>Dicht hinter jemandem fahren, bis die Figur schwitzt.</div>
   <div><b>Gleiter</b>Nach hinten ziehen fliegt länger, nach vorne drücken taucht schnell ab. Tastatur: Bremse und Drift.</div>
   <div><b>Fondue</b>Die fliegende Pfanne zeigt dir jede Runde an, warnt beim Falschfahren und rettet dich nach einem Sturz.</div>
@@ -300,8 +300,9 @@ const newF=()=>({c:V(),T:V(),N:V(),B:V(),w:9,sh:4,k:0,i:0});
 const tmpA=V(),tmpB=V(),tmpC=V(),R=V(),F=newF(),F2=newF();
 
 /* ================= KART ================= */
-// Raketenstart: ab wann das Gas zählt. Die 2 steht von -2 bis -1, wer sie knapp erwischt oder leicht vorgreift, bekommt den Schub trotzdem
-const SG0=-2.4,startGas=t=>t>SG0&&t<-.6;
+// Raketenstart: t ist der Moment, in dem das Gas kam. Die 2 erscheint bei -2. Vorher (mit einer Spur Nachsicht) würgt der Motor ab,
+// genau auf der 2 gibt es den vollen Schub (1), danach wird er bis zum Los stetig kleiner und kürzer
+const SG0=-2.1,SG1=-1.75,ABWURG=1.1,zuFrueh=t=>t>-9&&t<SG0,startGas=t=>t>=SG0&&t<0?clamp(1-(t-SG1)/-SG1):-1;
 const AUF=1.1,AB=1.05; // Sekunden, die das Pfännchen zum Auflesen und Absetzen braucht. Der Flug dazwischen ist zügig
 class Kart{
  constructor(o){Object.assign(this,{id:o.id,name:o.name,ch:o.ch,bot:o.bot,owner:o.owner,pos:V(),fwd:V(0,0,-1),up:V(0,1,0),push:V(),v:0,vh:0,h:0,air:false,u:0,lat:0,dist:0,steer:0,slip:0,drift:0,charge:0,boostT:0,bm:1,spin:0,inv:0,shield:0,wind:0,dd:0,coins:0,item:null,item2:null,rolln:0,halt:false,hi:0,orb:'',n:0,zt:0,cd:0,geist:0,rak:0,klein:0,tinte:0,sturz:0,ri:0,bs:0,roll:0,trick:0,canTrick:0,tw:0,ls:0,hp:0,rt:0,draft:0,off:false,fall:0,frz:0,fin:0,rank:1,hold:false,jump:false,ev:[],buf:[],lane:rnd(.7,-.7),skill:o.skill??rnd(1,.93),laneT:0,useT:0,gv:0,lg:0,wallT:0,glide:0,pitch:0,anti:false,gr:6.5,safe:0,held:false,preGas:-9,started:false,tilt:0,gz:0,w:werte(cleanChar(o.ch))})}
@@ -325,7 +326,7 @@ class Kart{
   if(this.frz>0){this.frz-=dt;this.v=0;if(this.ret)this.tragen(tr);return}
   if(time<0){ // Raketenstart
    if(inp.gas&&!this.hold)this.preGas=time;this.hold=inp.gas;if(!inp.gas)this.preGas=-9;return}
-  if(!this.started){this.started=true;if(startGas(this.preGas))this.boost(1.1,1.34);else if(this.preGas>-9&&this.preGas<=SG0){this.slow=.8;this.ev.push('stall')}}
+  if(!this.started){this.started=true;const g=startGas(this.preGas);if(g>=0){this.rsl=g>.98?3:g>.45?2:1;this.boost(lerp(.3,1.5,g),lerp(1.1,1.4,g))}else if(zuFrueh(this.preGas)){this.slow=ABWURG;this.ev.push('stall')}}
   if(this.slow>0)this.slow-=dt;
   let steer=clamp(inp.steer,-1,1),gas=inp.gas,brake=inp.brake;if(this.spin>0){steer=0;gas=false;brake=false}
   this.steer+=(steer-this.steer)*damp(P.resp*(inp.sens||1),dt);const s=this.steer;if(Math.abs(steer)>.3)this.ls=Math.sign(steer); // letzte gelenkte Richtung
@@ -1149,7 +1150,7 @@ let wurf=0; // Wurf nach vorne oder hinten für den nächsten Einsatz: 1 vorne, 
 let tief=null; // Gastaste, die erst im Gleitflug gedrückt wurde: Nase runter
 function readInput(){let s=(dn('right')?1:0)-(dn('left')?1:0),g=dn('gas'),b=dn('brake'),d=dn('drift'),bk=dn('back');
  if(PAD.on){if(PAD.s)s=PAD.s;g=g||PAD.g;b=b||PAD.b;d=d||PAD.d;bk=bk||PAD.bk;if(PAD.it)inp.item=true}PAD.it=false;
- if(touch.on){if(touch.s)s=touch.s;const t=raceT();g=g||(t>-.4||touch.d);b=b||touch.b;d=d||touch.d;if(b)g=false}
+ if(touch.on){if(touch.s)s=touch.s;const t=raceT();g=g||(t>=0||touch.d);b=b||touch.b;d=d||touch.d;if(b)g=false}
  if(!race?.me?.glide||!keys[tief])tief=null;inp.nase=b?1:PAD.on&&PAD.n2||touch.on&&touch.n||(tief?-1:0);
  {const y=PAD.on?PAD.y:0;inp.wurf=dn('vor')||y<-.6?1:y>.75?-1:0}
  inp.steer=s;inp.gas=g;inp.brake=b;inp.drift=d;inp.back=bk;inp.sens=sens;inp.itemDn=dn('item')||PAD.on&&PAD.i||touch.i||touch.h;const t0=raceT();if(t0<0&&t0>-5&&g&&race?.me){race.shake=Math.max(race.shake,.07);if((race.rb=(race.rb||0)-1)<0){race.rb=9;rumble(.12,.35,150);if(touch.on)navigator.vibrate?.(18)}}}
@@ -1210,12 +1211,12 @@ function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(
    const ja=k.hit(p.k);if(ja&&p.k==='f')k.spin=.75;if(p.k==='w'){(p.tr||=new Set()).add(k);if(ja)jubel(r.karts.find(x=>x.id===p.own));continue}if(ja&&p.own!==k.id)jubel(r.karts.find(x=>x.id===p.own));emitEv({t:'rm',id:p.id});rmProj(p.id);break}}
  if(r.mode==='net'&&t>-3.5&&(r.send-=dt)<=0){r.send=S2?0:.045;const a=r.karts.filter(k=>k.local).map(pack);if(a.length)netFast({s:a,t:+t.toFixed(3)})}}
 const M4=new THREE.Matrix4(),r2=x=>Math.round(x*100)/100,r3=x=>Math.round(x*1000)/1000;
-const pack=k=>[k.id,r2(k.pos.x),r2(k.pos.y),r2(k.pos.z),r3(k.fwd.x),r3(k.fwd.y),r3(k.fwd.z),r3(k.up.x),r3(k.up.y),r3(k.up.z),r2(k.slip),r2(k.v),r2(k.u),r2(k.lat),r2(k.h),r2(k.dist),r2(k.steer),k.drift,k.lvl(),r2(k.boostT),r2(k.spin),r2(k.shield),r2(k.wind),k.coins,k.trick?r2(k.trick):0,k.air?(k.glide?2:1):0,k.ab?1:0,k.halt&&k.item?HALT.indexOf(k.item)+1:0,CODES.indexOf(k.item||'-')+1,k.orb?ORBN.indexOf(k.item)*10+10+k.orb.length:0,r2(k.rak),r2(k.geist),r2(k.klein),k.item==='a'&&k.zt>0?1:0,k.ret?1:0,k.glide?r2(k.pitch):0];
+const pack=k=>[k.id,r2(k.pos.x),r2(k.pos.y),r2(k.pos.z),r3(k.fwd.x),r3(k.fwd.y),r3(k.fwd.z),r3(k.up.x),r3(k.up.y),r3(k.up.z),r2(k.slip),r2(k.v),r2(k.u),r2(k.lat),r2(k.h),r2(k.dist),r2(k.steer),k.drift,k.lvl(),r2(k.boostT),r2(k.spin),r2(k.shield),r2(k.wind),k.coins,k.trick?r2(k.trick):0,k.air?(k.glide?2:1):0,k.ab?1:0,k.halt&&k.item?HALT.indexOf(k.item)+1:0,CODES.indexOf(k.item||'-')+1,k.orb?ORBN.indexOf(k.item)*10+10+k.orb.length:0,r2(k.rak),r2(k.geist),r2(k.klein),k.item==='a'&&k.zt>0?1:0,k.ret?1:0,k.glide?r2(k.pitch):0,k.slow>0?r2(k.slow):0];
 function recv(m){const r=race;if(!r||r.mode!=='net'||!Array.isArray(m.s))return;for(const a of m.s){if(!Array.isArray(a)||a.length<26)continue;const k=r.karts.find(x=>x.id===a[0]);if(!k||k.local||a.some((v,i)=>i&&!Number.isFinite(v)))continue;const b=k.buf;if(b.length&&m.t<=b[b.length-1].t)continue;b.push({t:m.t,a});if(b.length>12)b.shift()}}
 function remote(k,t){const b=k.buf;if(!b.length)return;const T=t-.02;let i=b.length-1;while(i>0&&b[i-1].t>T)i--;const B=b[i],A=b[Math.max(0,i-1)],a=A.a,c=B.a;
  let q=B.t>A.t?(T-A.t)/(B.t-A.t):1;q=clamp(q,0,1);const L=j=>lerp(a[j],c[j],q);const px=k.pos.clone();k.pos.set(L(1),L(2),L(3));k.fwd.set(L(4),L(5),L(6)).normalize();k.up.set(L(7),L(8),L(9)).normalize();k.v=L(11);
  const ex=clamp(T-B.t,0,.25);if(ex>0)k.pos.addScaledVector(k.fwd,k.v*ex);const e=px.distanceTo(k.pos);if(e<6)k.pos.lerpVectors(px.addScaledVector(k.fwd,k.v*(t-(k.lt??t))),k.pos,.45);
- k.lt=t;k.slip=L(10);k.u=mod(c[12]+ex*k.v/race.tr.ds,race.tr.n);k.lat=L(13);k.h=L(14);k.dist=L(15)+ex*k.v/race.tr.ds;k.steer=L(16);k.drift=c[17];k.rl=c[18];if(c[19]>k.boostT+.3)k.ev.push('boost');k.boostT=c[19];if(c[20]>0&&!k.spin)k.ev.push('hit');k.spin=c[20];k.shield=c[21];k.wind=c[22];k.coins=c[23];k.trick=c[24];k.ab=c[26]||0;k.hi=c[27]||0;k.ri=c[28]||0;{const x=CODES[k.ri-1];if(RAR[x]&&k.rj!==x&&race.selten)race.selten[x]=Math.max(race.selten[x],t+RAR[x][1]);k.rj=x}{const o=ORB[ORBN[Math.floor((c[29]||0)/10)-1]];k.orb=o?o.slice(-(c[29]%10)):''}k.rak=c[30]||0;k.geist=c[31]||0;k.klein=c[32]||0;k.zt=c[33]?1:0;k.ret=c[34]||0;k.pitch=c[35]||0;k.air=!!c[25];k.glide=c[25]===2?1:0;k.anti=race.tr.N[Math.floor(k.u)%race.tr.n].y<.7&&!k.air}
+ k.lt=t;k.slip=L(10);k.u=mod(c[12]+ex*k.v/race.tr.ds,race.tr.n);k.lat=L(13);k.h=L(14);k.dist=L(15)+ex*k.v/race.tr.ds;k.steer=L(16);k.drift=c[17];k.rl=c[18];if(c[19]>k.boostT+.3)k.ev.push('boost');k.boostT=c[19];if(c[20]>0&&!k.spin)k.ev.push('hit');k.spin=c[20];k.shield=c[21];k.wind=c[22];k.coins=c[23];k.trick=c[24];k.ab=c[26]||0;k.hi=c[27]||0;k.ri=c[28]||0;{const x=CODES[k.ri-1];if(RAR[x]&&k.rj!==x&&race.selten)race.selten[x]=Math.max(race.selten[x],t+RAR[x][1]);k.rj=x}{const o=ORB[ORBN[Math.floor((c[29]||0)/10)-1]];k.orb=o?o.slice(-(c[29]%10)):''}k.rak=c[30]||0;k.geist=c[31]||0;k.klein=c[32]||0;k.zt=c[33]?1:0;k.ret=c[34]||0;k.pitch=c[35]||0;k.slow=c[36]||0;k.air=!!c[25];k.glide=c[25]===2?1:0;k.anti=race.tr.N[Math.floor(k.u)%race.tr.n].y<.7&&!k.air}
 
 /* ---------- Kart Darstellung ---------- */
 const face=V(),LC=['#dff7ff','#38b6ff','#ff8a1c','#b44dff'];
@@ -1243,7 +1244,8 @@ function look(k,dt){const r=race,m=k.m;if(k.frz>0&&k.v===0&&k.h>1)k.h-=0;
  const sp=k.spin>0?(1.15-k.spin)/1.15:0,tq=k.trick>0?Math.min(1,k.trick/.55):0,tk=tq*tq*(3-2*tq)*Math.PI*2,t=raceT(),gas=k===r.me?inp.gas&&cur===null:k.bi?.gas??k.v>1;
  if(k.trick>0&&!k.otr)k.tv=Math.floor(Math.random()*4);k.otr=k.trick; // vier Tricks: Pirouette, Fassrolle, Salto, Schraube
  // Drehzahl: steigt beim Gasgeben schon im Countdown und schüttelt das Kart
- k.rv=lerp(k.rv||0,gas&&!k.fin?1:0,damp(gas?7:4,dt));const st=t<0&&r.mode!=='attract',zi=st?k.rv*.022:.004,za=st&&k.rv>.05;
+ const br=k.slow>0; // abgewürgt: der Motor stottert, die Räder drehen durch, das Kart ruckelt im Rauch
+ k.rv=lerp(k.rv||0,br?.5+.5*Math.sin(clock()*21):gas&&!k.fin?1:0,damp(br?14:gas?7:4,dt));const st=t<0&&r.mode!=='attract',zi=br?.035:st?k.rv*.022:.004,za=br||st&&k.rv>.05;
  // Federung: Hüpfen streckt, Landen staucht
  if(k.oa&&!k.air)m.sv-=clamp(2.2+Math.abs(k.ovh||0)*.22,0,5.5);if(!k.oa&&k.air)m.sv+=2.4;k.oa=k.air;k.ovh=k.vh;const fd=Math.min(dt,.033);m.sv+=(-260*m.sq-17*m.sv)*fd;m.sq=clamp(m.sq+m.sv*fd,-.34,.3);
  // Jubel: nach einem Treffer kurz die Faust hoch, nach dem Ziel auf dem Podest dauernd
@@ -1253,7 +1255,7 @@ function look(k,dt){const r=race,m=k.m;if(k.frz>0&&k.v===0&&k.h>1)k.h-=0;
  m.g.rotation.x-=(m.pi=lerp(m.pi||0,k.glide?k.pitch||0:0,damp(8,dt)))*(k.pitch<0?.55:.38);m.go=lerp(m.go||0,k.glide?1:0,damp(12,dt));m.gl.visible=m.go>.03;m.gl.scale.set(Math.max(.01,m.go),1,1);if(k.glide)m.g.rotation.z+=k.steer*.3;m.an=lerp(m.an||0,k.anti?1:0,damp(9,dt));m.g.scale.set(1-m.sq*.45,1+m.sq,1-m.sq*.45);
  // Drehpunkt auf Sitzhöhe, sonst taucht das Kart beim Salto in die Strasse
  m.g.position.set(rnd(zi,-zi),0,0);if(tk){tmpC.set(0,.85,0).applyQuaternion(m.g.quaternion);m.g.position.x-=tmpC.x;m.g.position.y=.85-tmpC.y;m.g.position.z-=tmpC.z}m.g.position.y+=rnd(zi,0)+(k.off?Math.abs(Math.sin(k.dist*2.2))*.08:0)+jub*.45;
- for(const o of m.fl){const p=k.boostT>0||k.wind>0?1:za&&startGas(k.preGas)?.55:0;o.visible=p>0;if(p){const c=k.wind>0?'#fff27a':LC[k.bl||2];o.children[0].material.color.set(c);o.scale.set(rnd(1.25,.85),rnd(1.25,.85),p*rnd(1.7,.9)*clamp(k.boostT*3+(k.wind>0||za?1:0),.3,1.15))}}
+ for(const o of m.fl){const p=k.boostT>0||k.wind>0?1:za&&!br&&startGas(k.preGas)>=0?.3+.5*startGas(k.preGas):0;o.visible=p>0;if(p){const c=k.wind>0?'#fff27a':LC[k.bl||2];o.children[0].material.color.set(c);o.scale.set(rnd(1.25,.85),rnd(1.25,.85),p*rnd(1.7,.9)*clamp(k.boostT*3+(k.wind>0||za?1:0),.3,1.15))}}
  m.rot+=(k.v+(za?k.rv*26:0))*dt/.29;m.wh.forEach(w=>{w.children[0].rotation.x=m.rot*w.dreh;w.rotation.y=w.lenkt?-k.steer*.42+k.slip*.5:0;w.rotation.z=w.seite*m.an*1.15});const din=k.spin>0?Math.sin(clock()*22)*.35:0,sb=k===r.me&&inp.back;m.lk=lerp(m.lk||0,sb?2.6:-k.steer*.55+(k.drift?-k.drift*.22:0),damp(12,dt));m.hd.rotation.y=m.lk+din;const sw=k.local&&!k.fin?clamp((k.draft-.15)/(P.draft-.15)):0;m.cj=Math.max(0,(m.cj||0)-dt*4);m.hd.position.y=1.38+Math.sin(k.dist*1.4)*.012-m.sq*.3+Math.sin(m.cj*3.14)*.14+(za?rnd(.02,-.02)*k.rv:0);m.hd.rotation.x=sw*.16+(k.boostT>0?-.2:0)+(k.fin&&k.rank>3?.45:0)-jub*.25+(k.air&&k.jump&&!k.trick?-.15:0);m.hd.rotation.z=(sw?Math.sin(clock()*34)*.05*sw:0)-k.steer*.13+din*.6+(sieg?Math.sin(clock()*9)*.2:k.jb>0?-.16*hoch:0);if(k.shield>0){const w=1+Math.sin(clock()*5)*.04,e=k.shield<2&&Math.floor(k.shield*8)%2?.05:.2;m.sr.rotation.y=clock()*2.6;m.sr.position.y=.85+Math.sin(clock()*4)*.06;m.sr.visible=e>.1;m.sh.scale.set(1.5*w,1.35/w,1.7*w);m.sh.material.opacity=e}else m.sr.visible=false;m.sh.visible=k.shield>0;m.root.visible=!(k.inv>0&&k.spin<=0&&!k.ret&&Math.floor(k.inv*14)%2);
  // Gesicht, Schal und lose Teile, nur in der Nähe
  if(dt&&k.pos.distanceToSquared(cam.position)<3600){const z=k.spin>0||k.h<-2?'schreck':sieg||k.jb>0||k.trick>0||k.glide?'froh':k.fin&&k.rank>3?'traurig':k.drift||k.boostT>0?'wild':m.sq<-.12?'schreck':'';mimik(m.ge,z,clamp(sb?0:-k.steer+(k.drift?-k.drift*.4:0),-1,1),dt);
@@ -1263,7 +1265,8 @@ function look(k,dt){const r=race,m=k.m;if(k.frz>0&&k.v===0&&k.h>1)k.h-=0;
  if(!dt)return;const p=r.parts,near=k.pos.distanceToSquared(cam.position)<9000;
  if(near){const at=(x,y,z)=>tmpC.copy(k.pos).addScaledVector(tmpA,x).addScaledVector(k.up,y).addScaledVector(face,z);
   if(k.drift&&!k.air){const l=k.local?k.lvl():k.rl||0;for(const s of[-1,1]){const q=at(s*.68,.14,-.8);if(l)for(let i=0;i<4;i++)p.emit(q.x,q.y,q.z,rnd(3,-3)+k.fwd.x*k.v*.5,rnd(4.5,1),rnd(3,-3)+k.fwd.z*k.v*.5,rnd(.34,.16),.3+l*.08,i?LC[l]:'#ffffff',12);else if(Math.random()<.5)p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(1.5),rnd(1,-1),.35,.5,LC[0],-1)}if(l>(k.ol||0)){if(k===r.me)fx('lvl'+l);for(let i=0;i<22;i++){const a=i/22*6.28,q=at(Math.cos(a)*.9,.2,Math.sin(a)*.9-.4);p.emit(q.x,q.y,q.z,Math.cos(a)*5+k.fwd.x*k.v,rnd(4,2),Math.sin(a)*5+k.fwd.z*k.v,.34,.34,i%3?LC[l]:'#ffffff',9)}}k.ol=l}else{k.ol=0;if(!k.air&&Math.abs(k.slip)>.17&&k.v>9&&Math.random()<.5)for(const s of[-1,1]){const q=at(s*.68,.14,-.8);p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(1.5),rnd(1,-1),.35,.5,LC[0],-1)}} // Reifenstaub beim Rutschen
-  if(za&&Math.random()<.25+k.rv*.6)for(const s of[-1,1]){const q=at(s*.27,.44,-1.4),fr=k.preGas>-9&&k.preGas<=SG0;p.emit(q.x,q.y,q.z,-face.x*rnd(3,1)+rnd(.6,-.6),rnd(1.4,.3),-face.z*rnd(3,1)+rnd(.6,-.6),rnd(.8,.4),rnd(.6,.3),fr?'#4a4540':Math.random()<.5?'#ffffff':'#d8d2c4',-1.2);if(k.rv>.6&&Math.random()<.5){const w=at(s*.64,.08,-1);p.emit(w.x,w.y,w.z,rnd(1.4,-1.4),rnd(1.6,.4),rnd(1.4,-1.4),.6,.55,'#efeae0',-1)}}
+  if(za&&Math.random()<.25+k.rv*.6)for(const s of[-1,1]){const q=at(s*.27,.44,-1.4),fr=br||zuFrueh(k.preGas);p.emit(q.x,q.y,q.z,-face.x*rnd(3,1)+rnd(.6,-.6),rnd(1.4,.3),-face.z*rnd(3,1)+rnd(.6,-.6),rnd(.8,.4),rnd(.6,.3),fr?'#4a4540':Math.random()<.5?'#ffffff':'#d8d2c4',-1.2);if(k.rv>.6&&Math.random()<.5){const w=at(s*.64,.08,-1);p.emit(w.x,w.y,w.z,rnd(1.4,-1.4),rnd(1.6,.4),rnd(1.4,-1.4),.6,.55,'#efeae0',-1)}}
+  if(br)for(const s of[-1,1])for(let i=0;i<2;i++){const q=at(s*.66,.12,-.9);p.emit(q.x,q.y,q.z,-face.x*rnd(2.5,.5)+rnd(1.6,-1.6),rnd(2.6,.8),-face.z*rnd(2.5,.5)+rnd(1.6,-1.6),rnd(1.1,.6),rnd(1.3,.7),i?'#3b3733':'#b9b2a6',-1.4)}
   if(k.spin>0)for(let i=0;i<2;i++){const a=clock()*9+i*3.14,q=at(Math.cos(a)*.75,2.35,Math.sin(a)*.75);p.emit(q.x,q.y,q.z,k.fwd.x*k.v,0,k.fwd.z*k.v,.22,.3,'#ffc629')}
   if(k.trick>0&&k.trick<.55)for(const s of[-1,1]){tmpC.set(s*.9,.5,-.6).applyQuaternion(m.g.quaternion).applyQuaternion(m.root.quaternion).add(k.pos);p.emit(tmpC.x,tmpC.y,tmpC.z,k.fwd.x*k.v*.7,1,k.fwd.z*k.v*.7,.35,.32,s>0?'#ffc629':'#b8e04a')}
   if(!k.air&&k.h>-.5&&Math.abs(k.slip)>.22&&k.v>9){k.sl=(k.sl||0)+k.v*dt;if(k.sl>.8){const l=Math.min(3,k.sl)+.03;k.sl=0;for(const s of[-1,1])spur(k,at(s*.64,.05,-.7).addScaledVector(k.fwd,-l/2),k.fwd,k.up,l)}
@@ -1274,8 +1277,8 @@ function look(k,dt){const r=race,m=k.m;if(k.frz>0&&k.v===0&&k.h>1)k.h-=0;
    k.sw=(k.sw||0)+dt*(14+30*sw);while(k.sw>1){k.sw--;const s=Math.random()<.5?-1:1,q=at(s*rnd(.42,.25),rnd(2.05,1.5),rnd(.15,-.2));p.emit(q.x,q.y,q.z,k.fwd.x*k.v*.72+tmpA.x*s*rnd(2.6,1),k.fwd.y*k.v*.72+rnd(3.4,1.4),k.fwd.z*k.v*.72+tmpA.z*s*rnd(2.6,1),rnd(.6,.4),rnd(.36,.22),Math.random()<.3?'#ffffff':'#4cc4ff',11);
     if(Math.random()<.5){const w=at(s*rnd(1.6,1),rnd(1.7,.3),1.4);for(let i=0;i<4;i++)p.emit(w.x-face.x*i*.28,w.y-face.y*i*.28,w.z-face.z*i*.28,k.fwd.x*k.v*.35,k.fwd.y*k.v*.35,k.fwd.z*k.v*.35,.26,.15,'#f2fbff')}}}
   if(k.off&&k.v>7&&Math.random()<.6){const q=at(rnd(.6,-.6),.1,-.9);p.emit(q.x,q.y,q.z,rnd(1,-1),rnd(2.5,.5),rnd(1,-1),.5,.55,(k.ab&&r.w.fl?'#7a5534':r.w.th.ground2),2)}}
- if(k===r.me){if(k.wa&&!k.air&&!k.ev.includes('land')&&k.spin<=0)fx('landhop',.8);k.wa=k.air;if(k.h<-3&&!k.fs)fx('fall');k.fs=k.h<-3;if(!k.rs&&raceT()>=0){k.rs=1;if(k.boostT>0)fx('rocket')}}
- if(k.ev.length&&k.ev.includes('boost')){const e=k.ev.find(x=>x.startsWith('mt'));k.bl=e?+e[2]:2}
+ if(k===r.me){if(k.wa&&!k.air&&!k.ev.includes('land')&&k.spin<=0)fx('landhop',.8);k.wa=k.air;if(k.h<-3&&!k.fs)fx('fall');k.fs=k.h<-3;if(!k.rs&&raceT()>=0){k.rs=1;if(k.boostT>0)fx('rocket',.55+.15*(k.bl||2),.9+.05*(k.bl||2))}}
+ if(k.ev.length&&k.ev.includes('boost')){const e=k.ev.find(x=>x.startsWith('mt'));k.bl=e?+e[2]:k.rsl||2;k.rsl=0}
  for(const e of k.ev){if(e==='boost'&&k===r.me)r.kick=k.bl===3?1.1:k.bl===2?.85:.6;if(e==='pop'){p.burst(k.pos,22,['#ffc629','#fff8e6','#8fd4ff'],8,.34);}if(e!=='jump'||!k.glide)fx(e==='glide'?'jump':e==='spinboost'?'mt3':e,k===r.me?1:/hit|boost|mt|bonk|pop/.test(e)?nah(k.pos)*.6:0);
   if(e==='sturz'){for(const s of[-1,0,1])p.burst(tmpC.copy(k.pos).addScaledVector(k.up,2.6).addScaledVector(tmpA,s*1.4),9,[k.ch.k1,k.ch.k2,'#fff8e6'],6,.42,.8,3)}
   if(e==='hit'){p.burst(k.pos,18,['#ffffff','#ffd23d'],8);if(k===r.me){r.shake=.5;navigator.vibrate?.(120);rumble(1,.8,380)}}if(e==='wall'){p.burst(k.pos,8,'#fff3c9',5,.2,.35);if(k===r.me){r.shake=Math.max(r.shake,.22);rumble(.5,.3,120)}}if(e==='land'||e==='respawn')p.burst(k.pos,8,'#ffffff',3,.45,.4,1);if(e==='trick'||e==='spinboost')p.burst(k.pos,14,['#b8e04a','#ff7417','#fff8e6'],6,.28,.6,3);if(k===r.me&&(e==='boost'||e==='land'))rumble(.15,.5,e==='boost'?220:90);if(e==='jump'&&k===r.me)r.shake=Math.max(r.shake,.1)}k.ev.length=0}
@@ -1466,7 +1469,7 @@ function begin(cfg,mode){for(const k of['s','d','b','i','h'])touch[k]=k==='s'?0:
 /* ---------- Vorspann: laden, Kameraflug, Überspringen. Kamera und Vorladen stehen in vorspann.js ---------- */
 const imFlug=()=>!!race&&race.vor&&!race.weg&&race.mode!=='attract'&&raceT()<-STEH;
 function neuT0(t0,weg,c){c.t0=t0;if(race?.cfg===c){race.t0=t0;if(weg){race.weg=true;race.snap=true}}}
-const LTIPP=['Beim Absprung hüpfen gibt nach der Landung Schub.','Raketenstart: bei der 2 aufs Gas und halten.','Im Drift werden die Funken blau, orange und violett. Je länger, desto mehr Turbo.','Im Gleiter ziehst du nach hinten, um länger zu fliegen.','Halte ein Item hinten am Kart, dann fängt es ein Geschoss ab.','Jeder Räppler macht dich ein wenig schneller, bis maximal 10.','Dicht hinter anderen fährst du im Windschatten schneller.'];
+const LTIPP=['Beim Absprung hüpfen gibt nach der Landung Schub.','Raketenstart: genau bei der 2 aufs Gas und halten. Zu früh würgt den Motor ab.','Im Drift werden die Funken blau, orange und violett. Je länger, desto mehr Turbo.','Im Gleiter ziehst du nach hinten, um länger zu fliegen.','Halte ein Item hinten am Kart, dann fängt es ein Geschoss ab.','Jeder Räppler macht dich ein wenig schneller, bis maximal 10.','Dicht hinter anderen fährst du im Windschatten schneller.'];
 // Formen und Materialien, die erst im Rennen auftauchen
 const VORRAT=()=>{const m=(g,x)=>new THREE.Mesh(g,x),L=Object.values(PG).map(g=>m(g,kMat));L.push(m(PG.p,stMat),m(PG.p,gMat));for(const o of L)o.castShadow=true;const s=new THREE.InstancedMesh(spG,spurMat,1);s.setMatrixAt(0,new THREE.Matrix4());L.push(s);return L};
 // Ladebildschirm zeigen, gibt die Funktion für den Balken zurück
@@ -1826,7 +1829,7 @@ function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)
 let fest=false,start30;
 let manual=false;
 function draw(dt){advance(dt);if(!race)return;if(!paused)camera(dt);flugBild();const fl=imFlug();if(race.cfg.zeit&&!fl)GE.takt(race,raceT(),paused?0:dt);if(fl&&NB)return; // Splitscreen: den Flug zeichnet nur der erste Rahmen
- if(fl)FO.g.visible=TF.g.visible=false;else{fondue(paused?0:dt);tinte(paused?0:dt)}race.w.tick(paused?0:dt,clock(),(race.focus||race.karts[0]).pos);if(race.mode!=='attract'&&!$('hud').hidden&&!fl)hud();const k=race.me;snd.loops(k,!!k&&!fl&&!paused&&cur===null&&!k.fin,inp.gas,raceT()<0);OB.U.uT.value=clock()%3600;lichter();ren.render(race.w.sc,cam);if(stufe<1){const t=race.th||race.w.th;OB.leucht(...t.leucht||[t.night?.85:.5,t.night?.62:t.n==='Gletscher'?.95:.86])}}
+ if(fl)FO.g.visible=TF.g.visible=false;else{fondue(paused?0:dt);tinte(paused?0:dt)}race.w.tick(paused?0:dt,clock(),(race.focus||race.karts[0]).pos);if(race.mode!=='attract'&&!$('hud').hidden&&!fl)hud();const k=race.me;snd.loops(k,!!k&&!fl&&!paused&&cur===null&&!k.fin,k?.slow>0?Math.sin(clock()*21)>0:inp.gas,raceT()<0||k?.slow>0);OB.U.uT.value=clock()%3600;lichter();ren.render(race.w.sc,cam);if(stufe<1){const t=race.th||race.w.th;OB.leucht(...t.leucht||[t.night?.85:.5,t.night?.62:t.n==='Gletscher'?.95:.86])}}
 /* Turbo und Funken werfen Licht auf Strasse und Umgebung, nachts dazu Scheinwerfer */
 function lichter(){const k=race.focus||race.me||race.karts[0],l=k.drift&&!k.air?(k.local?k.lvl():k.rl||0):0,b=k.boostT>0||k.wind>0;cam.updateMatrixWorld();
  OB.licht(0,tmpC.copy(k.pos).addScaledVector(k.fwd,-1.7).addScaledVector(k.up,.7),cam,b?8:6,b?LC[k.bl||2]:LC[l],b?1.5+Math.random()*.4:l?1+Math.random()*.6:0);
