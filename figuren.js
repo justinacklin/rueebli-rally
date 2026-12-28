@@ -1,7 +1,7 @@
 /* Figuren: Köpfe, Gesichter, Oberkörper, Arme. Eigene Entwürfe, bitte keine Figuren aus anderen Spielen übernehmen.
    Köpfe werden modelliert statt zusammengesteckt: form() verschmilzt weiche Kugeln (Schädel, Wangen, Schnauze) zu einer glatten Haut.
    Alles gibt es in zwei Feinheiten: fein für die Nähe, grob für Karts weit vorne (fein(false, ...)). Zahlen in Metern, vorne ist +z. */
-import{DATEN,Helden}from'./helden.js?v=2';
+import{DATEN,Helden}from'./helden.js?v=3';
 export const ARTAUGE={karotte:'#4a8f2f',kuh:'#7a4a22',murmel:'#6b3d1c',bock:'#c08a2a',nebel:'#2b3f9c',baer:'#6a4020',fuchs:'#c07a1c',huhn:'#a85a1e',kaese:'#8a5a24',drache:'#e0a21c',igel:'#4a3222',robo:'#1f9fb8',oma:'#4a86b8',yeti:'#2f7fc4',schnecke:'#6a4a9c',pinguin:'#3a6fae'};
 const{sin,cos,PI,sqrt,exp,min,max,abs,pow,hypot,atan2,round,floor}=Math,TAU=PI*2,ss=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)},mi=(a,b,t)=>a+(b-a)*t;
 export default function Figuren({THREE,ART,MF,Bake,G0,GESICHT}){
