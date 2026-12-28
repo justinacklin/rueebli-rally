@@ -39,24 +39,28 @@ export function Stoffe(THREE,ren,fein=1024){
  const tex=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
 
  /* ---------- Gemeinsame Werte ---------- */
- const C=c=>new THREE.Color(c),U={uM:{value:tex},uA:{value:musterTextur(THREE,ren,fein)},uT:{value:0},uFein:{value:1},uNass:{value:0},uOben:{value:C('#3f9ede')},uRand:{value:C('#d9f1f5')},uBoden:{value:C('#79b63f')},uSonne:{value:C('#fff2d4')},uStadt:{value:0},
+ const C=c=>new THREE.Color(c),U={uM:{value:tex},uA:{value:musterTextur(THREE,ren,fein)},uT:{value:0},uFein:{value:1},uLagen:{value:12},uNass:{value:0},uOben:{value:C('#3f9ede')},uRand:{value:C('#d9f1f5')},uBoden:{value:C('#79b63f')},uSonne:{value:C('#fff2d4')},uStadt:{value:0},
   uTab:{value:[0,1,2].flatMap(k=>TAB.map(t=>new THREE.Vector4(...t.slice(k*4,k*4+4))))},uLP:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]},uLC:{value:[C(0),C(0)]}};
  const UMG=`uniform vec3 uOben,uRand,uBoden,uSonne;uniform float uStadt;
 vec3 umgebung(vec3 r){vec3 c=mix(uRand,uOben,smoothstep(.02,.7,r.y));c+=uSonne*.35*smoothstep(.3,.42,r.y)*smoothstep(.62,.5,r.y);c=mix(uBoden*.45,c,smoothstep(-.12,.06,r.y));
  float a=atan(r.z,r.x),h=exp(-abs(r.y-.04)*9.);return c+uStadt*h*(vec3(1.,.42,.72)*(.5+.5*sin(a*7.))+vec3(.2,.9,.85)*(.5+.5*sin(a*11.+2.))+vec3(1.,.75,.3)*(.5+.5*sin(a*17.+1.)))*.7;}`;
 
  /* ---------- Der Shader ---------- */
- const umbau=(sh,art)=>{Object.assign(sh.uniforms,U);const L=TAB.length,W=art==='wasser',S=art==='strasse';
-  sh.vertexShader=`attribute float mt;flat varying int vI;${S?'attribute vec3 rp;varying vec3 vR;':''}uniform float uT;uniform vec4 uTab[${L*3}];varying vec3 vO,vOn;varying vec4 vA,vB,vC;\n`+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ const umbau=(sh,art)=>{Object.assign(sh.uniforms,U);const L=TAB.length,W=art==='wasser',S=art==='strasse',P=art==='pelz';
+  sh.vertexShader=`attribute float mt;flat varying int vI;${S?'attribute vec3 rp;varying vec3 vR;':''}${P?'varying float vH;uniform float uLagen;':''}uniform float uT;uniform vec4 uTab[${L*3}];varying vec3 vO,vOn;varying vec4 vA,vB,vC;\n`+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  int mi=int(mt+.5);vI=mi;vA=uTab[mi];vB=uTab[mi+${L}];vC=uTab[mi+${L*2}];vO=position;vOn=normal;${S?'vR=rp;':''}
- ${S||W?'':`if(mi==${ART.laub}){float ph=0.;
+ ${P?`{float L=mi==6?max(0.,mt-6.)*2.5:0.,h=(float(gl_InstanceID)+1.)/uLagen;vH=L>.02?h:2.;transformed+=normal*h*L*.05+vec3(sin(uT*3.+position.y*9.)*.004,-.022,-.012)*h*h*L;}`:''}${S||W||P?'':`if(mi==${ART.laub}){float ph=0.;
  #ifdef USE_INSTANCING
   ph=instanceMatrix[3].x*.4+instanceMatrix[3].z*.3;
  #endif
   float w=max(0.,position.y)*.022;transformed.x+=(sin(uT*1.7+ph+position.y*.4)+.4*sin(uT*5.1+ph*2.+position.x*2.))*w;transformed.z+=cos(uT*1.3+ph)*w*.7;}`}`);
-  sh.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray uA;flat varying int vI;uniform sampler2D uM;uniform float uT,uFein,uNass;uniform vec4 uLP[2];uniform vec3 uLC[2];varying vec3 vO,vOn;varying vec4 vA,vB,vC;${S?'varying vec3 vR;':''}float nass,muster;vec2 dh;\n${UMG}\n`+sh.fragmentShader
+  sh.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray uA;flat varying int vI;uniform sampler2D uM;uniform float uT,uFein,uNass;uniform vec4 uLP[2];uniform vec3 uLC[2];varying vec3 vO,vOn;varying vec4 vA,vB,vC;${S?'varying vec3 vR;':''}${P?`varying float vH;uniform float uLagen;
+float zz(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}`:''}float nass,muster;vec2 dh;\n${UMG}\n`+sh.fragmentShader
   .replace('#include <color_fragment>',`#include <color_fragment>
  nass=0.;muster=.5;dh=vec2(0.);
+ ${P?`{ // Einzelne Haare: Punkte in einem Raster, die nach aussen dünner werden
+  if(vH>1.5)discard;vec3 n=abs(vOn);vec2 q=(n.y>n.x&&n.y>n.z?vO.xz:n.x>n.z?vO.zy:vO.xy)*82.,i=floor(q),f=fract(q)-.5;vec2 z=vec2(zz(i+7.),zz(i.yx+31.));float lang=.45+.55*zz(i+53.);f+=(z-.5)*.5;
+  float r=.62*(1.-vH/lang);if(r<=0.||dot(f,f)>r*r)discard;diffuseColor.rgb*=mix(.7,1.12,vH)*(.9+.2*z.x);}`:''}
  ${W?'':S?`{vec2 q=vR.xy*vB.x,dx=dFdx(q),dy=dFdy(q);vec4 t=textureGrad(uA,vec3(q,float(vI)),dx,dy);muster=t.b;vec4 g=texture2D(uM,vR.xy*vec2(.021,.013)+.37),g2=texture2D(uM,vR.xy*vec2(.11,.07));float weit=length(vViewPosition);
   float l=abs(vR.x)/max(1.,vR.z),fahr=smoothstep(.34,.0,abs(l-.36)),belag=step(.3,vB.w);
   // Aufgemalte Linien sind heller als der Belag und in den Vertiefungen abgerieben
