@@ -519,7 +519,7 @@ let stufe=0;const SCHATTEN=HANDY?[1536,1024,1024,768,512]:[2048,2048,1024,1024,5
 const NAHE=HANDY?[110,64,42,25,0]:SPAR?[110,90,70,50,30]:[324,225,144,90,50];
 function setStufe(n){stufe=n;pxr=Math.max(.6,pxr0*PXR[n]);size();OB.U.uFein.value=n<4?SPAR||n>1?1:2:0;const s=race?.w.sun;if(s){werfer();if(race.w.rand)race.w.rand.weit=WEIT[n];if(s.shadow.mapSize.x!==SCHATTEN[n]){s.shadow.mapSize.setScalar(SCHATTEN[n]);s.shadow.map?.dispose();s.shadow.map=null}}}
 // Wer Schatten wirft: auf den tiefsten Stufen nur noch Karts. Das Licht selbst bleibt an, sonst müssten mitten im Rennen alle Shader neu gebaut werden
-function werfer(){const K=new Set(race.karts.map(k=>k.m.root)),an=stufe<(HANDY?3:4),geh=o=>{if(K.has(o))return;if(o.isMesh){o.userData.wirft??=o.castShadow;o.castShadow=o.userData.wirft&&an}o.children.forEach(geh)};geh(race.w.sc)}
+function werfer(){const K=new Set(race.karts.map(k=>k.m.root)),an=stufe<(HANDY?2:4),geh=o=>{if(K.has(o))return;if(o.isMesh){o.userData.wirft??=o.castShadow;o.castShadow=o.userData.wirft&&an}o.children.forEach(geh)};geh(race.w.sc)}
 /* Grafikwahl aus den Einstellungen. Auf dem Handy misst messen() beim ersten Laden, welche Stufe das Gerät schafft */
 const FESTE={hoch:0,mittel:2,niedrig:4};let grafik=store.get('grafik','auto'),gemessen=false;
 const startStufe=()=>FESTE[grafik]??(HANDY?clamp(store.get('stufeauto',1)-1,1,4):0);
