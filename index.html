@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=132"></head><body>
+<link rel="stylesheet" href="stil.css?v=133"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -123,12 +123,12 @@
   <div><b>Handy</b>Gas ist automatisch. Links lenken, rechts driften und Item antippen.</div></div>
 </div></div>
 
-<div class="scr" id="pause" hidden><div class="tafel"><h2>Pause</h2><div class="note" id="pn"></div><button class="p" id="pc"><i data-s="weiter"></i>Weiterfahren</button><div class="drei"><button id="pr2"><i data-s="nochmals"></i>Nochmals</button><button id="pSet"><i data-s="zahnrad"></i>Einstellungen</button><button id="pq"><i data-s="zurueck"></i>Verlassen</button></div><div class="zwei2"><button class="wahl" data-ton="mAn"><i data-s="musik"></i><span></span></button><button class="wahl" data-ton="sAn"><i data-s="ton"></i><span></span></button></div></div></div>
+<div class="scr" id="pause" hidden><div class="tafel"><h2><img src="symbole/titel-pause.webp?v=1" alt="Pause" width="900" height="228"></h2><div class="note" id="pn"></div><button class="p" id="pc"><i data-s="los"></i>Weiterfahren</button><div class="drei"><button id="pr2"><i data-s="nochmals"></i>Nochmals</button><button id="pSet"><i data-s="zahnrad"></i>Einstellungen</button><button id="pq"><i data-s="verlassen"></i>Verlassen</button></div><div class="zwei2"><button class="wahl" data-ton="mAn"><i data-s="musik"></i><span></span></button><button class="wahl" data-ton="sAn"><i data-s="ton"></i><span></span></button></div></div></div>
 <div class="scr" id="res" hidden><div class="tafel"><div class="kopf"><i data-s="pokal"></i><h2 id="rt">Ziel</h2><div class="note" id="rs"></div></div><div id="rb"></div><div class="reihe"><button id="rq">Menü</button><button class="p" id="rn"><i data-s="nochmals"></i><span>Nochmals</span></button></div></div></div>
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=8"></script><script src="lieder/liste.js?v=8"></script><script src="sfx/liste.js?v=3"></script><script src="klang.js?v=11"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=9"></script><script src="lieder/liste.js?v=8"></script><script src="sfx/liste.js?v=3"></script><script src="klang.js?v=11"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=5';
@@ -149,7 +149,7 @@ import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=3';
 import{Sofa,SPIELER}from'./sofa.js?v=6';import{Menue}from'./menue.js?v=3';
-import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=2';
+import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=3';
 import{Geist}from'./geist.js?v=1';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
@@ -1506,7 +1506,7 @@ function gleitAlt(el){el._gl?.();const karten=()=>[...el.children].filter(x=>!x.
 function seiten(el,L,per,on,make,nach){const n=Math.ceil(L.length/per)||1;el._p=clamp(el._p??Math.floor(Math.max(0,on)/per),0,n-1);const pg=(d,s)=>{const b=document.createElement('button');b.className='rund blatt'+(d<0?' vor':'');b.innerHTML=Symbol64(s);b.setAttribute('aria-label',d<0?'Vorherige':'Weitere');b.onclick=()=>{const alt=gleitAlt(el);el._p=mod(el._p+d,n);seiten(el,L,per,on,make,nach);nach?.();alt(d)};return b};
  const a=L.slice(el._p*per,el._p*per+per).map((x,i)=>make(x,el._p*per+i));el.replaceChildren(...(n>1?[pg(-1,'weiter'),...a,pg(1,'weiter')]:a))}
 const shapes={};function shape(t){const k=JSON.stringify(t.pts);if(!shapes[k]){const C=new Track(t).C,xs=C.map(p=>p.x),zs=C.map(p=>p.z),x=Math.min(...xs),y=Math.min(...zs),w=Math.max(...xs)-x,h=Math.max(...zs)-y,s=100/Math.max(w/1.7,h),d='M'+C.filter((_,i)=>i%5===0).map(p=>((p.x-x-w/2)*s).toFixed(1)+' '+((p.z-y-h/2)*s).toFixed(1)).join('L')+'Z';shapes[k]=`<svg viewBox="-96 -60 192 120" fill="none" stroke-linejoin="round"><path d="${d}" stroke="#1c1917" stroke-width="15"/><path d="${d}" stroke="#fff8e6" stroke-width="7"/><circle r="7" fill="#ff7417" stroke="#1c1917" stroke-width="4"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle></svg>`}return shapes[k]}
-const bildVor={},VBILD=3,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
+const bildVor={},VBILD=4,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
 const bildVon=t=>(TRACKS.find(x=>x.id===t.id)||TRACKS.find(x=>x.theme===t.theme||WELT[x.theme]?.thema_alt===t.theme)||TRACKS[0]).id;
 // Grosses Bild für den Ladebildschirm, wird schon beim Wählen geholt
 const gross={},grossBild=t=>{const n=bildVon(t);return gross[n]||=Object.assign(new Image(),{src:`vorschau/gross/${n}.webp?v=${VBILD}`})};
@@ -1564,7 +1564,7 @@ function bildMalen(){let j;do j=bildL.shift();while(j&&(!j[0].isConnected||j[0].
 const bildKnopf=(name,ch,wagen,an,waehl)=>{const b=document.createElement('button'),im=document.createElement('img'),t=document.createElement('span');im.alt='';im.draggable=false;t.textContent=name;b.append(im,t);b.className='bk'+(an?' on':'');bildAn(im,ch,wagen);b.dataset.fx='ui_toggle';b._waehl=()=>{if(b.classList.contains('on'))return;for(const x of b.parentNode.children)x.classList.toggle('on',x===b);waehl()};b.onclick=b._waehl;return b};
 /* Der Weg zum Rennen: Tempo, Figur, Fahrzeug, dann Cup oder Strecke. pfad sagt, wohin es geht: cup, solo, lobby oder menu */
 let pfad='menu';
-function openGang(p){pfad=p;$('gList').replaceChildren(...TEMPO.map((t,i)=>{const b=menue.mk({w:'t'+i,t:t.n,i:t.t,s:tacho(i,t.f),schau:()=>{if(race?.mode==='attract')race.cls=t.v},f:()=>{$('cls').value=t.v;$('cls').dispatchEvent(new Event('change'));if(sofa.an)weiter();else openChars(p)}});b.classList.toggle('on',+$('cls').value===t.v);return b}));show('gang')}
+function openGang(p){pfad=p;$('gList').replaceChildren(...TEMPO.map((t,i)=>{const b=menue.mk({w:'t'+i,t:t.n,i:t.t,s:tacho(i),schau:()=>{if(race?.mode==='attract')race.cls=t.v},f:()=>{$('cls').value=t.v;$('cls').dispatchEvent(new Event('change'));if(sofa.an)weiter();else openChars(p)}});b.classList.toggle('on',+$('cls').value===t.v);return b}));show('gang')}
 const weiter=()=>pfad==='cup'?cupwahl(false):streckenwahl(false);
 function openChars(p){pfad=p;ed=myChar();$('cTabs').firstElementChild.onclick();$('cok').textContent=p==='menu'?'Weiter zum Fahrzeug':'Weiter';show('chars');fillChar();$('cList')._p=null;charList()}
 function charList(){const a=allChars();seiten($('cList'),a,20,a.findIndex(c=>gleich(c,ed)),c=>bildKnopf(c.n,cleanChar(c),false,gleich(c,ed),()=>{ed=cleanChar({...c,...teile(ed)});fillChar()}))}

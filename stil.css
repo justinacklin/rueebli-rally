@@ -430,3 +430,13 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-7px;b
 @media(prefers-reduced-motion:reduce){.hb i,.hm::before,.mk,.mk::after,.cup::after{animation:none!important}}
 
 .sf [data-g="-1"] svg,.vor svg{transform:scaleX(-1)}
+
+/* Pause: Schriftzug als Bild, Knöpfe wie im Menü mit Icon links */
+#pause{background:radial-gradient(ellipse at 50% 45%,#0a142866,#0a1428c0)}#pause .tafel{width:min(420px,100%);gap:12px;text-align:left}
+#pause h2{margin:0 auto 6px;line-height:0;text-align:center}#pause h2 img{width:min(340px,86%);height:auto;filter:drop-shadow(0 6px 9px #0a142899)}#pause .note{text-align:center}#pause .note:empty{display:none}
+#pause#pause :is(.p,.drei button){display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;justify-items:start;min-height:60px;padding:0 28px;font:italic 900 23px/1 "Exo 2",sans-serif;letter-spacing:.01em;color:#16233a;text-align:left}#pause#pause .p{min-height:66px;font-size:26px}
+#pause .drei{gap:12px}#pause button>i{display:grid;place-items:center;width:52px;height:46px}#pause button>i svg{width:46px;height:46px;filter:drop-shadow(0 2px 2px #0a142859)}#pause .p>i svg{width:50px;height:50px}#pause button:disabled{opacity:1;color:#5d6877}#pause button:disabled::after{background:#c3cad3!important}#pause button:disabled>i{opacity:.45}
+#pause .zwei2{gap:12px}#pause .wahl{display:grid;grid-template-columns:36px auto;gap:9px;justify-content:center;align-items:center;min-height:52px;border:3px solid #fff;border-radius:12px;font:italic 900 18px/1 "Exo 2",sans-serif;color:#16233a;box-shadow:0 3px 7px #0a142866}#pause .wahl>i{width:36px;height:36px}#pause .wahl>i svg{width:36px;height:36px}#pause .wahl:not(.on){opacity:1;background:#9aa5b3;border-color:#d5dbe2;color:#26313f}#pause .wahl:not(.on)>i{filter:grayscale(1);opacity:.6}
+.low #pause .tafel{width:min(400px,100%);gap:6px}.low #pause .drei{gap:6px}.low #pause h2{margin-bottom:0}.low #pause h2 img{width:190px}.low #pause#pause :is(.p,.drei button){min-height:42px;font-size:18px;grid-template-columns:40px 1fr}.low #pause#pause .p{min-height:46px;font-size:20px}.low #pause button>i{width:40px;height:34px}.low #pause button>i svg{width:34px;height:34px}.low #pause .wahl{min-height:40px;font-size:15px}.low #pause .wahl>i svg{width:28px;height:28px}
+/* Titel im Resultat wie das Logo */
+#res .kopf h2{font:italic 900 34px/1.05 "Exo 2",sans-serif;color:#fff!important;-webkit-text-stroke:.2em #1c3585;paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 3px 0 #ff9d00) drop-shadow(0 4px 5px #0a142880)}.low #res .kopf h2{font-size:24px}
