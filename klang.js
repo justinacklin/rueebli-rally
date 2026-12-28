@@ -56,8 +56,9 @@ async function lied(S){
 
 /* ---------- Aufnahme laden ----------
    Das Lied läuft einmal von vorne und dann in der Schleife weiter. Anfang und Länge der Schleife stehen in LIEDER, die Naht ist in der Datei schon überblendet */
-async function aufnahme(a,n){const L=window.LIEDER?.[n];if(!L)return null;const ab=new AbortController(),t=setTimeout(()=>ab.abort(),12000);
- try{const r=await fetch('lieder/'+n+'.mp3?v='+L[2],{signal:ab.signal});if(!r.ok)throw Error(r.status);const b=await a.decodeAudioData(await r.arrayBuffer());b.schleife=[L[0],L[0]+L[1]];return b}catch(e){console.warn('Aufnahme fehlt, Lied wird berechnet:',n,e);return null}finally{clearTimeout(t)}}
+let fanfare=null; // gilt für alle Strecken, darum nur einmal laden
+async function aufnahme(a,n){const auf=n.startsWith('auf_');if(auf){if(fanfare)return fanfare;n='fanfare'}const L=window.LIEDER?.[n];if(!L)return null;const ab=new AbortController(),t=setTimeout(()=>ab.abort(),12000);
+ try{const r=await fetch('lieder/'+n+'.mp3?v='+L[2],{signal:ab.signal});if(!r.ok)throw Error(r.status);const b=await a.decodeAudioData(await r.arrayBuffer());if(auf)fanfare=b;else b.schleife=[L[0],L[0]+L[1]];return b}catch(e){console.warn('Aufnahme fehlt, Lied wird berechnet:',n,e);return null}finally{clearTimeout(t)}}
 
 return store=>({ac:null,geteilt:null,
  // Splitscreen: beide Rahmen spielen über den Tonausgang und die Lieder der Hauptseite, je etwas nach links und rechts
