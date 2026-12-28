@@ -11,8 +11,10 @@ Alle Aufnahmen sind gemeinfrei (Creative Commons Zero, CC0 1.0). Eine Nennung is
 | trick2.mp3 | Micro Pack - Organic Wooshes/Combo 2.wav | Sammlung github.com/lavenderdotpet/CC0-Public-Domain-Sounds |
 | land1.mp3 | [car_door_close.wav](https://freesound.org/s/369051/) | AndrewAlexander, Freesound |
 | land2.mp3 | [Car Door Opening and Closing](https://freesound.org/s/170575/) | agnelowayne, Freesound |
-| sausen.mp3 | sfx/big-whoosh-swipe.wav | Soundza, github.com/soundza/soundkit |
-| boost.mp3, mt1.mp3 bis mt3.mp3 | Eigener Klang für Rüebli Rally: berechnete Turbine und Luftstoss, dazu [Short-Fireball-Woosh.flac](https://freesound.org/s/267887/) und [Fire Flame Burner](https://freesound.org/s/176724/) | wjl und weitere, Freesound |
+| boost.mp3 | sfx/big-whoosh-swipe.wav | Soundza, github.com/soundza/soundkit |
+| mt1.mp3 | [Flames 1](https://freesound.org/s/182120/) | shastrocks, Freesound |
+| mt2.mp3 | [23 FIACCOLA PASS.aiff](https://freesound.org/s/124372/) | lollosound, Freesound |
+| mt3.mp3 | [Short-Fireball-Woosh.flac](https://freesound.org/s/267887/) | wjl, Freesound |
 | lvl1.mp3 | [sparkler_fuse_nm.wav](https://freesound.org/s/316682/) | theneedle.tv, Freesound |
 | lvl2.mp3 | [sparkler_fuse_nm.wav](https://freesound.org/s/316682/) | theneedle.tv, Freesound |
 | lvl3.mp3 | [sparkler_fuse_nm.wav](https://freesound.org/s/316682/) | theneedle.tv, Freesound |

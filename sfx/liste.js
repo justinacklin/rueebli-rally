@@ -1,17 +1,16 @@
-/* Echte Aufnahmen für die Soundeffekte, alle gemeinfrei (CC0), boost und mt1 bis mt3 selbst gebaut, Herkunft in QUELLEN.md.
+/* Echte Aufnahmen für die Soundeffekte, alle gemeinfrei (CC0), Herkunft in QUELLEN.md.
    Name: [Anzahl Aufnahmen, Lautstärke, zufällige Tonhöhe (sonst .06), bei Schleifen (lauf_) die Länge in Sekunden].
    Bei mehreren Aufnahmen heissen die Dateien name1.mp3, name2.mp3. SFXV erhöhen, wenn sich eine Datei ändert */
-window.SFXV=2;
+window.SFXV=3;
 window.SFX={
 landhop:[2,0.19],
 jump:[1,0.836],
 trick:[2,0.738],
 land:[2,0.476],
-sausen:[1,0.639],
-boost:[1,0.421,.03],
-mt1:[1,0.264,.03],
-mt2:[1,0.352,.03],
-mt3:[1,0.454,.03],
+boost:[1,0.639],
+mt1:[1,0.251],
+mt2:[1,0.559],
+mt3:[1,0.846],
 lvl1:[1,0.939],
 lvl2:[1,0.867],
 lvl3:[1,0.802],
