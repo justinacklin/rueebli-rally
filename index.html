@@ -147,8 +147,9 @@ import eis2 from'./welten/eis2.js?v=4';
 import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=3';
-import{Sofa,SPIELER}from'./sofa.js?v=6';import{Menue}from'./menue.js?v=1';
+import{Sofa,SPIELER}from'./sofa.js?v=6';import{Menue}from'./menue.js?v=2';
 import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=1';
+import{Geist}from'./geist.js?v=1';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
@@ -965,13 +966,15 @@ const VS=Vorspann({THREE,ren,cam});
 let race=null,sofa=null;const net={role:null,off:0};
 const clock=()=>performance.now()/1000+net.off;
 const wrapD=(a,n)=>{a=mod(a,n);return a>n/2?a-n:a};
+const bestId=r=>(r.cfg.zeit?'z_':'')+r.cfg.track.id+'_'+r.laps+'_'+r.cls;
+const GE=Geist({THREE,Kart,kartModel,look,store,cleanChar,cam,fmt:t=>fmt(t),weg:k=>{try{localStorage.removeItem('rr_'+k)}catch{}}});
 function startRace(cfg,mode){
  if(race)race.w.dispose();
  const tr=new Track(cfg.track),w=buildWorld(tr),r=race={cfg,mode,tr,w,laps:cfg.laps,cls:cfg.cls,t0:cfg.t0??clock()+4.2,karts:[],projs:[],loose:[],pid:0,me:null,send:0,cd:9,dir:{t:0,k:null,m:0},over:false,parts:w.parts,shake:0,vor:!!cfg.vor};
  cfg.grid.forEach((g,i)=>{const k=new Kart({...g,ch:cleanChar(g.ch)});k.local=mode!=='net'||g.owner===net.id;k.human=!g.bot;k.place(tr,-(4+Math.floor(i/3)*3.4+(i%3)*1),(i%3-1)*4.7);k.dist=-(tr.n-k.u);k.pace=g.bot?lerp(.93,1,k.skill):1;
   k.m=kartModel(k.ch,false,[]);w.sc.add(k.m.root,k.m.blob);if(k.human&&mode==='net'){k.tag=tag(k.name);w.sc.add(k.tag)}r.karts.push(k)});
  r.me=mode==='attract'||cfg.watch?null:r.karts.find(k=>k.local&&k.human)||null;r.camF=(r.me||r.karts[0]).fwd.clone();r.camU=V(0,1,0);r.camP=V();r.snap=true;r.map=null;
- if(cfg.zeit&&r.me){r.me.item='E';for(const b of tr.boxes)b.t=1e9} // Zeitfahren: keine Kisten, dafür drei Pilze
+ if(cfg.zeit&&r.me){r.me.item='E';for(const b of tr.boxes)b.t=1e9;GE.start(r,bestId(r))} // Zeitfahren: keine Kisten, dafür drei Pilze und der Geist der Bestzeit
  r.karts.forEach(k=>look(k,0));return r}
 function tag(s){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.font='800 32px Nunito,sans-serif';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#12633a';x.strokeText(s,128,40);x.fillStyle='#fff8e6';x.fillText(s,128,40);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));o.scale.set(3.6,.8,1);return o}
 const emitEv=o=>{if(race?.mode==='net')netSend({m:'ev',e:o})};
@@ -1524,7 +1527,7 @@ function quit(){if(sofa?.lauf)return sofa.beenden();paused=0;gp=null;const c=rac
 function onFinish(){fx('finish');const r=race,k=r.me;ring(k.pos,k.up,'#b8e04a');for(let i=0;i<120;i++)r.parts.emit(k.pos.x+rnd(7,-7),k.pos.y+rnd(9,3),k.pos.z+rnd(7,-7),k.fwd.x*rnd(16,4),rnd(3,-1),k.fwd.z*rnd(16,4),rnd(2.6,1.4),.3,LUFT.chilbi[i%5],3);setTimeout(()=>{if(race===r&&k.rank<4)fx(k.rank===1?'win':'podium')},900);race.showRes=raceT()+3.2}
 const fmt=t=>{const m=Math.floor(t/60);return m+':'+(t%60).toFixed(2).padStart(5,'0')};
 function drawRes(){const r=race;if(gp?.stand)return;$('rq').textContent=gp?'Cup beenden':'Menü';$('rt').textContent=r.me?.fin?(r.cfg.zeit?'Deine Zeit':r.me.rank===1?'Gewonnen!':r.me.rank+'. Platz'):'Resultat';const H=r.order.map((k,i)=>`<div class="r${i+1}${k===r.me?' me':''}"><b>${i+1}</b><span>${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}${gp?` <u>+${PUNKTE[i]}</u>`:''}</em></div>`).join('');if(r.rh!==H){$('rb').className=r.rh?'':'rein';r.rh=H;$('rb').innerHTML=H}
- const best=store.get('best',{}),id=(r.cfg.zeit?'z_':'')+r.cfg.track.id+'_'+r.laps+'_'+r.cls;if(r.mode==='solo'&&r.me?.fin&&!r.saved){r.saved=true;if(!best[id]||r.me.fin<best[id]){best[id]=r.me.fin;store.set('best',best);r.nb=true;fx('record')}}$('rs').textContent=r.mode==='solo'?(r.nb?'Neue Bestzeit!':'Deine Bestzeit: '+fmt(best[id]||0)):'';{const L=r.mode==='net'?r.karts.filter(k=>k.human&&!k.bot&&!k.fin&&k!==r.me):[],host=net.role==='host',wart=host&&L.length>0; // der Raumersteller wartet auf die anderen, nach 30 Sekunden darf er abschliessen
+ const best=store.get('best',{}),id=bestId(r);if(r.mode==='solo'&&r.me?.fin&&!r.saved){r.saved=true;if(!best[id]||r.me.fin<best[id]){best[id]=r.me.fin;store.set('best',best);r.nb=true;fx('record')}if(r.cfg.zeit)GE.merke(r,id)}$('rs').textContent=r.mode==='solo'?(r.nb?'Neue Bestzeit!':'Deine Bestzeit: '+fmt(best[id]||0)):'';{const L=r.mode==='net'?r.karts.filter(k=>k.human&&!k.bot&&!k.fin&&k!==r.me):[],host=net.role==='host',wart=host&&L.length>0; // der Raumersteller wartet auf die anderen, nach 30 Sekunden darf er abschliessen
   if(L.length)$('rs').textContent=L.length>2?L.length+' fahren noch':L.map(k=>k.name).join(' und ')+(L.length>1?' fahren noch':' fährt noch');$('rn').disabled=wart&&raceT()<(r.me?.fin||0)+30;$('rn').lastElementChild.textContent=r.mode==='net'?(wart?$('rn').disabled?'Warte auf die anderen':'Rennen beenden':'Zum Raum'):gp?'Weiter':'Nochmals'}$('rq').hidden=r.mode==='net'}
 
 function lobby(){show('lobby');$('rc').textContent=net.code;$('lh').hidden=net.role!=='host';if(net.role==='host')pushLobby();else drawLobby()}
@@ -1697,6 +1700,7 @@ function hud(){{const b=$('blitz');if(race.blitz){race.blitz=0;b.classList.remov
  S.classList.toggle('gas',t<0&&inp.gas);if(t<0){if(cd<=3&&r.cd!==cd){gate(cd);set('msg','')}}else if(t<1.2){if(r.cd!==0){gate(0);set('sub','')}if(t>.7)S.classList.add('weg')}else{S.hidden=true;if(k&&!k.fin){const w=!k.ab&&k.fwd.dot(r.tr.T[Math.floor(k.u)%r.tr.n])<-.3&&k.v>4;if(w&&t-(r.wT??-9)>1.6){r.wT=t;fx('wrongway')}r.wW=w;set('msg','');
   const L=Math.floor(k.dist/r.tr.n)+1;if(L>(r.lp||1)){r.lp=L;if(L===r.laps){r.ll=1;r.lt=t;snd.duck(1.2);fx('lastlap')}else if(L<r.laps)fx('lap')}{const z=k.item&&t-(r.hintT??-9)<5;set('sub',t-(r.glT??-9)<4?r.gl:z?r.hint:t-(r.rufT??-9)<3?r.ruf:'')}}else{set('msg',k?.fin&&t-k.fin<3?'Ziel!':'');if(k)set('sub','')}}
  mx.clearRect(0,0,312,312);mx.lineJoin='round';for(const[w,c]of[[20,'#1c1917'],[11,'#fff8e6']]){mx.lineWidth=w;mx.strokeStyle=c;mx.beginPath();r.tr.C.forEach((p,i)=>i%3||mx.lineTo(p.x*mapB.s+mapB.x,p.z*mapB.s+mapB.y));mx.closePath();mx.stroke()}
+ if(r.geist&&!r.geist.k.fort){const o=r.geist.k;mx.fillStyle='rgba(255,255,255,.75)';mx.strokeStyle='#5a6472';mx.lineWidth=4;mx.beginPath();mx.arc(o.pos.x*mapB.s+mapB.x,o.pos.z*mapB.s+mapB.y,8,0,7);mx.fill();mx.stroke()}
  for(const o of[...r.order].reverse()){mx.fillStyle=o.ch.k1;mx.strokeStyle=o===f?'#ff7417':'#1c1917';mx.lineWidth=o===f?6:4;mx.beginPath();mx.arc(o.pos.x*mapB.s+mapB.x,o.pos.z*mapB.s+mapB.y,o===f?12:8,0,7);mx.fill();mx.stroke()}
  if(k?.fin&&!S2&&r.showRes&&t>r.showRes&&cur===null){r.showRes=0;show('res')}if(cur==='res'&&(r.rt=(r.rt||0)+1)%15===1)drawRes();award()}
 
@@ -1801,9 +1805,11 @@ function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)
  if(cur==='gang'){const h=document.body.classList.contains('hoch');cam.setViewOffset(VW(),VH(),h?0:-VW()*.25,h?VH()*.24:VH()*.03,VW(),VH())}
  draw(dt);
  // Auflösung automatisch senken, wenn es ruckelt
- acc+=raw;if(++cnt===90){const a=acc/90;cnt=0;acc=0;if(a>.0205&&a<.5&&stufe<4)setStufe(stufe+1)}}
+ acc+=raw;if(++cnt===90){const a=acc/90;cnt=0;acc=0;const f30=a>.0325&&a<.0345;if(a>.0205&&a<.5&&stufe<4&&!(fest&&f30)){start30=f30?start30??stufe:null;setStufe(stufe+1)}else if(stufe===4&&f30&&start30!=null&&!fest){fest=true;setStufe(start30)}}}
+// Stromsparmodus: das Gerät zeigt fest 30 Bilder. Hat das Senken bis ganz unten gar nichts gebracht, kommt die schöne Grafik zurück
+let fest=false,start30;
 let manual=false;
-function draw(dt){advance(dt);if(!race)return;if(!paused)camera(dt);flugBild();const fl=imFlug();if(fl&&NB)return; // Splitscreen: den Flug zeichnet nur der erste Rahmen
+function draw(dt){advance(dt);if(!race)return;if(!paused)camera(dt);flugBild();const fl=imFlug();if(race.cfg.zeit&&!fl)GE.takt(race,raceT(),paused?0:dt);if(fl&&NB)return; // Splitscreen: den Flug zeichnet nur der erste Rahmen
  if(fl)FO.g.visible=TF.g.visible=false;else{fondue(paused?0:dt);tinte(paused?0:dt)}race.w.tick(paused?0:dt,clock(),(race.focus||race.karts[0]).pos);if(race.mode!=='attract'&&!$('hud').hidden&&!fl)hud();const k=race.me;snd.loops(k,!!k&&!fl&&!paused&&cur===null&&!k.fin,inp.gas,raceT()<0);OB.U.uT.value=clock()%3600;lichter();ren.render(race.w.sc,cam);if(stufe<1){const t=race.th||race.w.th;OB.leucht(...t.leucht||[t.night?.85:.5,t.night?.62:t.n==='Gletscher'?.95:.86])}}
 /* Turbo und Funken werfen Licht auf Strasse und Umgebung, nachts dazu Scheinwerfer */
 function lichter(){const k=race.focus||race.me||race.karts[0],l=k.drift&&!k.air?(k.local?k.lvl():k.rl||0):0,b=k.boostT>0||k.wind>0;cam.updateMatrixWorld();

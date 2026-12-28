@@ -43,7 +43,7 @@ function knopf(b,f){b.onclick=e=>{const u=e.target.closest?.('u[data-n]');if(u)a
 const mk=(o,b)=>{const e=document.createElement('button');e.className='mk';e.dataset.w=o.w;e.dataset.i=o.i;if(b)e.dataset.b=b;e.innerHTML=`<i>${o.s}</i><span>${o.t}</span>`;e._schau=o.schau;knopf(e,o.f);return e};
 /* Untermenü: a ist einzel oder mehr */
 function modus(a){art=a;const L=[{w:'cup',t:'Cup fahren',s:D.symbol('pokal'),i:'Vier Rennen hintereinander. Die Punkte zählen, am Schluss wartet der Pokal.',f:()=>D.gang('cup')},
-  a==='einzel'&&{w:'zeit',t:'Zeitfahren',s:D.symbol('stoppuhr'),i:'Allein auf der Strecke mit drei Pilzen. Knack deine Bestzeit.',f:()=>D.gang('zeit')},
+  a==='einzel'&&{w:'zeit',t:'Zeitfahren',s:D.symbol('stoppuhr'),i:'Allein auf der Strecke mit drei Pilzen. Knack deine Bestzeit gegen deinen eigenen Geist.',f:()=>D.gang('zeit')},
   {w:'solo',t:'Einzelrennen',s:D.symbol('fahne'),i:'Eine Strecke nach Wahl, Runden und Gegner stellst du selber ein.',f:()=>D.gang('solo')}].filter(Boolean);
  $('mKopf').innerHTML=a==='einzel'?'Einzelspieler <u>1P</u>':`Mehrspieler <u>${zahl}P</u>`;$('mList').replaceChildren(...L.map(o=>mk(o,a==='einzel'?'einzel':'mehr')));D.show('modus')}
 
