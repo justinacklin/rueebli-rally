@@ -3,10 +3,10 @@
 <title>Kario Kart 8</title>
 <meta name="claude:search" content="Kario Kart 8 ist ein buntes 3D Kart Rennspiel im Browser mit Drift, Mini Turbo, Windschatten, Sprüngen und Items. Man fährt gegen Bots oder online mit Freunden, baut eigene Strecken und Figuren und stellt die Fahrphysik mit Reglern ein. Arcade Racer, Fun Racer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#12633a">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
-<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Barlow:wght@600;700;800&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=21"></head><body>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stil.css?v=121"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -21,9 +21,9 @@
 <div id="leg" hidden></div>
 <div id="toast" hidden></div>
 
-<div class="scr" id="titel" hidden><h1 class="logo"><b>Kario</b> <br>Kart 8</h1><div class="tfuss"><span></span><div class="lbalken"><i></i></div></div><button data-fx="ui_ok" aria-label="Zum Hauptmenü"></button></div>
+<div class="scr" id="titel" hidden><h1 class="logo"><b>Kario</b><i>Kart</i><u>8</u></h1><div class="tfuss"><span></span><div class="lbalken"><i></i></div></div><button data-fx="ui_ok" aria-label="Zum Hauptmenü"></button></div>
 <div class="scr" id="menu"><div class="links">
- <h1 class="logo"><b>Kario</b> <br>Kart 8</h1>
+ <h1 class="logo"><b>Kario</b><i>Kart</i><u>8</u></h1>
  <button class="p" id="bCup"><i data-s="pokal"></i>Cup fahren</button>
  <button id="bSolo"><i data-s="solo"></i>Einzelrennen</button>
  <button id="bNet"><i data-s="freunde"></i>Mit Freunden</button>
@@ -799,8 +799,8 @@ function buildWorld(tr){
  const pl=[];for(let i=0;i<n&&!orb;i+=9)if(!tr.gap[i]&&!hs?.innen(tr.C[i].x,tr.C[i].z)&&tr.N[i].y>.6&&(!WL?.pfeiler||WL.pfeiler(tr.C[i],i/n))){const c=tr.C[i],g=height(c.x,c.z);if(c.y-g>3.5){let ok=true;for(let j=0;j<n;j+=2){const D=Math.min(mod(i-j,n),mod(j-i,n));if(D>14&&Math.hypot(tr.C[j].x-c.x,tr.C[j].z-c.z)<tr.W[j]+tr.S[j]+3&&tr.C[j].y<c.y)ok=false}if(ok)pl.push([c,g])}}
  if(pl.length){const im=new THREE.InstancedMesh(G.cyl8,new THREE.MeshLambertMaterial({color:WL?.pfeilfarbe||(th.night?0x4c5488:0xb9c2cc)}),pl.length);pl.forEach(([c,g],i)=>{const h=c.y-g-1;im.setMatrixAt(i,new THREE.Matrix4().compose(V(c.x,g+h/2-.4,c.z),new THREE.Quaternion(),V(1.2,h,1.2)))});im.frustumCulled=false;sc.add(im)}
  // Startbogen
- {const f=tr.frame(0,newF()),g=new THREE.Group(),b=new Bake(),w=f.w+f.sh+1;for(const s of[-1,1])b.add(G.cone,'#ff7417',s*w,3.6,0,1,10,1,Math.PI).add(G.sph,'#ff7417',s*w,8.6,0,1,.6,1).add(G.cone6,'#3f9c35',s*w,10.3,0,.5,3,.5);b.add(G.box,'#12633a',0,8,0,w*2,2.2,.5);g.add(new THREE.Mesh(b.geo(),vMat));
-  const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');x.fillStyle='#12633a';x.fillRect(0,0,1024,128);x.fillStyle='#fff8e6';x.font='76px "Bowlby One",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('KARIO KART 8',512,70);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ {const f=tr.frame(0,newF()),g=new THREE.Group(),b=new Bake(),w=f.w+f.sh+1;for(const s of[-1,1])b.add(G.cone,'#ff7417',s*w,3.6,0,1,10,1,Math.PI).add(G.sph,'#ff7417',s*w,8.6,0,1,.6,1).add(G.cone6,'#3f9c35',s*w,10.3,0,.5,3,.5);b.add(G.box,'#1557d0',0,8,0,w*2,2.2,.5);g.add(new THREE.Mesh(b.geo(),vMat));
+  const c=document.createElement('canvas');c.width=1024;c.height=128;const x=c.getContext('2d');x.fillStyle='#1557d0';x.fillRect(0,0,1024,128);x.fillStyle='#ffffff';x.font='italic 900 84px "Exo 2",Impact,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('KARIO KART 8',512,70);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
   for(const s of[1,-1]){const m=new THREE.Mesh(new THREE.PlaneGeometry(w*1.7,2.1),new THREE.MeshBasicMaterial({map:t}));m.position.set(0,8,s*.27);if(s<0)m.rotation.y=Math.PI;g.add(m)}
   g.matrixAutoUpdate=false;g.matrix.makeBasis(f.B,f.N,f.T.clone().negate()).setPosition(f.c);sc.add(g)}
  // Turbofelder, Kisten, Räppler
@@ -961,7 +961,7 @@ function startRace(cfg,mode){
   k.m=kartModel(k.ch);w.sc.add(k.m.root,k.m.blob);if(k.human&&mode==='net'){k.tag=tag(k.name);w.sc.add(k.tag)}r.karts.push(k)});
  r.me=mode==='attract'||cfg.watch?null:r.karts.find(k=>k.local&&k.human)||null;r.camF=(r.me||r.karts[0]).fwd.clone();r.camU=V(0,1,0);r.camP=V();r.snap=true;r.map=null;
  r.karts.forEach(k=>look(k,0));return r}
-function tag(s){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.font='800 32px Barlow,sans-serif';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#12633a';x.strokeText(s,128,40);x.fillStyle='#fff8e6';x.fillText(s,128,40);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));o.scale.set(3.6,.8,1);return o}
+function tag(s){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.font='800 32px Nunito,sans-serif';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#12633a';x.strokeText(s,128,40);x.fillStyle='#fff8e6';x.fillText(s,128,40);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));o.scale.set(3.6,.8,1);return o}
 const emitEv=o=>{if(race?.mode==='net')netSend({m:'ev',e:o})};
 function addProj(p,r=race){if(r.projs.length>60||!'prsobfw'.includes(p.k)||!PG[p.k])return;if(p.k==='b'&&r.selten)r.selten.b=raceT()+RAR.b[1];
  // Der grüne Panzer fährt frei in der Welt: vl ist sein Winkel zur Strasse
@@ -1303,14 +1303,14 @@ const FO=(()=>{const g=new THREE.Group(),kipp=new THREE.Group(),b=new Bake(),R='
  return{g,kipp,augen,mund,gabeln,rec,feuer,brett,tafel,faden,cv,tx}})();
 const foP=V(),foZ=V(),foQ=new THREE.Quaternion(),foI=new THREE.Quaternion();
 /* Schild malen: s = {k:Art, n:Zahl, v:von} */
-function foSchild(s){const c=FO.cv.getContext('2d'),W=512,H=320,[bg,fg]={last:['#ff7417','#fff8e6'],los:['#b8e04a','#1c1917'],um:['#d93829','#fff8e6'],ziel:[s.n===1?'#ffc629':'#12633a',s.n===1?'#1c1917':'#fff8e6']}[s.k]||['#fff8e6','#1c1917'];
+function foSchild(s){const c=FO.cv.getContext('2d'),W=512,H=320,[bg,fg]={last:['#ff7417','#fff8e6'],los:['#ffd426','#1c1917'],um:['#d93829','#fff8e6'],ziel:[s.n===1?'#ffc629':'#1557d0',s.n===1?'#1c1917':'#fff8e6']}[s.k]||['#fff8e6','#1c1917'];
  c.fillStyle='#a8713f';c.fillRect(0,0,W,H);c.lineWidth=10;c.strokeStyle='#1c1917';c.fillStyle=bg;c.beginPath();c.roundRect(14,14,W-28,H-28,34);c.fill();c.stroke();
- const T=(t,y,px,col=fg)=>{c.font=`400 ${px}px "Bowlby One",Impact,sans-serif`;const w=c.measureText(t).width;if(w>W-70)c.font=`400 ${px*(W-70)/w}px "Bowlby One",Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(t,W/2,y)};
+ const T=(t,y,px,col=fg)=>{c.font=`italic 900 ${px}px "Exo 2",Impact,sans-serif`;const w=c.measureText(t).width;if(w>W-70)c.font=`italic 900 ${px*(W-70)/w}px "Exo 2",Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle=col;c.fillText(t,W/2,y)};
  // Ein Rüebli pro Runde, gefahrene und laufende sind orange
  const rueebli=(y,voll,leer)=>{const n=s.v,g=Math.min(56,430/n);for(let i=0;i<n;i++){const x=W/2+(i-(n-1)/2)*g,an=i<s.n;c.save();c.translate(x,y);c.scale(g/56,g/56);c.lineWidth=5;c.fillStyle=an?'#4caf3a':leer;for(const a of[-.5,0,.5]){c.save();c.translate(0,-18);c.rotate(a);c.beginPath();c.ellipse(0,-11,5,13,0,0,7);c.fill();c.restore()}c.fillStyle=an?voll:leer;c.beginPath();c.moveTo(-17,-14);c.quadraticCurveTo(0,-27,17,-14);c.lineTo(3,32);c.quadraticCurveTo(0,37,-3,32);c.closePath();c.fill();if(an){c.strokeStyle='#1c1917';c.stroke()}c.restore()}};
- if(s.k==='runde'){T(s.t||'Runde',62,56);T(s.n+' von '+s.v,150,92,'#12633a');rueebli(252,'#ff7417','#d9caa4')}
+ if(s.k==='runde'){T(s.t||'Runde',62,56);T(s.n+' von '+s.v,150,92,'#1557d0');rueebli(252,'#ff7417','#d9caa4')}
  else if(s.k==='last'){T('Letzte Runde',72,66);T(s.n+' von '+s.v,154,84,'#1c1917');rueebli(252,'#ffc629','#c9560a')}
- else if(s.k==='vor'){T(String(s.v),120,150,'#12633a');T(s.v===1?'Runde':'Runden',240,74)}
+ else if(s.k==='vor'){T(String(s.v),120,150,'#1557d0');T(s.v===1?'Runde':'Runden',240,74)}
  else if(s.k==='zahl')T(String(s.n),166,230,'#d93829');
  else if(s.k==='los')T('Los!',164,160);
  else if(s.k==='ziel'){T('Ziel',70,62);T(s.n+'. Platz',190,120)}
@@ -1592,7 +1592,7 @@ const cupRang=()=>gp.grid.map((g,i)=>({g,i,p:gp.pkt[g.id]||0})).sort((a,b)=>b.p-
 function cupWeiter(order){if(gp.stand){gp.nr++;return cupRennen()}
  const alt=cupRang().map(x=>x.g.id);order.forEach((k,i)=>gp.pkt[k.id]=(gp.pkt[k.id]||0)+PUNKTE[i]);gp.grid=order.map(k=>gp.grid.find(g=>g.id===k.id));gp.stand=true;if(gp.nr===3)return siegerehrung();
  const L=cupRang();$('rt').textContent='Zwischenstand';$('rs').textContent=`${gp.c.n}, noch ${3-gp.nr} Rennen`;$('rb').className='rein';$('rb').innerHTML=cupZeilen(L,gp.nr?alt:null);$('rn').lastElementChild.textContent='Nächstes Rennen';legende()}
-const cupZeilen=(L,alt)=>L.map(({g,p},i)=>{const q=gp.ich.indexOf(g.id),d=alt?alt.indexOf(g.id)-i:0;return`<div class="r${i+1}"${q<0?'':` style="background:${FARBE[q]}"`}><b>${i+1}</b><span>${gp.ich.length>1&&q>=0?'S'+(q+1)+' ':''}${esc(g.name)}</span><em>${d>0?'<s class="auf"></s>':d<0?'<s class="ab"></s>':''}${p} Pkt.</em></div>`}).join('');
+const cupZeilen=(L,alt)=>L.map(({g,p},i)=>{const q=gp.ich.indexOf(g.id),d=alt?alt.indexOf(g.id)-i:0;return`<div class="r${i+1}"${q<0?'':` style="background:${gp.ich.length>1?FARBE[q]:`var(--gelb)`}"`}><b>${i+1}</b><span>${gp.ich.length>1&&q>=0?'S'+(q+1)+' ':''}${esc(g.name)}</span><em>${d>0?'<s class="auf"></s>':d<0?'<s class="ab"></s>':''}${p} Pkt.</em></div>`}).join('');
 /* ---------- Siegerehrung: die drei Besten auf dem Podest ---------- */
 let sz=null;
 function pokal(c,f){const b=new Bake(),L=pts=>new THREE.LatheGeometry(pts.map(([x,y])=>new THREE.Vector2(x,y)),28);b.als('metall').add(L([[0,.32],[.12,.34],[.09,.5],[.12,.62],[.36,.8],[.46,1.1],[.5,1.42],[.45,1.42],[.4,1.1],[.3,.88],[0,.8]]),f);for(const s of[-1,1])b.add(G.tor,f,s*.53,1.12,0,.2,.23,.24);b.als('lack').add(G.cyl,'#1c1917',0,.15,0,.34,.3,.34).add(G.cyl,c.f,0,.31,0,.27,.05,.27).add(G.fein,c.f,0,1.1,.42,.17,.17,.08);return new THREE.Mesh(b.geo(),kMat)}
