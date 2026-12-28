@@ -128,7 +128,7 @@
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=7"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=2"></script><script src="klang.js?v=10"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=7"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=2"></script><script src="klang.js?v=11"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=5';
@@ -918,11 +918,11 @@ function buildEreignisse(tr,sc,parts){const th=tr.d.theme,F0=newF(),B0=new THREE
 
 /* ================= TON: klang.js erzeugt alles selber, hier steht nur, wann was klingt ================= */
 if(store.get('snd',true)===false){store.set('vs',0);store.set('vm',0);store.set('snd',true)}if(store.get('mus',true)===false){store.set('vm',0);store.set('mus',true)} // alte Einstellungen übernehmen
-const snd=Klang(store);if(S2)snd.teile(S2.snd,NB%2?.3:-.3);const fx=(n,g,p)=>{if(cur==='laden'||cur===null&&raceT()<0&&n!=='count'||race?.mode==='attract'&&!/^(ui_|pause|resume|join)/.test(n))return;snd.play(n,g,p)},nah=q=>{const d=q.distanceTo(cam.position);return d>45?0:Math.min(.8,9/(d+3))}; // Beim Laden, im Kameraflug und hinter dem Titelbild nur Musik (dort klingen nur die Knöpfe), danach bis zum Start nur das Zählen. Fremde Geräusche werden mit dem Abstand leiser
+const snd=Klang(store);if(S2)snd.teile(S2.snd,NB%2?.3:-.3);const fx=(n,g,p)=>{if(cur==='laden'||paused&&!/^(ui_|pause|resume)/.test(n)||cur===null&&raceT()<0&&n!=='count'||race?.mode==='attract'&&!/^(ui_|pause|resume|join)/.test(n))return;snd.play(n,g,p)},nah=q=>{const d=q.distanceTo(cam.position);return d>45?0:Math.min(.8,9/(d+3))}; // Beim Laden, im Kameraflug und hinter dem Titelbild nur Musik (dort klingen nur die Knöpfe), danach bis zum Start nur das Zählen. Fremde Geräusche werden mit dem Abstand leiser
 const songOf=c=>{const t=WELT[c.track.theme]?.lied||c.track.theme;return window.NOTEN.some(n=>n.id===t)?t:'land'};
-// Zum Kameraflug kommt die Fanfare, vor dem Start ist es still, im Rennen läuft das Lied der Strecke, nach dem Ziel das Siegerlied
+// Zum Kameraflug kommt die Fanfare, vor dem Start ist es still, im Rennen läuft das Lied der Strecke, in der Pause das Pausenlied, nach dem Ziel das Siegerlied
 const TITELLIED='menu'; // 'titel2' ist die zweite Aufnahme zum Zurückwechseln
-function musik(){const r=race;if(cur==='laden'||S2&&(NB||!r)||sofa?.lauf)return snd.lied(null);if(cur==='sieger')return snd.lied('ziel');if(!r||r.mode==='attract')return snd.lied(TITELLIED);const t=raceT(),e=S2?r.karts.every(k=>!k.human||k.fin)&&Math.max(...r.karts.map(k=>k.human?k.fin:0)):r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return r.vor&&!r.weg&&!paused&&t<-2.7?snd.lied('auf_'+songOf(r.cfg),1,t+VORLAUF):snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
+function musik(){const r=race;if(cur==='laden'||S2&&(NB||!r)||sofa?.lauf)return snd.lied(null);if(cur==='sieger')return snd.lied('ziel');if(!r||r.mode==='attract')return snd.lied(TITELLIED);if(paused||cur==='pause'||cur==='set'&&setFrom==='pause')return snd.lied('pause');const t=raceT(),e=S2?r.karts.every(k=>!k.human||k.fin)&&Math.max(...r.karts.map(k=>k.human?k.fin:0)):r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return r.vor&&!r.weg&&t<-2.7?snd.lied('auf_'+songOf(r.cfg),1,t+VORLAUF):snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
 
 /* ================= ITEMS (eigene Erfindungen) ================= */
 const ITEMS={p:{n:'Bananenschale',d:'legst du hinter dich oder wirfst sie nach vorne'},s:{n:'Grüner Panzer',d:'schiesst geradeaus und prallt an Banden ab'},r:{n:'Roter Panzer',d:'jagt den Fahrer vor dir'},o:{n:'Bombe',d:'fliegt voraus und explodiert'},e:{n:'Pilz',d:'gibt dir einen Temposchub'},g:{n:'Schutzschild',d:'schützt dich vor einem Treffer'},k:{n:'Superhupe',d:'wirft alle in deiner Nähe raus und zerstört sogar den Stachelpanzer'},
@@ -1151,7 +1151,7 @@ function readInput(){let s=(dn('right')?1:0)-(dn('left')?1:0),g=dn('gas'),b=dn('
  if(!race?.me?.glide||!keys[tief])tief=null;inp.nase=b?1:PAD.on&&PAD.n2||touch.on&&touch.n||(tief?-1:0);
  {const y=PAD.on?PAD.y:0;inp.wurf=dn('vor')||y<-.6?1:y>.75?-1:0}
  inp.steer=s;inp.gas=g;inp.brake=b;inp.drift=d;inp.back=bk;inp.sens=sens;inp.itemDn=dn('item')||PAD.on&&PAD.i||touch.i||touch.h;const t0=raceT();if(t0<0&&t0>-5&&g&&race?.me){race.shake=Math.max(race.shake,.07);if((race.rb=(race.rb||0)-1)<0){race.rb=9;rumble(.12,.35,150);if(touch.on)navigator.vibrate?.(18)}}}
-const raceT=()=>race?clock()-race.t0:0;
+const raceT=()=>race?(paused||clock())-race.t0:0; // in der Pause steht auch die Rennzeit, sonst zählt der Start weiter
 
 function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(1/120))),h=dt/n;
  // Rangliste
@@ -1457,7 +1457,7 @@ const myChar=()=>cleanChar(store.get('me',CHARS[0]));
 function bots(n,skip){const mix=a=>a.filter(c=>!skip.includes(c.n)).sort(()=>Math.random()-.5),a=mix(CHARS),los=T=>{const k=Object.keys(T);return k[Math.floor(Math.random()*k.length)]};return Array.from({length:n},(_,i)=>{const c={...a[i%a.length],fz:los(WAGEN),rd:los(RAEDER),gl:los(GLEITER)};return{id:'b'+i,name:c.n,ch:c,bot:true}})}
 function attract(){ladeNr++;$('flug').hidden=true;document.body.classList.remove('flug');const T=attract.n?TRACKS[Math.floor(Math.random()*TRACKS.length)]:TRACKS.find(t=>t.id==='orbit');attract.n=1;startRace({track:cleanTrack(T),laps:99,cls:1,t0:clock()-1,grid:bots(12,[])},'attract');const r=race;for(let i=0;i<220;i++){simulate(1/30);r.karts.forEach(k=>k.ev.length=0)}$('hud').hidden=true;$('tc').hidden=true;layout()}
 let lastCfg=null,selT=0;
-function begin(cfg,mode){for(const k of['s','d','b','i','h'])touch[k]=k==='s'?0:false;lastCfg=cfg;paused=0;startRace(cfg,mode);show(null);$('msg').textContent='';$('sub').textContent=ROT?'Handy quer halten':cfg.watch?'Fondue TV, live':cfg.track.name;$('rank').hidden=$('item').hidden=$('item2').hidden=!race.me;$('start').hidden=true;hudItem='?';drawMapBase();snd.vor(songOf(cfg));snd.vor('ziel')}
+function begin(cfg,mode){for(const k of['s','d','b','i','h'])touch[k]=k==='s'?0:false;lastCfg=cfg;paused=0;startRace(cfg,mode);show(null);$('msg').textContent='';$('sub').textContent=ROT?'Handy quer halten':cfg.watch?'Fondue TV, live':cfg.track.name;$('rank').hidden=$('item').hidden=$('item2').hidden=!race.me;$('start').hidden=true;hudItem='?';drawMapBase();snd.vor(songOf(cfg));snd.vor('pause');snd.vor('ziel')}
 /* ---------- Vorspann: laden, Kameraflug, Überspringen. Kamera und Vorladen stehen in vorspann.js ---------- */
 const imFlug=()=>!!race&&race.vor&&!race.weg&&race.mode!=='attract'&&raceT()<-STEH;
 function neuT0(t0,weg,c){c.t0=t0;if(race?.cfg===c){race.t0=t0;if(weg){race.weg=true;race.snap=true}}}

@@ -104,15 +104,21 @@ return store=>({ac:null,geteilt:null,sfx:{},
   const a=this.ac,s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='lowpass';x.frequency.value=700;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.07)},
  // Ein Lied im Voraus berechnen, damit es am Start sofort da ist. Eines nach dem andern, das schont schwache Geräte
  // eilig: kommt als Nächstes dran, sonst wartet das gewählte Lied auf alle, die man vorher in der Auswahl angetippt hat
- vor(n,eilig){const a=this.ac,J=this.jobs;if(!n||!a||this.bufs[n]||J.jetzt===n)return;const L=J.L||=[],i=L.indexOf(n);if(i>=0){if(!eilig||!i)return;L.splice(i,1)}eilig?L.unshift(n):L.push(n);if(J.jetzt)return;
-  (async()=>{while(L.length){const n=J.jetzt=L.shift();try{let b=await aufnahme(a,n);if(!b){const r=await lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n));b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i))}this.raeumen();this.bufs[n]=b}catch(e){console.error(e)}}J.jetzt=null})()},
- // Aufnahmen brauchen viel Speicher: nur eine auf Vorrat behalten, dazu die laufende und die verlangte
- raeumen(){const B=this.bufs,K=Object.keys(B).filter(n=>B[n].schleife&&n!==this.want&&n!==this.cur?.n);while(K.length>1)delete B[K.shift()]},
+ vor(n,eilig){const a=this.ac,J=this.jobs;if(!n||!a||this.bufs[n]||J.jetzt===n||n==='pause'&&!window.LIEDER?.pause)return;const L=J.L||=[],i=L.indexOf(n);if(i>=0){if(!eilig||!i)return;L.splice(i,1)}eilig?L.unshift(n):L.push(n);if(J.jetzt)return;
+  (async()=>{while(L.length){const n=J.jetzt=L.shift();try{let b=await aufnahme(a,n);if(!b){const r=await lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n)||window.NOTEN.find(s=>s.id==='menu'));b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i))}this.raeumen();this.bufs[n]=b}catch(e){console.error(e)}}J.jetzt=null})()},
+ // Aufnahmen brauchen viel Speicher: nur eine auf Vorrat behalten, dazu die laufende, die verlangte, das Pausenlied und das angehaltene Lied
+ raeumen(){const B=this.bufs,K=Object.keys(B).filter(n=>B[n].schleife&&n!=='pause'&&n!==this.want&&n!==this.cur?.n&&n!==this.merk?.n);while(K.length>1)delete B[K.shift()]},
  // Wird in jedem Bild aufgerufen: sorgt dafür, dass genau ein Lied läuft
  // ab: einmal abspielen, bei dieser Sekunde. Negativ heisst erst in so vielen Sekunden. Kleine Verspätung zählt nicht, das Lied beginnt trotzdem vorne
+ // 'pause' hält das laufende Lied an: es blendet weich aus, das Pausenlied ein. Danach geht es an derselben Stelle weiter (merk)
  lied(n,rate=1,ab){this.want=n;const a=this.ac;if(!a)return;
   this.vor(n,true);
-  const c=this.cur,t=a.currentTime;if(c&&c.n!==n){c.g.gain.setTargetAtTime(0,t,.07);c.s.stop(t+.4);this.free=t+.42;this.cur=null}
+  const c=this.cur,t=a.currentTime;if(c){c.p+=(t-c.t)*c.r;c.t=t}
+  if(n!=='pause'&&this.merk&&this.merk.n!==n)this.merk=null;
+  if(c&&c.n!==n){const w=n==='pause'||c.n==='pause'&&!!n;if(n==='pause'&&c.s.loop){const l=c.s.buffer.schleife||[0,c.s.buffer.duration];this.merk={n:c.n,p:c.p<l[1]?c.p:l[0]+(c.p-l[0])%(l[1]-l[0])}}
+   c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,w?.2:.07);c.s.stop(t+(w?1.4:.4));this.free=t+(w?.5:.42);this.weich=w;this.cur=null}
   if(this.cur){if(this.cur.r!==rate){this.cur.r=rate;this.cur.s.playbackRate.setTargetAtTime(rate,t,.25)}return}
-  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain();s.buffer=this.bufs[n];s.loop=ab===undefined;const sl=s.buffer.schleife;if(sl){s.loopStart=sl[0];s.loopEnd=sl[1]}s.playbackRate.value=rate;s.connect(g).connect(this.mu);s.start(ab<0?t-ab:0,ab>.6?ab:0);this.cur={n,s,g,r:rate}},
+  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain(),m=this.merk?.n===n?this.merk.p:0;if(m)this.merk=null;s.buffer=this.bufs[n];s.loop=ab===undefined;const sl=s.buffer.schleife;if(sl){s.loopStart=sl[0];s.loopEnd=sl[1]}s.playbackRate.value=rate;
+  if(this.weich){g.gain.value=0;g.gain.setTargetAtTime(1,t,n==='pause'?.45:.3);this.weich=false}
+  s.connect(g).connect(this.mu);s.start(ab<0?t-ab:0,m||(ab>.6?ab:0));this.cur={n,s,g,r:rate,t,p:m||(ab>.6?ab:0)}},
  render:lied})})();
