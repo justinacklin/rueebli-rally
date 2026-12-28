@@ -10,7 +10,7 @@ export const VORLAUF=FLUG+STEH;
    SEHENS: das Wahrzeichen der Strecke für die zweite Einstellung, dazu bei Bedarf eine eigene erste.
    Neue Strecken gehen auch ohne Eintrag, dann sucht schuesse() selber einen Gleiter und ein Hindernis. */
 const SEHENS={chilbi2:[.1],land2:[.3],eis2:[.205],hafen2:[.765],vulkan:[.65,{u:.245,m:60}],tief:[.54],dino:[.485],schloss:[.002],schoggi:[.765],uhr:[.045],pharao:[.15],drache:[.1],pixel:[.65],kueche:[.29],papier:[.04],
- gotthard:[.925],pirat:[.15,{u:.3,m:75}],wolken:[.002],orbit:[{p:[150,70,40],l:[48,35,-90],f:52}],fluss:[{p:[120,28,-150],l:[72,12,-85],f:54}],weihnacht:[{p:[246,46,-84],l:[112,54,44],f:56}],tornado:[{p:[74,34,20],l:[-14,72,92],f:80,r:.03}],flipper:[{p:[-20,60,60],l:[56,62,-160],f:72}]},
+ gotthard:[.925],pirat:[.15,{u:.3,m:75}],wolken:[.002],orbit:[{p:[150,70,40],l:[48,35,-90],f:52}],fluss:[{p:[120,28,-150],l:[72,12,-85],f:54}],weihnacht:[{p:[246,46,-84],l:[112,54,44],f:56}],donner:[{p:[206,66,-20],l:[165,86,-45],f:72}],tornado:[{p:[74,34,20],l:[-14,72,92],f:80,r:.03}],flipper:[{p:[-20,60,60],l:[56,62,-160],f:72}]},
  GROSS={m:52,a:-2.5,b:2.5,h:7,k:5,v:45,z:6,f:68};
 export function schuesse(tr){
  const n=tr.n,ab=(a,b)=>{const d=Math.abs(a-b)%1;return Math.min(d,1-d)},O=tr.d.obj,W=u=>tr.W[Math.floor(u*n)%n],e=SEHENS[tr.d.id]||[],

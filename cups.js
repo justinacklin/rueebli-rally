@@ -1,4 +1,4 @@
-/* Cups: je vier Rennen, alle 24 Strecken kommen genau einmal vor. t sind die ids der Strecken, f die Farbe. Die Embleme liegen in cups/ */
+/* Cups: je vier Rennen, 24 Strecken kommen genau einmal vor, weitere stehen auf den Seiten danach. t sind die ids der Strecken, f die Farbe. Die Embleme liegen in cups/ */
 export const CUPS=[
 {id:'ruebli',n:'Rüebli Cup',f:'#ff7417',t:['land2','papier','chilbi2','dino']},
 {id:'znueni',n:'Znüni Cup',f:'#d93829',t:['kueche','haus','schoggi','uhr']},
