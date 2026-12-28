@@ -269,14 +269,41 @@ html.hochseite,html.hochseite body{height:auto;overflow:visible}html.hochseite b
 
 .st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.st button{min-height:32px;padding:3px 6px;font-size:14px;box-shadow:0 4px 10px var(--sch)}.st .on{background:var(--orange)}.sofas.dreht .sf svg{transform:rotate(90deg)}.sofas .werte{font-size:12px}
 .hoch #wagen .tafel{height:min(58%,480px)}.hoch .wpf{display:none}.hoch .walze em{font-size:11.5px;padding:3px 2px}.hoch #wTeile{gap:6px}.hoch .walze>b{font-size:13px;padding:5px 2px 4px}.hoch .werte{font-size:11px;gap:2px 10px}.hoch .werte div{grid-template-columns:82px 1fr}
-/* ---------- Startbildschirm ---------- */
-#titel{flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden}#titel .logo{justify-self:auto;margin:auto;font-size:clamp(52px,9vw,96px);transform-origin:50% 50%}
-#titel>button{position:absolute;inset:0;width:100%;height:100%;padding:0;opacity:0;border:0;cursor:pointer}
-.tfuss{display:grid;gap:10px;justify-items:center;padding:12px 24px 14px;background:var(--tinte);color:var(--creme);border-radius:14px;font-weight:800;font-size:22px;pointer-events:none}.tfuss .lbalken{width:210px;height:14px}
-.tfuss .lbalken i{width:40%;transform:none;transition:none;border-radius:9px;animation:tlauf 1.1s ease-in-out infinite alternate}@keyframes tlauf{to{transform:translateX(150%)}}
-.bereit .lbalken{display:none}.bereit .tfuss span{animation:tpuls 1.2s ease-in-out infinite}@keyframes tpuls{50%{opacity:.45}}
-.low #titel .logo{font-size:56px}.low .tfuss{font-size:18px;padding:9px 20px}.hoch #titel .logo{font-size:19vw}
-@media(prefers-reduced-motion:reduce){.bereit .tfuss span{animation:none}}
+/* ---------- Startbildschirm (titel.js) ---------- */
+#titel{overflow:hidden;padding:0!important;background:#07090f}#titel.scr{zoom:1}#titel>*{position:absolute;pointer-events:none}#titel>button{inset:0;width:100%;height:100%;padding:0;opacity:0;border:0;cursor:pointer;pointer-events:auto}
+.tdunkel,.tbild,.tblitz,.tstreif{inset:0}#titel svg{display:block;width:100%;overflow:visible}
+.tdunkel{background:radial-gradient(circle at 5% 0,#fff 0,#ffffff80 7%,#ffffff2e 17%,#ffffff12 34%,#fff0 60%),radial-gradient(circle at 5% 0,#fff0 15%,#ff8a5a3d 16.5%,#ffe96a33 18%,#6affb038 19.5%,#5aa8ff3d 21%,#fff0 23%),repeating-conic-gradient(#1b1e25 0 25%,#13161c 0 50%) 0 0/clamp(60px,7vw,130px) clamp(60px,7vw,130px)}
+.tgross{left:50%;top:50%;width:min(74vw,1500px);transform:translate(-50%,-50%);animation:tauf .5s ease-out}@keyframes tauf{0%{opacity:0}}
+.tbild{background:center/cover;transform:scale(1.015);visibility:hidden}.tstreif,.tblitz{visibility:hidden}.tecke{visibility:hidden}
+.tstreif{mix-blend-mode:screen;overflow:hidden}.tstreif i{position:absolute;left:0;width:90%;background:radial-gradient(closest-side,#d8f4ff,#4aa8ffcc 30%,#1e6bff55 65%,#1e6bff00);filter:blur(2px);opacity:.85;transform:translateX(-130%)}
+.tblitz{background:#fff;opacity:0}
+/* Logo mit Aufforderung unten links */
+.tecke{left:calc(2.2vw + var(--sl));bottom:calc(3.2vh + var(--sb));width:min(50vw,96vh)}.tdruck{position:relative;margin:0 0 .5em;text-align:center;font:800 clamp(17px,min(2.5vw,4.6vh),54px)/1.2 Nunito,sans-serif;color:#d9f2ff;-webkit-text-stroke:.16em #0a2f7a;paint-order:stroke fill;text-shadow:0 0 .4em #1b8cff,0 0 .8em #1b8cff;opacity:0}
+.tdruck::before{content:"";position:absolute;inset:-.5em 6%;z-index:-1;background:radial-gradient(closest-side,#061a4ab0,#061a4a00)}[data-p=steht] .tdruck{opacity:1;animation:tpuls 1.7s ease-in-out infinite}@keyframes tpuls{50%{opacity:.68}}
+.tglanz{opacity:.85}[data-p=steht] .tklein .tglanz{animation:tglanz 4.6s .3s ease-in-out infinite}@keyframes tglanz{0%{transform:none}28%,100%{transform:translateX(1560px)}}
+/* Hereinrauschen: Logo fliegt links vorbei, das Bild schiebt sich nach, Blitz bei 1.05 s */
+[data-p=rein]>.tgross{animation:tfort .5s cubic-bezier(.6,0,.9,.5) forwards}@keyframes tfort{100%{transform:translate(-125%,-50%) scale(1.45);opacity:0}}
+[data-p=rein]>.tdunkel{animation:taus .4s .25s ease-in forwards}@keyframes taus{100%{opacity:0}}
+[data-p=rein]>.tbild{visibility:visible;animation:tbild 1.9s linear}@keyframes tbild{0%{transform:translateX(16%) scale(1.35);filter:brightness(.12) saturate(.4)}22%{filter:brightness(.18) saturate(.5)}55%{transform:translateX(0) scale(1.06);filter:brightness(.7) saturate(.5)}56%{filter:brightness(1.2) saturate(.55)}100%{transform:scale(1.015);filter:none}}
+[data-p=rein]>.tstreif{visibility:visible;animation:taus .5s 1.1s forwards}[data-p=rein]>.tstreif i{animation:tzisch .5s linear 3}@keyframes tzisch{100%{transform:translateX(150%)}}
+[data-p=rein]>.tblitz{visibility:visible;animation:tblitz 1.9s linear}@keyframes tblitz{0%,34%{opacity:0;background:#7cc4ff}54%{opacity:1;background:#fff}58%{opacity:1;background:#fff}70%{opacity:.5;background:#a9d6ff}100%{opacity:0;background:#5aa8ff}}
+[data-p=rein]>.tecke{visibility:visible;animation:tplopp .42s 1.06s cubic-bezier(.2,1.6,.4,1) backwards}@keyframes tplopp{0%{opacity:0;transform:scale(1.35)}}
+[data-p=steht]>:is(.tgross,.tdunkel,.tstreif,.tblitz),[data-p=weg]>:is(.tgross,.tdunkel,.tstreif,.tblitz){display:none}:is([data-p=steht],[data-p=weg])>:is(.tbild,.tecke){visibility:visible}
+/* Tastendruck: Lichtblase um die Aufforderung */
+[data-p=weg] .tdruck{opacity:1}[data-p=weg] .tdruck span{animation:tblink .12s steps(2) 5}@keyframes tblink{50%{opacity:.2}}
+.tblase{position:absolute;left:50%;top:50%;width:0;height:0;visibility:hidden}[data-p=weg] .tblase{visibility:visible}
+.tblase i{position:absolute;border-radius:50%;mix-blend-mode:screen}.tblase i:nth-child(1){inset:-4.6em;background:radial-gradient(circle,#fff0 52%,#7fd6ff40 60%,#d8f6ff 66%,#ff9de855 69%,#fff0 71%);animation:tring .6s cubic-bezier(.1,.7,.3,1) forwards}
+.tblase i:nth-child(2){inset:-5em;background:radial-gradient(circle,#e9fbff 0,#48b4ffcc 16%,#1562ff66 38%,#0a3cff00 68%);animation:tkern .6s ease-out forwards}.tblase i:nth-child(3){inset:-.35em -11em;background:radial-gradient(closest-side,#fff,#59c2ff99 40%,#1b8cff00);animation:tkern .5s ease-out forwards}
+.tblase i:nth-child(n+4){width:.9em;height:.9em;margin:-.45em;background:radial-gradient(circle at 35% 30%,#fff,#8fdcff55 45%,#bfefffcc 90%);animation:tperle .62s ease-out forwards}.tblase i:nth-child(4){--x:-5.4em;--y:-2.8em}.tblase i:nth-child(5){--x:5em;--y:-3.6em}.tblase i:nth-child(6){--x:1.2em;--y:-5em}
+@keyframes tring{0%{transform:scale(.1);opacity:1}100%{transform:scale(1.15);opacity:0}}@keyframes tkern{0%{transform:scale(.15);opacity:0}25%{opacity:1}100%{transform:scale(1.1);opacity:0}}@keyframes tperle{0%{transform:scale(.3)}70%{opacity:.9}100%{transform:translate(var(--x),var(--y)) scale(1);opacity:0}}
+/* Weiter ins Menü: Logo links hinaus, die helle Fahne schiebt sich herein, danach die Knöpfe */
+.vomtitel #titel{display:block!important;background:none;z-index:6;pointer-events:none}.vomtitel #titel>:not(.tecke){display:none}.vomtitel #titel>.tecke{animation:tlinks .34s ease-in forwards}@keyframes tlinks{100%{transform:translateX(-120%)}}
+.hb .jetzt{animation:hbzug 26s ease-in-out infinite alternate}.vomtitel [data-m=bild]>.hr{animation:tfahne .5s cubic-bezier(.15,.8,.3,1) backwards}@keyframes tfahne{0%{transform:translateX(-46%)}}
+body:not(.touch) [data-m=bild]>.hr{backdrop-filter:blur(7px)}.vomtitel #menu .links>*{animation-delay:calc(.26s + var(--i,0)*.07s)}.vomtitel #menu .links>:nth-child(2){--i:1}.vomtitel #menu .links>:nth-child(3){--i:2}.vomtitel #menu .links>:nth-child(4){--i:3}.vomtitel #menu .links>:nth-child(5){--i:4}
+.vomtitel #fuss,.vomtitel #menu>.rund{animation:tauf .3s .5s backwards}
+/* Handy hochkant: Logo unten in der Mitte */
+.hoch .tbild{background-position:91% 50%}.hoch .tgross{width:88vw}.hoch .tecke{left:4vw;width:92vw;bottom:calc(7vh + var(--sb))}.hoch .tdruck{font-size:22px}.hoch.vomtitel [data-m=bild]>.hr{animation:hochrein .5s cubic-bezier(.15,.8,.3,1) backwards}@keyframes hochrein{0%{transform:translateY(60%)}}
+@media(prefers-reduced-motion:reduce){[data-p=rein]>.tstreif,[data-p=rein]>.tblitz,.tblase{display:none}[data-p=rein]>.tbild,[data-p=rein]>.tgross,[data-p=steht] .tdruck,[data-p=steht] .tklein .tglanz{animation:none}[data-p=rein]>.tgross{display:none}}
 
 /* ---------- Menüs: links eine Spalte Kapseln mit spitzen Enden, dahinter ein grosses Bild. Gewählt ist gelb ----------
    Jede Kapsel besteht aus zwei Flächen: ::before ist der silberne Rand, ::after die Füllung. So bleiben Schrift und Symbole gerade */
@@ -368,7 +395,7 @@ button.p::before{background:var(--gelbrand)!important}button.p::after{background
 /* Einstellungen und Kopf */
 input[type=range]::-webkit-slider-runnable-track{border:0;height:10px;background:linear-gradient(90deg,#ffc400 var(--p),#c5ced9 var(--p))}input[type=range]::-moz-range-track{border:0;height:10px;background:linear-gradient(90deg,#ffc400 var(--p),#c5ced9 var(--p))}
 input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid #3b4656;box-shadow:0 1px 4px #0006}input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #3b4656}
-.tafel :is(input,select,textarea){border:2px solid #b9c3cf;border-radius:6px}.lbalken{border:0;border-radius:3px;height:12px}#laden .lbalken i,.tfuss .lbalken i{background:#ffc400}
+.tafel :is(input,select,textarea){border:2px solid #b9c3cf;border-radius:6px}.lbalken{border:0;border-radius:3px;height:12px}#laden .lbalken i{background:#ffc400}
 /* Pause: Kapseln untereinander */
 #pause{background:#0a142880}#pause .tafel{background:none;border:0;box-shadow:none;width:min(360px,100%);gap:10px}#pause h2{color:#fff;font-size:38px;text-shadow:0 3px 9px #000a}#pause .note{color:#fff}#pause .drei{grid-template-columns:1fr;gap:10px}#pause .drei button{flex-direction:row;min-height:46px;font-size:17px}#pause .p{min-height:50px}
 /* Rangliste: dunkle Streifen, der eigene ist gelb */
@@ -376,8 +403,7 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-7px;b
 #rb{grid-template-rows:none;grid-auto-flow:row;gap:3px}#rb div{grid-template-columns:44px 1fr auto;min-height:30px;padding:0 14px 0 0;border:0;border-radius:3px;background:#101828c9;color:#fff;font-weight:800;font-size:16px;text-shadow:none}#rb div:nth-child(even){background:#24304ac9}#rb b{background:none!important;font:italic 900 20px/30px "Exo 2",sans-serif;color:#fff}#rb .r1 b{color:#ffd83a}#rb .r2 b{color:#dbe5ee}#rb .r3 b{color:#f0a067}#rb .me{background:var(--gelb)!important;color:#1c1500}#rb .me b,#rb [style] b{color:#1c1500}#rb [style]{color:#1c1500}#res .reihe{margin-top:4px}
 /* Logo, Startbildschirm, Vorspann */
 .logo{display:flex;align-items:baseline;gap:.13em;white-space:nowrap;text-transform:uppercase;color:#fff;font-size:52px;line-height:1;background:none;border:0;box-shadow:none;padding:0;transform:none;-webkit-text-stroke:.16em #131a26;paint-order:stroke fill;filter:drop-shadow(0 .06em 0 #0a1020) drop-shadow(0 .1em .16em #0a102080)}.logo b{font-weight:900;color:#fff}.logo i{color:#fff}.logo u{text-decoration:none;font-size:1.75em;line-height:.7;margin-left:.04em;align-self:center;background:linear-gradient(200deg,#ffe22e,#ff9d00 45%,#ff4d3d);-webkit-background-clip:text;background-clip:text;color:#ffc61a}
-@keyframes wackeln{50%{transform:scale(1.015)}}#titel .logo{font-size:clamp(52px,9.5vw,104px)}.low #titel .logo{font-size:64px}.hoch #titel .logo{font-size:11vw}
-.tfuss{background:none;color:#fff;text-shadow:0 2px 6px #000b,0 0 2px #000;font-size:26px}
+@keyframes wackeln{50%{transform:scale(1.015)}}
 .ltafel{background:var(--dunkel);color:#fff;border:0;border-radius:6px}.ltafel h2{color:#fff}
 #ftitel{background:none;border:0;box-shadow:none;transform:none;padding:13px 60px 15px 26px;isolation:isolate}#ftitel::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0c1018f0 60%,#0c101800);border-left:7px solid #ffd800}#ftitel small{color:#ffe22e}
 .sn{border:0;border-radius:6px;background:#0c1018d9;color:#fff;border-left:7px solid var(--sp);font:900 19px/1 Nunito,sans-serif;text-transform:none;padding:9px 16px}

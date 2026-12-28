@@ -56,4 +56,6 @@ const verdeckt=()=>!hg.hidden&&(hg.dataset.m==='muster'||hg.dataset.m==='bild'&&
 $('fz').onclick=()=>D.zurueck();
 for(const n of['einzel','mehr','online','garage','bauen'])setTimeout(()=>laden(n),1200);
 anzahl(zahl);
-return{zeig,leiste,text,modus,mk,knopf,anzahl,tapete,verdeckt,get zahl(){return zahl},get art(){return art}}}
+// Vom Startbildschirm her: dasselbe Bild steht ohne Überblendung schon da
+function sofort(n){bild=n;const i=document.createElement('i');i.className='jetzt';i.style.backgroundImage=`url("${laden(n).src}")`;ebene.replaceChildren(i)}
+return{sofort,bildUrl:n=>laden(n).src,zeig,leiste,text,modus,mk,knopf,anzahl,tapete,verdeckt,get zahl(){return zahl},get art(){return art}}}

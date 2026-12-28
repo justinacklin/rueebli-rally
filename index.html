@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=134"></head><body>
+<link rel="stylesheet" href="stil.css?v=135"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -22,10 +22,10 @@
 <div id="fuss" hidden><button id="fz" tabindex="-1"><kbd></kbd><span>Zurück</span></button><b id="ft"></b><div id="fh"></div></div>
 <div id="toast" hidden></div>
 
-<div class="scr" id="titel" hidden><h1 class="logo"><b>Kario</b><i>Kart</i><u>8</u></h1><div class="tfuss"><span></span><div class="lbalken"><i></i></div></div><button data-fx="ui_ok" aria-label="Zum Hauptmenü"></button></div>
+<div class="scr" id="titel" hidden><div class="tbild"></div><div class="tdunkel"></div><div class="tstreif"></div><div class="tgross"></div><div class="tblitz"></div><div class="tecke"><div class="tdruck"><span></span><div class="tblase"><i></i><i></i><i></i><i></i><i></i><i></i></div></div><div class="tklein"></div></div><button aria-label="Zum Hauptmenü"></button></div>
 <div id="hg" hidden><div class="hb"></div><div class="hm"></div><div class="hr"></div></div>
 <div class="scr" id="menu"><div class="links">
- <button class="mk" id="bEinzel" data-b="einzel" data-i="Allein gegen elf Gegner oder gegen die Uhr."><i data-s="solo"></i><span>Einzelspieler</span><em><u class="an">1P</u></em></button>
+ <button class="mk" id="bEinzel" data-b="titel" data-i="Allein gegen elf Gegner oder gegen die Uhr."><i data-s="solo"></i><span>Einzelspieler</span><em><u class="an">1P</u></em></button>
  <button class="mk" id="bMehr" data-b="mehr" data-i="Zu zweit, zu dritt oder zu viert an einem Bildschirm."><i data-s="freunde"></i><span>Mehrspieler</span><em><u data-n="2">2P</u><u data-n="3">3P</u><u data-n="4">4P</u></em></button>
  <button class="mk" id="bNet" data-b="online" data-i="Eröffne einen eigenen Raum und schick deinen Freunden den Code."><i data-s="welt"></i><span>Online spielen</span></button>
  <button class="mk" id="bChar" data-b="garage" data-i="Wähle deine Figur, dein Auto, die Räder und den Gleiter."><i data-s="figur"></i><span>Fahrer und Fahrzeug</span></button>
@@ -128,7 +128,7 @@
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=9"></script><script src="lieder/liste.js?v=8"></script><script src="sfx/liste.js?v=3"></script><script src="klang.js?v=12"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=9"></script><script src="lieder/liste.js?v=8"></script><script src="sfx/liste.js?v=4"></script><script src="klang.js?v=12"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=6';
@@ -150,7 +150,8 @@ import eis2 from'./welten/eis2.js?v=5';
 import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=6';
-import{Sofa,SPIELER}from'./sofa.js?v=7';import{Menue}from'./menue.js?v=5';
+import{Titel}from'./titel.js?v=1';
+import{Sofa,SPIELER}from'./sofa.js?v=7';import{Menue}from'./menue.js?v=6';
 import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=3';
 import{Geist}from'./geist.js?v=2';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
@@ -927,7 +928,7 @@ const snd=Klang(store);if(S2)snd.teile(S2.snd,NB%2?.3:-.3);const fx=(n,g,p)=>{if
 const songOf=c=>{const t=WELT[c.track.theme]?.lied||c.track.theme;return window.NOTEN.some(n=>n.id===t)?t:'land'};
 // Zum Kameraflug kommt die Fanfare, vor dem Start ist es still, im Rennen läuft das Lied der Strecke, in der Pause das Pausenlied, nach dem Ziel das Siegerlied
 const TITELLIED='menu'; // 'titel2' ist die zweite Aufnahme zum Zurückwechseln
-function musik(){const r=race;if(cur==='laden'||S2&&(NB||!r)||sofa?.lauf)return snd.lied(null);if(cur==='sieger')return snd.lied('ziel');if(!r||r.mode==='attract')return snd.lied(TITELLIED);if(paused||cur==='pause'||cur==='set'&&setFrom==='pause')return snd.lied('pause');const t=raceT(),e=S2?r.karts.every(k=>!k.human||k.fin)&&Math.max(...r.karts.map(k=>k.human?k.fin:0)):r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return r.vor&&!r.weg&&t<-2.7?snd.lied('auf_'+songOf(r.cfg),1,t+VORLAUF):snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
+function musik(){const r=race;if(cur==='laden'||S2&&(NB||!r)||sofa?.lauf)return snd.lied(null);if(cur==='sieger')return snd.lied('ziel');if(!r||r.mode==='attract')return snd.lied(titel&&!titel.musik?null:TITELLIED);if(paused||cur==='pause'||cur==='set'&&setFrom==='pause')return snd.lied('pause');const t=raceT(),e=S2?r.karts.every(k=>!k.human||k.fin)&&Math.max(...r.karts.map(k=>k.human?k.fin:0)):r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return r.vor&&!r.weg&&t<-2.7?snd.lied('auf_'+songOf(r.cfg),1,t+VORLAUF):snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
 
 /* ================= ITEMS (eigene Erfindungen) ================= */
 const ITEMS={p:{n:'Bananenschale',d:'legst du hinter dich oder wirfst sie nach vorne'},s:{n:'Grüner Panzer',d:'schiesst geradeaus und prallt an Banden ab'},r:{n:'Roter Panzer',d:'jagt den Fahrer vor dir'},o:{n:'Bombe',d:'fliegt voraus und explodiert'},e:{n:'Pilz',d:'gibt dir einen Temposchub'},g:{n:'Schutzschild',d:'schützt dich vor einem Treffer'},k:{n:'Superhupe',d:'wirft alle in deiner Nähe raus und zerstört sogar den Stachelpanzer'},
@@ -1140,7 +1141,7 @@ const AKT={gas:['Gas','KeyW','ArrowUp'],brake:['Bremsen','KeyS','ArrowDown'],lef
 const defK=()=>Object.fromEntries(Object.entries(AKT).map(([k,v])=>[k,[v[1],v[2]]]));let KB=(()=>{const d=defK(),o=store.get('tasten',{});for(const k in d)if(Array.isArray(o[k]))d[k]=[0,1].map(i=>String(o[k][i]||''));if(!store.get('tasten2',0)){store.set('tasten2',1);const n=defK();for(const k in d)if(k!=='drift'&&k!=='item')d[k]=d[k].map(x=>x==='Space'||x==='ShiftLeft'||x==='Enter'?'':x);d.drift=n.drift;d.item=n.item;store.set('tasten',d)}for(const k in d)if(k!=='vor'&&!o.vor&&d[k].includes('KeyE'))d.vor=['',''];return d})(),kn=store.get('tnamen',{}),sens=clamp(+store.get('sens',1)||1,.5,1.7),wart=null;
 const KN={ArrowUp:'Pfeil hoch',ArrowDown:'Pfeil runter',ArrowLeft:'Pfeil links',ArrowRight:'Pfeil rechts',Space:'Leertaste',ShiftLeft:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl rechts',AltLeft:'Alt',Enter:'Enter',Tab:'Tab',Backspace:'Rücktaste'},keyName=c=>!c?'frei':KN[c]||kn[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num '),code=e=>e.code==='ShiftRight'?'ShiftLeft':e.code,is=(a,c)=>KB[a].includes(c);
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(cur==='titel'){if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(F\d+|Escape|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();fx('ui_ok');titelWeiter()}return}if(sofa?.taste(e,true)){e.preventDefault();return}if(sofa?.lauf&&cur===null&&/^(Arrow|Space)/.test(c))e.preventDefault();
+addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(cur==='titel'){if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(F\d+|Escape|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();titelWeiter()}return}if(sofa?.taste(e,true)){e.preventDefault();return}if(sofa?.lauf&&cur===null&&/^(Arrow|Space)/.test(c))e.preventDefault();
  if(wart){e.preventDefault();e.stopPropagation();if(c!=='Escape'&&c){for(const k in KB)KB[k]=KB[k].map(x=>x===c?'':x);KB[wart[0]][wart[1]]=c;if(e.key.length===1&&e.key!==' '){kn[c]=e.key.toUpperCase();store.set('tnamen',kn)}store.set('tasten',KB);fx('ui_ok')}wart=null;drawKeys();return}
  const rg=document.activeElement?.type==='range';if(typing()&&!(rg&&/ArrowUp|ArrowDown|Escape/.test(c)))return;const game=!!race?.me&&!$('hud').hidden&&!anyScreen(),any=Object.values(KB).some(a=>a.includes(c));
  if(game&&(any||/^(Arrow|Space)/.test(c)))e.preventDefault();
@@ -1457,14 +1458,8 @@ async function vollAn(){try{if(!istVoll())await(wurzel.requestFullscreen?wurzel.
 async function goWide(){if(touch.on&&kannVoll&&!alsApp)await vollAn();else layout()}
 const anyScreen=()=>cur!==null;
 function show(s){cur=s;for(const x of SCR)$(x).hidden=x!==s;const g=!!race&&race.mode!=='attract';$('hud').hidden=!g||(s!==null&&s!=='pause'&&s!=='res');$('hud').classList.toggle('aus',s!==null);$('hud').classList.toggle('zeit',!!race?.cfg.zeit);if(s!==null)$('tempo').style.opacity=0;$('tc').hidden=!(touch.on&&g&&race.me&&s===null);menue?.zeig(s);if(s===null)document.activeElement?.blur();legende();layout()}
-/* Startbildschirm: lädt das Titellied. Browser geben Ton erst nach einer Taste oder einem Klick frei, darum geht es von hier mit einer beliebigen Taste ins Menü.
-   Wer drückt, bevor das Lied da ist, kommt von selbst weiter, sobald es bereit ist. Erlaubt der Browser Ton sofort, spielt das Lied schon hier */
-let titelZu=null,titelWill=false;
-function titelStart(ziel){const t0=performance.now();titelZu=ziel;titelWill=false;snd.init();show('titel');const e=$('titel'),f=e.querySelector('.tfuss');
- const los=()=>{const da=!snd.ac||!snd.mAn||!snd.vm||!!snd.bufs[TITELLIED]||performance.now()-t0>14000,s=!da?titelWill?'Gleich geht es los':'Lädt':padOn?'Beliebigen Knopf drücken':touch.on?'Tippen zum Starten':'Beliebige Taste drücken';if(cur!=='titel')return;
-  if(f.firstChild.textContent!==s)f.firstChild.textContent=s;e.classList.toggle('bereit',da);if(da&&titelWill){show(titelZu);return}setTimeout(los,60)};los()}
-function titelWeiter(){if(cur!=='titel')return;snd.init();wach();titelWill=true;if($('titel').classList.contains('bereit'))show(titelZu)}
-$('titel').querySelector('button').onclick=titelWeiter;
+/* Startbildschirm: siehe titel.js */
+const titel=S2?null:Titel({$,snd,fx,show,wach:()=>wach(),cur:()=>cur,titellied:TITELLIED,pad:()=>padOn,touch:()=>touch.on,bild:()=>menue.bildUrl('titel'),sofort:()=>menue.sofort('titel')}),titelStart=z=>titel.start(z),titelWeiter=()=>titel.weiter();
 const myTracks=()=>store.get('tracks',[]).flatMap(t=>{try{return[cleanTrack(t)]}catch{return[]}}),allTracks=()=>[...TRACKS,...myTracks()];
 // Die neuen Figuren stehen in helden.js, alle andern sind die alten Charaktere
 const neuC=CHARS.filter(c=>DATEN[c.sp]),altC=CHARS.filter(c=>!DATEN[c.sp]),istAlt=c=>altC.some(x=>x.n===c?.n);let alteDa=false;
@@ -1742,8 +1737,8 @@ $('pbtn').onclick=togglePause;$('pc').onclick=resume;$('pr2').onclick=()=>{if(so
 $('rq').onclick=quit;$('rn').onclick=()=>{if(!sofa.lauf&&race.mode==='net'&&net.role==='host')award(true);if(gp)cupWeiter(sofa.lauf?sofa.order():race.order);else if(sofa.lauf)sofa.nochmals();else if(race.mode==='net')quit();else $('pr2').onclick()};
 // Klang der Oberfläche: gilt für jeden Knopf, data-fx oder die Art des Knopfs bestimmt welcher
 const wach=()=>{if(snd.ac&&snd.ac.state!=='running'&&!document.hidden)snd.ac.resume()};document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!S2&&!sofa?.lauf&&race?.mode==='solo'&&cur===null)togglePause();snd.ac?.suspend()}else wach()}); // App gewechselt oder Bildschirm aus: das Rennen hält an, sonst liefe nur die Uhr weiter
-addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!['pc','pbtn','fweg','fz'].includes(b.id))fx(b.dataset.fx||(b.matches('[data-back],#lv,#pq,#rq,#ecb')?'ui_back':b.matches('.wahl,.karte,[data-m],.blatt')?'ui_toggle':'ui_ok'))},true);
-addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('button');if(b&&!b.contains(e.relatedTarget)&&cur!==null)fx('ui_move',.6)});
+addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!['pc','pbtn','fweg','fz'].includes(b.id)&&b.parentNode.id!=='titel')fx(b.dataset.fx||(b.matches('[data-back],#lv,#pq,#rq,#ecb')?'ui_back':b.matches('.wahl,.karte,[data-m],.blatt')?'ui_toggle':'ui_ok'))},true);
+addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('button');if(b&&!b.contains(e.relatedTarget)&&cur!==null&&cur!=='titel'&&!document.body.classList.contains('vomtitel'))fx('ui_move',.6)});
 addEventListener('pointerdown',e=>{snd.init();wach();if(e.pointerType==='touch'&&!touch.on){touch.on=true;document.body.classList.add('touch');show(cur)}});if(matchMedia('(pointer:coarse)').matches){touch.on=true;document.body.classList.add('touch')}
 {let sx=0,sy=0,id=null;const s=$('st'),kn=$('kn');s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);id=e.pointerId;const[x,y]=toLocal(e),t=$('tc');sx=x;sy=y;kn.style.left=x-t.offsetLeft-42+'px';kn.style.bottom=t.offsetTop+t.offsetHeight-y-42+'px'};s.onpointermove=e=>{if(e.pointerId!==id)return;const[x,y]=toLocal(e),d=clamp((x-sx)*sens/62,-1,1);touch.s=Math.abs(d)<.08?0:d;if(!race?.me?.glide)sy=y;const v=clamp((y-sy)/50,-1,1);touch.n=Math.abs(v)<.25?0:v;kn.style.transform=`translate(${d*40}px,${v*40}px)`} // im Gleiter zählt auch hoch und runter, gemessen ab dem Absprung
 ;s.onpointerup=s.onpointercancel=()=>{id=null;touch.s=touch.n=0;kn.style.transform=''};
@@ -1828,7 +1823,7 @@ function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)
  if(cur==='sofa'&&pvS){sofaBild(now,dt);return}
  if(cur==='laden')return; // Der Ladebildschirm zeichnet selber
  if(cur==='ed'||cur==='ecode'){if(cur==='ed'&&E.w!==innerWidth+'x'+innerHeight){E.w=innerWidth+'x'+innerHeight;edDraw()}return}
- if(race?.mode==='attract'&&menue?.verdeckt())return;
+ if(race?.mode==='attract'&&(cur==='titel'||menue?.verdeckt()))return;
  if(cur==='gang'){const h=document.body.classList.contains('hoch');cam.setViewOffset(VW(),VH(),h?0:-VW()*.25,h?VH()*.24:VH()*.03,VW(),VH())}
  draw(dt);
  // Auflösung automatisch senken, wenn es ruckelt

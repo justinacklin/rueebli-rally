@@ -66,3 +66,5 @@ Alle Aufnahmen sind gemeinfrei (Creative Commons Zero, CC0 1.0). Eine Nennung is
 | lauf_reifen.mp3 | [car park skiding corner.wav](https://freesound.org/s/178889/) | martian, Freesound |
 | lauf_wiese.mp3 | [Bike tire on dirt road.wav](https://freesound.org/s/218301/) | SpliceSound, Freesound |
 | lauf_wind.mp3 | [Strong wind directly on a microphone](https://freesound.org/s/382591/) | macdaddyno1, Freesound |
+| ui_stimme.mp3 | Stimme des Startbildschirms, erzeugt mit Google AI Studio (Gemini TTS), eigene Stimme, danach geschnitten und heller gemacht | Eigene Erzeugung |
+| ui_wusch.mp3, ui_start.mp3 | Vorbeiflug mit Blitz und Tastendruck im Startbildschirm, berechnet | Eigene Erzeugung |
