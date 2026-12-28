@@ -1,4 +1,4 @@
-/* Ton von Rüebli Rally. Lieder mit Gemini aufgenommen liegen in lieder/ (Liste in lieder/liste.js). Fehlt eine Aufnahme oder lädt sie nicht,
+/* Ton von Kario Kart 8. Lieder mit Gemini aufgenommen liegen in lieder/ (Liste in lieder/liste.js). Fehlt eine Aufnahme oder lädt sie nicht,
    erzeugt der Browser das Lied aus noten.js. Geräusche liegen als echte Aufnahmen in sfx/ (Liste in sfx/liste.js),
    Melodien und Pieptöne aus effekte.js entstehen im Browser. Fehlt eine Aufnahme, springt auch dort das Rezept aus effekte.js ein.
    Es klingt immer nur ein Lied. Vor jedem Wechsel wird das alte ausgeblendet. */

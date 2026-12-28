@@ -1,4 +1,4 @@
-/* Oberfläche von Rüebli Rally. Idee: Startnummerntafel eines Bergrennens trifft Marktplakat.
+/* Oberfläche von Kario Kart 8. Idee: Startnummerntafel eines Bergrennens trifft Marktplakat.
    Tafeln mit grüner Kopfkante, dicke Tuschekontur, harter Schatten. Farben und Symbole entworfen mit Gemini.
    Klassen am body, gesetzt in layout(): .low flacher Bildschirm (Handy quer), .hoch hochkant, .touch Finger, .pad Controller */
 :root{--creme:#fff8e6;--sand:#efe2c2;--tinte:#1c1917;--orange:#ff7417;--tanne:#12633a;--kraut:#b8e04a;--gold:#ffc629;--blau:#2589c8;--rot:#d93829;color-scheme:light}

@@ -1,4 +1,4 @@
-/* Lieder von Rüebli Rally, komponiert mit Gemini, alles eigene Melodien. Den Klang erzeugt klang.js.
+/* Lieder von Kario Kart 8, komponiert mit Gemini, alles eigene Melodien. Den Klang erzeugt klang.js.
    Eine Zeile ist ein Takt aus 16 Schritten, Felder getrennt mit |: Akkorde | Melodie Schritt,Länge,Note | zweite Stimme | Bass | Kick | Snare | HiHat Schritt:Stärke | Perkussion */
 window.NOTEN=[
 {id:"menu",name:"Rüebli Startklar",bpm:116,swing:0.14,lead:"brass",harm:"organ",takte:[

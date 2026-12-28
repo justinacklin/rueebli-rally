@@ -14,6 +14,6 @@ import gotthard from'./gotthard.js?v=3';
 import pirat from'./pirat.js?v=3';
 import wolken from'./wolken.js?v=3';
 import weihnacht from'./weihnacht.js?v=2';
-import flipper from'./flipper.js?v=2';
+import flipper from'./flipper.js?v=3';
 import tornado from'./tornado.js?v=2';
 export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,wolken,flipper,weihnacht,tornado];

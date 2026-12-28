@@ -1,4 +1,4 @@
-/* Soundeffekte von Rüebli Rally, entworfen mit Gemini. Jeder Effekt besteht aus Schichten:
+/* Soundeffekte von Kario Kart 8, entworfen mit Gemini. Jeder Effekt besteht aus Schichten:
    w Wellenform, t Start, d Dauer, f Tonhöhe von bis, g Lautstärke, a Anschlag, ft Filter, ff Filterfrequenz von bis, q Güte, v Vibrato */
 window.EFFEKTE={
 ui_move:[{w:'noise',t:0,d:0.018,g:0.06,a:0.001,ft:'bandpass',ff:[2800,1800],q:3.5},{w:'triangle',t:0,d:0.055,f:[523.3,587.3],g:0.12,a:0.002,ft:'lowpass',ff:[2200,900],q:1.2},{w:'sine',t:0.004,d:0.045,f:[1046.5,1174.7],g:0.05,a:0.002}],
