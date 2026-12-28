@@ -1,13 +1,13 @@
 /* Samichlaus Dorf: Weihnachtsmarkt bei Nacht, dann anderthalbmal um den riesigen Christbaum hinauf
    und im Gleitflug über die Dächer zurück. Es schneit, überall Lichter, der Schlitten zieht seine Runden */
-import{bogen,rausch,hash}from'./kit.js?v=3';
+import{bogen,rausch,hash}from'./kit.js?v=5';
 const RO='#d8263a',R2='#a8182a',GO='#ffc83a',GR='#1f8a4a',G2='#176a3a',G3='#2fa85a',WE='#ffffff',CR='#fff3dc',HO='#8a5230',H2='#6a3a22',LE='#b8703a',AN='#22253a',LI=['#ffd84a','#ff4a4a','#4ad8ff','#6aff8a','#ff8af0'];
 const TX=120,TZ=50;
 export default{id:'weihnacht',name:'Samichlaus Dorf',band:'#d8263a',
  pts:[[-130,6,-185,12,0,0],[-75,6,-185,12,0,0],[-20,6,-185,12,0,0],[35,6,-185,12,0,0],[85,6,-185,12,0,0],...bogen(130,-125,60,-90,0,4,7,9,12,14,14),[191,11,-65,12,0,0],[190,14,-10,12,0,0],...bogen(TX,TZ,70,0,540,20,16,46,11,18,18),[51,48,-10,12,0,0],...bogen(-9,-35,60,0,-90,4,49,49,12,-14,-14),[-65,46,-96,12,0,0],[-120,32,-94,12,0,0],[-175,16,-92,12,0,0],[-230,9,-94,12,0,0],...bogen(-275,-140,45,90,270,6,8,6,12,18,18),[-235,6,-186,12,0,0],[-185,6,-185,12,0,0]],
  obj:[['i',.02,0],['b',.035,0],['m',.05,-5],['m',.05,5],['c',.064,0],['w',.078,0],['t',.092,1],['c',.142,5],['b',.162,5],['x',.206,-1,46],['i',.236,0],['h',.25,-1],['c',.298,5],['b',.322,5],['k',.352,3],['k',.378,-3],['b',.402,5],['i',.432,0],['c',.46,4],['b',.485,5],['k',.512,-3],['k',.538,3],['b',.562,5],['c',.588,4],['d',.63,0],['b',.644,0],['c',.684,-5],['b',.704,-5],['i',.733,0],['f',.752,0,126],['y',.79,0],['q',.836,-3],['c',.878,5],['b',.9,5],['a',.932,0],['v',.94,0,46,-1]],
  windhose:['#d8ecff','#ffffff'],
- abk:{a:[76,-185],b:[191,-48],sg:1,w:5.5,br:.66},eng:[[.04,.075],[.45,.18]],
+ abk:{a:[76,-185],b:[191,-48],sg:1,w:5.5,br:.66},eng:[[.04,.075],[.45,.18],[.2822,.013,1.4]],
  thema:{n:'Weihnacht',top:'#070b2a',bot:'#3a3f86',fog:'#2c3270',ground:'#dfe8ff',ground2:'#f4f8ff',sh:'#e8f0ff',road:'#6a6480',line:'#ffe9a8',kerb:['#d8263a','#ffffff'],wall:['#d8263a','#1f8a4a'],sun:'#b8c8ff',si:1.9,ai:1.8,am:'#c8d4ff',ag:'#8a7a9a',unten:'#6a3a22',night:true,schein:.45,leucht:[1,.55]},
  strasse:'fels',rand:'schnee',bodenart:'schnee',fein:150,nebel:[130,640],berge:'#3a4590',gipfel:'#dfe8ff',pfeilfarbe:0x6a3a22,damm:7,
  pfeiler:(c,q)=>q<.25||q>.63,
@@ -46,7 +46,7 @@ export default{id:'weihnacht',name:'Samichlaus Dorf',band:'#d8263a',
    const s=new Bake();for(let i=0;i<5;i++){const a=i*1.2566+1.5708;s.add(G.cone,GO,Math.cos(a)*6,Math.sin(a)*6,0,3.6,10,2,0,0,a-1.5708)}s.add(G.sph,'#fff0a0',0,0,0,4.6,4.6,2.2);const m=k.leucht(s);m.position.set(TX,124,TZ);k.tick((dt,t)=>{m.rotation.y=t*.8;m.scale.setScalar(1+Math.sin(t*3)*.06)});
    // Geschenke unter dem Baum, Stützen der Bahn als Zuckerstangen
    const g=new Bake();for(let i=0;i<22;i++){const a=i*.2856,r=34+hash(i)*14,w=5+hash(i+2)*5,x=TX+Math.cos(a)*r,z=TZ+Math.sin(a)*r,c=[RO,GR,'#3f7fe0','#8a5ac0',GO][i%5],d=[GO,WE,GO,WE,RO][i%5];g.als('lack').add(G.rb,c,x,3+w/2,z,w,w,w,0,a).add(G.box,d,x,3+w/2,z,w*.2,w+.1,w+.1,0,a).add(G.box,d,x,3+w/2,z,w+.1,w+.1,w*.2,0,a).add(G.tor,d,x+.8,4+w,z,1.4,1,1.6,0,a,.5).add(G.tor,d,x-.8,4+w,z,1.4,1,1.6,0,a,-.5)}
-   for(let i=0;i<16;i++){const f=k.fest(k.u(.285+i*.0105),0),p=k.P(f,-(f.w+f.sh+1.6),0),h=46;for(let j=0;j<16;j++)g.als('lack').add(G.cyl8,j%2?WE:RO,p.x,2+j*3.2,p.z,.9,3.22,.9)}k.add(g)}
+   for(let i=0;i<16;i++){const f=k.fest(k.u(.285+i*.0105),0),p=k.P(f,-(f.w+f.sh+1.6),0),h=46;if(k.weg3(p.x,p.z,-99,f.c.y-6)<2)continue;for(let j=0;j<16;j++)g.als('lack').add(G.cyl8,j%2?WE:RO,p.x,2+j*3.2,p.z,.9,3.22,.9)}k.add(g)}
   // Eisbahn mit Rüebli auf Schlittschuhen
   {const x=-60,z=40,r=k.add(new Bake().als('eis').add(G.cyl,'#a8dcf8',0,0,0,58,.6,58));r.position.set(x,4.2,z);for(let i=0;i<40;i++){const a=i*.157;b.als('holz').add(G.box,i%2?RO:WE,x+Math.cos(a)*59,5.6,z+Math.sin(a)*59,1,3,9.4,0,-a)}for(let i=0;i<12;i++){const c=LI[i%5],f=k.add(new Bake().als('haut').add(G.cone,'#ff8a2a',0,3,0,1.5,5,1.5,Math.PI).add(G.sph,'#ff8a2a',0,5.6,0,1.52,1.1,1.52).als('stoff').add(G.cyl,c,0,4.4,0,1.45,1,1.45).add(G.box,c,-1,4,-1.6,.8,.3,2.4,.3).add(G.cone,c,0,7.2,0,1.4,2.2,1.4).add(G.sph,WE,0,8.4,0,.5,.5,.5).als('lack').add(G.kug,AN,-.5,5.5,1.36,.2,.28,.14).add(G.kug,AN,.5,5.5,1.36,.2,.28,.14).als('metall').add(G.box,'#d8e4f0',0,.4,0,.3,.6,2.6)),R=16+hash(i)*36,v=(.35+hash(i+3)*.4)*(i%2?1:-1);k.tick((dt,t)=>{const a=t*v+i;f.position.set(x+Math.cos(a)*R,4.5,z+Math.sin(a)*R);f.rotation.set(0,-a+(v>0?Math.PI:0),Math.sin(t*3+i)*.16)})}
    // Musikpavillon in der Mitte

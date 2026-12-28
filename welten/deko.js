@@ -1,5 +1,5 @@
 /* Gemeinsame Helfer für die neueren Welten: Deko neben der Strecke verteilen, Rüebli Figuren, Böden, Zimmer und Tore */
-import{hash}from'./kit.js?v=3';
+import{hash}from'./kit.js?v=5';
 const OR='#ff8a1a',GN='#3aa84a',WE='#ffffff',AN='#1e1a28';
 export function Deko(k,orte){
  const{V,G,Bake,sc,THREE,height,cam,own}=k,bel=[],D=[],o={D};

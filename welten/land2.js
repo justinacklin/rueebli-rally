@@ -1,6 +1,6 @@
 /* Rüebli Ring: eine Acht über den Bauernhof. Vom Hügel über ein Riesenrüebli als Brücke in den grössten Mähdrescher der Welt,
    der einen im Gleitflug ausspuckt, dann durch den Maulwurfsgang unter der eigenen Startgeraden hindurch und am Maisfeld vorbei wieder hinauf */
-import{bogen,hash,rausch}from'./kit.js?v=3';
+import{bogen,hash,rausch}from'./kit.js?v=5';
 const s01=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)};
 const huegel=(x,z)=>1-s01(.74,1.12,Math.hypot(x/92,(z-75)/185)),teich=(x,z)=>1-s01(.7,1.15,Math.min(Math.hypot((x-155)/52,(z+138)/62),z<-138?Math.abs(x-155-Math.sin(z*.02)*20)/26:9));
 const boden=(x,z)=>{const h=huegel(x,z),w=2.6+(rausch(x*.012,z*.012)-.4)*5*(1-h);return (w+(26-w)*h)*(1-teich(x,z))-3.4*teich(x,z)};
@@ -14,7 +14,7 @@ export default{id:'land2',statt:'land',thema_alt:'land',lied:'land',name:'Rüebl
   [168,6,152,11,-6,0],[128,4,128,11,-8,0],[88,3,92,11,0,0],[44,2.4,60,11,6,0],[0,2.2,46,11,4,0],[-46,2.4,42,11,-6,0],
   ...bogen(-92,100,58,262,184,4,2.8,3.4,11,-14,-12),[-151,4,140,11,8,0],[-162,4,180,11,8,0],[-152,4.5,222,11,-10,0],...bogen(-92,246,58,176,96,4,6,12,11,-20,-16),[-72,13,304,11,-8,0],...bogen(-58,248,58,76,8,4,16,25,11,-18,-10),[0,27.4,206,12,0,0]],
  obj:[['i',.028,0],['w',.052,0],['c',.07,-4],['b',.095,3],['h',.115,1],['c',.135,3],['r',.165,-4],['b',.19,0],['k',.215,-4],['q',.235,0],['k',.255,4],['c',.262,-3],['d',.295,0],['b',.325,3],['c',.335,0],['l',.362,-1,60,2],['l',.362,1,60,2],['f',.4035,0,96],['c',.478,0],['i',.502,0],['v',.515,0,90,-1],['b',.54,3],['c',.556,-3],['s',.605,-4],['s',.619,3],['c',.628,0],['s',.65,-2],['b',.668,3],['i',.695,0],['a',.722,0],['c',.735,3],['h',.755,1],['c',.768,-4],['h',.795,-1],['q',.815,2],['c',.83,-4],['w',.852,0],['b',.875,-3],['k',.895,-4],['c',.91,3],['j',.932,0]],
- abk:{a:[-152,140],b:[-18,290],sg:-1,w:5.5,br:.78},eng:[[.238,.055],[.388,.05],[.635,.058]],
+ abk:{a:[-152,140],b:[-18,290],sg:-1,w:5.5,br:.78},flugw:[[.4671,.0173,11],[.4948,.0162,14.8]],eng:[[.238,.055],[.388,.05],[.635,.058],[.648,.0064,1.4]],
  thema:{n:'Bauernhof',top:'#2f8fe0',bot:'#e4f6ea',fog:'#cfeaf0',ground:'#79b63f',ground2:'#a7cb4d',sh:'#8cc548',road:'#6b6f78',line:'#fff2c9',kerb:['#ff7417','#fff8e6'],wall:['#fff8e6','#2c8a51'],sun:'#fff2d0',si:2.8,ai:1.55,am:'#dff0ff',ag:'#8aa050',unten:'#7a5230'},
  zone:u=>u<.19||u>.78?null:u<.287?RB:u>.352&&u<.42?MD:u>.594&&u<.676?GANG:u>.465?WEG:null,
  rand:'gras',bodenart:'gras',fein:190,nebel:[170,820],wasser:[0x3f9fd0,.2],berge:'#6f9a78',gipfel:'#ffffff',damm:7,gras:1,pfeilfarbe:0xa5642f,

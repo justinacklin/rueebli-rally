@@ -99,7 +99,7 @@ export function Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,cl
       else if(z===1)b.add(G.cone,KL[i%5],o.x,y+2,o.z,2.8,4,2.8,Math.PI).add(G.cyl,'#ffc629',o.x,y+4.3,o.z,2.85,.7,2.85).add(G.cyl8,'#a5642f',o.x,y+5.6,o.z,.3,2.2,.3);else if(z===2)for(let k=0;k<5;k++)b.add(G.rb,KL[(k+i)%5],o.x,y+1.2+k*2.2,o.z,2.6-k*.25,2.2,2.6-k*.25,0,k*.4+i);
       else for(let k=0;k<5;k++)b.add(G.tor,KL[(k+i)%5],o.x,y+.6+k*1.05,o.z,2.3-k*.35,2.3-k*.35,2.6,Math.PI/2)}}}
    add(b);
-   const f=frameAt(c.u0-13),s=tr.sg,w=PILZ(new Bake().als('lack').add(G.cyl8,'#c8ccd4',0,1.6,0,.28,4.4,.28).add(G.rb,'#2589c8',0,3.7,0,5.6,2,.4).als(null).add(G.box,'#ffc629',s*1.1,3.7,.24,2,.45,.1).add(G.cone6,'#ffc629',s*2.4,3.7,.24,.7,1.1,.1,0,0,-s*Math.PI/2),-s*1.4,2.95,.35,.75),sm2=new THREE.Mesh(w.geo(),vMat);f.c.addScaledVector(f.B,s*(f.w+f.sh-2.4));stell(sm2,f)}
+   const f=frameAt(c.u0-13),s=tr.sg,w=PILZ(new Bake().als('lack').add(G.cyl8,'#c8ccd4',0,1.6,0,.28,4.4,.28).add(G.rb,'#2589c8',0,3.7,0,5.6,2,.4).als(null).add(G.box,'#ffc629',s*1.1,3.7,.24,2,.45,.1).add(G.cone6,'#ffc629',s*2.4,3.7,.24,.7,1.1,.1,0,0,-s*Math.PI/2),-s*1.4,2.95,.35,.75),sm2=new THREE.Mesh(w.geo(),vMat);f.c.addScaledVector(f.B,s*(f.w+f.sh+3.6));stell(sm2,f)}
 
   /* Drinnen ist das Licht wärmer und gleichmässiger, die Sonne kommt nur durch die Oberlichter */
   const si=th.si,ai=th.ai,WARM=new THREE.Color('#e6cfae');let d=0;
@@ -120,5 +120,5 @@ export function Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,cl
  function laeuft(dt){const t=raceT();for(const z of BD){const v=bandV(z.b,t),h=v>=0;z.y=mod(z.y-Math.abs(v)*dt/8,1);z.t.repeat.y=h?1:-1;z.t.offset.y=z.y;z.mat.color.copy(h?GR:RO);z.a.color.copy(h?GR:RO)}}
 
  /* ---------- Matratzen ---------- */
- function matratzen(){for(const m of tr.matten){const f=tr.frame(m.u,newF()),b=new Bake().als('stoff').add(G.rb,'#fff8e6',0,.3,0,6,.7,4.4);for(let i=0;i<5;i++)b.add(G.box,'#7fb7e0',-2.4+i*1.2,.66,0,.35,.03,4);b.add(G.rb,'#7fb7e0',0,.12,0,6.2,.4,4.6).add(G.cap,'#ffffff',0,.85,-1.5,.42,1.6,.5,0,0,Math.PI/2);const o=new THREE.Mesh(b.geo(),vMat);o.castShadow=o.receiveShadow=true;f.c.addScaledVector(f.B,m.lat);o.matrixAutoUpdate=false;o.matrix.makeBasis(f.B,f.N,f.T.clone().negate()).setPosition(f.c);sc.add(o)}}
+ function matratzen(){for(const m of tr.matten){const f=tr.frame(m.u,newF()),b=new Bake().als('stoff').add(G.rb,'#fff8e6',0,.3,0,6,.7,4.4);for(let i=0;i<5;i++)b.add(G.box,'#7fb7e0',-2.4+i*1.2,.66,0,.35,.03,4);b.add(G.rb,'#7fb7e0',0,.12,0,6.2,.4,4.6).add(G.cap,'#ffffff',0,.85,-1.5,.42,1.6,.5,0,0,Math.PI/2);const o=new THREE.Mesh(b.geo(),vMat);o.userData.fest=1;o.castShadow=o.receiveShadow=true;f.c.addScaledVector(f.B,m.lat);o.matrixAutoUpdate=false;o.matrix.makeBasis(f.B,f.N,f.T.clone().negate()).setPosition(f.c);sc.add(o)}}
  return{innen,bau}}

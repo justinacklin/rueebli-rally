@@ -1,6 +1,6 @@
 /* Raclette Vulkan: hinauf zum Kraterrand, an der Kraterwand um den Käsesee, mit dem Gleiter hinaus und durch die Käseröhre zurück.
    Alle paar Sekunden bricht der Berg aus, dann fallen Käsebrocken auf die Strasse */
-import{bogen,rausch,hash}from'./kit.js?v=3';
+import{bogen,rausch,hash}from'./kit.js?v=5';
 const KRATER=57,RAND=54,SEE=33;
 // Höhe des Bergs nach Abstand zur Mitte: aussen flach auslaufend, innen der Krater
 const berg=(x,z)=>{const r=Math.hypot(x,z),a=Math.atan2(z,x),k=r+9*Math.sin(a*3+1)*Math.min(1,r/120)+5*Math.sin(a*7);if(r<KRATER)return SEE-4+Math.pow(r/KRATER,3.2)*(RAND+2-SEE+4);const q=Math.max(0,1-(k-KRATER)/175);return (RAND+2)*Math.pow(q,1.45)};
@@ -12,7 +12,7 @@ export default{id:'vulkan',name:'Raclette Vulkan',band:'#ff9a1f',
   [-206,7,270,11,10,0],[-160,7,272,11,60,0],[-116,7,273,11,150,0],[-78,7,274,11,240,0],[-28,7,274,11,345,0],[20,6,276,11,360,0],[78,5,287,11,352,0],...bogen(142,245,42,90,-90,5,5,5,11,342,342),],
  obj:[['i',.02,0],['c',.045,-4],['s',.075,3],['b',.098,3],['r',.125,-4],['s',.147,-3],['c',.16,3],['v',.178,0,90,-1],['b',.238,-3],['i',.255,0],['c',.285,0],['k',.305,3],['k',.32,-3],['b',.336,0],['f',.375,0,92],['c',.445,0],['d',.468,0],['x',.482,1,60],['b',.535,3],['c',.553,-3],['h',.6,1],['q',.622,0],['s',.645,-4],['i',.672,0],['b',.695,-4],['c',.715,0],['k',.735,4],['k',.755,-4],['c',.775,3],['i',.808,0],['j',.832,0],['s',.862,3],['b',.88,-3],['c',.9,-4],['h',.922,-1],['w',.955,0],['r',.975,4]],
  lawine:['#ffc83a','Raclette!','lack'],
- abk:{a:[-292,96],b:[-190,271],sg:-1,w:5.5,br:.7},eng:[[.32,.075],[.74,.06]],wild:1,
+ abk:{a:[-292,96],b:[-190,271],sg:-1,w:5.5,br:.7},flugw:[[.3838,.0186,11],[.3849,.0175,13.7]],eng:[[.32,.075],[.74,.06],[.3448,.0049,1.4],[.7023,.0071,1.4],[.3706,.0143,1.4]],wild:1,
  thema:{n:'Käsevulkan',top:'#23123f',bot:'#ff7a4a',fog:'#a04a4c',ground:'#40302f',ground2:'#5a4038',sh:'#5e4438',road:'#4b5068',line:'#ffd35c',kerb:['#ffb52e','#3a2624'],wall:['#6b4a3c','#ff9a1f'],sun:'#ffc79a',si:2.3,ai:1.9,am:'#ffd6c4',ag:'#a0553a',unten:'#3a2624',schein:.4,leucht:[.75,.7]},
  strasse:'asphalt',rand:'fels',bodenart:'fels',fein:200,nebel:[140,760],wasser:[0xffa21e,-2.4],berge:'#33233f',gipfel:'#ff9a3c',pfeilfarbe:0x5a4038,damm:12,
  luft:{f:['#ffb52e','#ff7a1c','#5a4a48','#ffd35c'],n:26,v:.9,g:.2},falle:['#7a3a22','#ff9a3c','#ffd23d'],fontaene:['#ffb52e','#ffd35c','#ff8a1f'],staub:['#ffb52e','#ffd35c','#6b4a3c'],
@@ -34,7 +34,7 @@ export default{id:'vulkan',name:'Raclette Vulkan',band:'#ff9a1f',
   if(!own)return k.fertig();
   // Käsesee im Krater, glüht und wirft Blasen
   const see=new THREE.Mesh(new THREE.CircleGeometry(60,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:'#ffae24'}));see.position.y=SEE;sc.add(see);
-  const haut=new Bake();for(let i=0;i<26;i++){const a=i*2.4,q=Math.sqrt(i/26)*44;haut.add(G.cyl,i%3?'#ffd35c':'#ff8a1f',Math.cos(a)*q,SEE+.05+i*.004,Math.sin(a)*q,3+hash(i)*5,.08,2+hash(i+9)*4,0,a)}const hm=k.leucht(haut);k.tick((dt,t)=>{hm.rotation.y=t*.05});
+  const haut=new Bake();for(let i=0;i<26;i++){const a=i*2.4,q=Math.sqrt(i/26)*31;haut.add(G.cyl,i%3?'#ffd35c':'#ff8a1f',Math.cos(a)*q,SEE+.05+i*.004,Math.sin(a)*q,3+hash(i)*5,.08,2+hash(i+9)*4,0,a)}const hm=k.leucht(haut);k.tick((dt,t)=>{hm.rotation.y=t*.05});
   const bl=[];for(let i=0;i<14;i++){const m=new THREE.Mesh(G.half,new THREE.MeshBasicMaterial({color:i%2?'#ffc548':'#ff9a1f'}));m.position.set(Math.cos(i*2.4)*Math.sqrt(i/14)*38,SEE,Math.sin(i*2.4)*Math.sqrt(i/14)*38);sc.add(m);bl.push(m)}k.tick((dt,t)=>bl.forEach((m,i)=>{const p=(t*.45+i*.37)%1,s=p<.8?p*4.5:0;m.scale.set(s,s*.9,s)}));
   // Kraterrand aus Zacken
   {const b=new Bake();for(let i=0;i<44;i++){const a=i/44*6.283,r=KRATER+4+hash(i)*5,x=Math.cos(a)*r,z=Math.sin(a)*r;if(k.weg3(x,z,38,70)<6)continue;b.add(G.lo,i%2?'#5c3a34':'#452d2c',x,RAND+2+hash(i+3)*3,z,6,7+hash(i+7)*7,5,hash(i),a)}k.add(b,k.fMat)}

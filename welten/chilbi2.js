@@ -1,6 +1,6 @@
 /* Chilbi Chaos: über die Drehscheibe auf die Holzachterbahn, kopfüber durch den Korkenzieher, durchs Riesenrad ohne Nabe
    und mit der Rüeblikanone quer über den Festplatz. Ein Achterbahnzug fährt nebenher, der Hau den Lukas schlägt auf die Strasse */
-import{bogen,hash,rausch}from'./kit.js?v=3';
+import{bogen,hash,rausch}from'./kit.js?v=5';
 const HOLZ={road:'#b98552',line:'#fff3dc',sh:'#8a5a30',kerb:['#d93829','#ffc629'],wall:['#fff3dc','#d93829'],strasse:'holz',rand:'holz'},ROHR={road:'#3a4f9c',line:'#ffc629',strasse:'bande'};
 const BUNT=['#ff7417','#fff8e6','#d93829','#ffc629','#2589c8','#b8e04a','#ff5fa2'];
 
@@ -12,7 +12,7 @@ export default{id:'chilbi2',statt:'chilbi',thema_alt:'chilbi',lied:'chilbi',name
   ...bogen(-150,160,52,96,176,4,4,4,11,378,378),[-203,4,110,11,360,0],[-203,5,50,11,360,0],[-203,6,-20,11,360,0],...bogen(-152,-56,52,196,344,5,7,7,11,384,384),
   [-98,5,0,11,360,0],[-92,4,56,11,350,0],...bogen(-46,112,46,176,26,5,3,3,11,344,346)],
  obj:[['i',.02,0],['t',.047,1],['c',.075,-4],['b',.105,3],['l',.143,-1,100,2],['l',.143,1,100,2],['c',.16,0],['k',.215,0],['b',.25,-4],['b',.27,4],['c',.285,0],['k',.312,-4],['k',.328,4],['c',.345,3],['i',.392,0],['q',.418,0],['b',.45,0],['f',.468,0,125],['c',.57,0],['d',.592,0],['a',.625,0],['c',.64,-4],['s',.665,-3],['s',.68,4],['r',.7,0],['i',.735,0],['c',.76,-4],['h',.8,-1],['w',.83,0],['b',.85,3],['j',.87,0],['c',.93,-3],['v',.9,0,70,-1]],
- abk:{a:[-200,30],b:[-98,2],sg:1,w:6,br:.3},eng:[[.43,.07]],
+ abk:{a:[-200,30],b:[-98,2],sg:1,w:6,br:.3},flugw:[[.4884,.0151,11.6],[.4813,.0222,11.7]],eng:[[.43,.07],[.113,.004,4.5],[.1191,.0091,2.2],[.2225,.1014,4.5],[.3885,.004,2.2]],
  thema:{n:'Chilbi Platz',unten:'#8a5a30',top:'#2456c8',bot:'#ffc98a',fog:'#f3cfa8',ground:'#7fae4c',ground2:'#a9c65c',sh:'#c98a52',road:'#6e6872',line:'#fff2c9',kerb:['#d93829','#fff8e6'],wall:['#ffc629','#d93829'],sun:'#ffdba0',si:2.7,ai:1.6,am:'#e8e4ff',ag:'#b0885a',leucht:[.6,.78]},
  zone:u=>u>.12&&u<.385?HOLZ:u>.45&&u<.479?ROHR:null,
  rand:'holz',fein:150,nebel:[180,820],nass:.2,gras:1,damm:4,pfeiler:(c,u)=>u<.1||u>.5,pfeilfarbe:0xfff8e6,

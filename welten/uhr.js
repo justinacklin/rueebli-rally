@@ -1,6 +1,6 @@
 /* Tick Tack Turm: im Innern eines riesigen Uhrwerks. Um zwei Zahnräder hinauf, quer über das Zifferblatt an der Wand
    und mit dem Gleiter neben dem grossen Pendel wieder hinunter */
-import{bogen,rausch,hash}from'./kit.js?v=3';
+import{bogen,rausch,hash}from'./kit.js?v=5';
 const ME='#d9a441',M2='#b47f2c',M3='#8a5a24',KU='#c96f42',ST='#8f9aa8',GR='#2f5a4a',EL='#fff4d8',DU='#2b2420';
 /* Zahnrad: flach in der Ebene x z */
 const zahnrad=(b,G,r,z,h,f,f2,sp=6)=>{b.als('metall').add(G.tor,f,0,0,0,r*.84,r*.84,h*2.4,Math.PI/2).add(G.cyl,f2,0,0,0,r*.24,h*1.5,r*.24).add(G.cyl,EL,0,h*.8,0,r*.1,h*.3,r*.1);for(let i=0;i<z;i++){const a=i/z*6.283;b.add(G.box,i%2?f:f2,Math.cos(a)*r*.99,0,Math.sin(a)*r*.99,r*.2,h,r*3.1/z,0,-a)}for(let i=0;i<sp;i++){const a=i/sp*6.283;b.add(G.rb,f2,Math.cos(a)*r*.48,0,Math.sin(a)*r*.48,r*.62,h*.8,r*.13,0,-a)}return b};
@@ -8,7 +8,7 @@ export default{id:'uhr',name:'Tick Tack Turm',band:'#e8b04a',
  pts:[[0,6,110,12,0,0],[0,6,50,12,0,0],[0,6,0,12,0,0],...bogen(60,-30,60,180,360,6,7,14,11,16,14),...bogen(178,2,58,180,0,6,16,24,11,-16,-16),[236,29,-60,11,-10,0],...bogen(180,-130,56,-4,-86,4,33,43,11,-20,-60),[120,46,-190,11,-84,0],[60,47,-191,11,-88,0],[0,47,-191,11,-88,0],[-60,46,-190,11,-84,0],...bogen(-130,-134,56,-86,-176,4,44,35,11,-60,-14),[-186,31,-84,11,0,0],[-186,22,-20,12,0,0],[-186,10,60,12,0,0],...bogen(-130,150,56,180,90,4,7,5,12,-14,-12),[-92,5,206,12,-8,0],...bogen(-56,150,56,90,0,4,5,6,12,-14,-8)],
  obj:[['i',.016,0],['t',.04,1],['c',.055,0],['m',.066,-5],['m',.066,5],['b',.09,4],['c',.115,4],['b',.14,4],['w',.165,0],['i',.193,0],['b',.215,-4],['c',.24,-4],['r',.262,3],['b',.28,-4],['a',.325,0],['i',.345,0],['a',.362,0],['c',.4,-3],['b',.43,-3],['k',.465,-3],['c',.49,3],['b',.51,3],['k',.53,-3],['c',.555,0],['b',.58,-3],['h',.625,1],['c',.645,-3],['i',.668,0],['f',.692,0,94],['y',.725,0],['c',.775,0],['l',.79,-6,36,1],['l',.79,6,36,-1],['s',.828,3],['b',.85,-4],['c',.866,-4],['t',.905,-1],['d',.924,0],['w',.94,0],['b',.957,-4],['c',.972,-3]],
  windhose:['#ffe0a0','#fff4d8'],
- abk:{a:[62,-90],b:[236,-10],sg:-1,w:5.5,br:.64},eng:[[.5,.1]],
+ abk:{a:[62,-90],b:[236,-10],sg:-1,w:5.5,br:.64},eng:[[.5,.1],[.0276,.0058,4.3],[.0812,.0144,2.8],[.1394,.0046,1.6],[.2045,.0063,4.5],[.2149,.0121,4.5],[.8692,.0063,4.3]],
  thema:{n:'Uhrwerk',top:'#12201c',bot:'#6a5434',fog:'#3a3524',ground:'#4a3c28',ground2:'#5a4a30',sh:'#7a5a34',road:'#3f5a50',line:'#ffd77a',kerb:['#e8b04a','#2b2420'],wall:['#b47f2c','#e8c060'],sun:'#ffe2ae',si:2.4,ai:2.2,am:'#ffe9c4',ag:'#6a5a3a',unten:'#5a4022',schein:.1,leucht:[.8,.7],wolken:0},
  strasse:'lack',rand:'holz',bodenart:'metall',fein:60,nebel:[170,820],berge:false,pfeilfarbe:0x8a6430,damm:1,flach:-19,
  zone:q=>q>.41&&q<.6?{road:'#f1e4c0',sh:'#e8b04a',line:'#2b2420',kerb:['#2b2420','#c23b2e'],strasse:'putz',rand:'metall',unten:'#8a6430'}:null,
@@ -22,7 +22,7 @@ export default{id:'uhr',name:'Tick Tack Turm',band:'#e8b04a',
  // Kuckucksuhren Pendel
  pendel:{bogen(b,G,w,H){b.als('holz');for(const s of[-1,1])b.add(G.rb,'#6b3f22',s*(w+2),H/2-1,0,2.6,H+4,3).add(G.rb,'#8a5530',s*(w+2),1,0,3.6,2.4,4);b.add(G.rb,'#8a5530',0,H+2.6,0,w*2+8,5,4.4).add(G.rb,'#5a3218',-w*.52,H+7,0,w*1.25,1.2,6,0,0,.42).add(G.rb,'#5a3218',w*.52,H+7,0,w*1.25,1.2,6,0,0,-.42).als('laub');for(let i=0;i<9;i++)b.add(G.krone,i%2?'#4f8a4a':'#6bab54',-w+i*w/4,H+.3,2,1.2,.9,.6);b.als('putz').add(G.cyl,EL,0,H+3.4,2.3,2.3,.4,2.3,Math.PI/2).als('metall').add(G.box,DU,.5,H+3.8,2.6,1.7,.24,.1,0,0,.5).add(G.box,DU,0,H+4.1,2.6,.2,1.6,.1)},
   arm(a,G,L){a.als('holz').add(G.box,'#a56a38',0,-L/2+.8,0,.5,L-2,.3).als('metall').add(G.cyl,ME,0,-L+1.1,0,2.5,.5,2.5,Math.PI/2).add(G.cyl,EL,0,-L+1.1,.12,1.9,.45,1.9,Math.PI/2).add(G.cyl,KU,0,-L+1.1,.2,.8,.5,.8,Math.PI/2)}},
- bau(k){const{V,G,Bake,tr,sc,THREE,rand,rnd,cam,own,race,fx,nah,stoff}=k,MT=Math.PI,rad=(r,z,h,f,f2,x,y,Z,v,rx=0,rz=0,sp)=>{const g=new THREE.Group(),m=new THREE.Mesh(zahnrad(new Bake(),G,r,z,h,f,f2,sp).geo(),k.vMat);m.castShadow=m.receiveShadow=true;g.add(m);g.position.set(x,y,Z);g.rotation.set(rx,0,rz);sc.add(g);
+ bau(k){const{V,G,Bake,tr,sc,THREE,rand,rnd,cam,own,race,fx,nah,stoff}=k,MT=Math.PI,rad=(r,z,h,f,f2,x,y,Z,v,rx=0,rz=0,sp)=>{const g=new THREE.Group(),m=new THREE.Mesh(zahnrad(new Bake(),G,r,z,h,f,f2,sp).geo(),k.vMat);m.castShadow=m.receiveShadow=true;g.add(m);if(own&&!rx&&!rz)for(let q=0;q<9&&[...Array(24)].some((_,i)=>[1,.7,.4].some(s=>!k.frei(x+Math.cos(i*.262)*r*s*1.08,y,Z+Math.sin(i*.262)*r*s*1.08,h/2)));q++)y-=3;g.position.set(x,y,Z);g.rotation.set(rx,0,rz);sc.add(g);
    // Ruckt im Takt der Uhr weiter
    k.tick((dt,t)=>{const q=Math.floor(t*2),p=Math.min(1,(t*2-q)*3),e=p*p*(3-2*p);m.rotation.y=(q+e)*v});return g};
   k.kristalle();
@@ -38,7 +38,7 @@ export default{id:'uhr',name:'Tick Tack Turm',band:'#e8b04a',
    const lm=new THREE.MeshBasicMaterial({color:'#ffe2a0',transparent:true,opacity:.05,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false}),im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),lm,12),M=new THREE.Matrix4(),Q=new THREE.Quaternion();for(let i=0;i<12;i++){const m=(i*4+2.5)/N*6.283,A=P(m,88),B=P(m,-15,R-190),d=B.clone().sub(A),L=d.length();im.setMatrixAt(i,M.compose(A.add(B).multiplyScalar(.5),Q.setFromUnitVectors(V(0,0,1),d.normalize()),V(18,44,L)))}im.frustumCulled=false;sc.add(im)}
   // Die zwei grossen Räder in den Kurven
   rad(41,34,5,ME,M2,60,11,-30,.09,0,0,8);rad(39,32,5,KU,M3,178,19,2,-.095,0,0,8);
-  {const b=new Bake().als('metall').add(G.cyl,M3,60,-4,-30,5,34,5).add(G.cyl,M3,178,0,2,5,40,5).add(G.cone,ME,60,17,-30,5,8,5).add(G.cone,ME,178,25,2,5,8,5);k.add(b)}
+  {const b=new Bake().als('metall').add(G.cyl,M3,60,-4,-30,3.8,34,3.8).add(G.cyl,M3,178,0,2,5,40,5).add(G.cone,ME,60,17,-30,5,8,5).add(G.cone,ME,178,25,2,5,8,5);k.add(b)}
   // Stehende Räder an der Wand und über der Strasse
   rad(46,32,6,M2,M3,300,60,90,-.06,0,MT/2,8);rad(28,22,6,ST,'#6f7a88',302,100,30,.098,0,MT/2);rad(38,28,6,KU,M3,-285,70,100,.07,0,MT/2);rad(24,18,6,ME,M2,-287,30,150,-.11,0,MT/2);rad(34,26,5,ME,M2,90,82,230,.08,MT/2,0);rad(22,18,5,ST,'#6f7a88',36,98,230,-.12,MT/2,0);
   // Zifferblatt an der Wand

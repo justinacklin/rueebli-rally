@@ -1,6 +1,6 @@
 /* Gletscher Twister: vom Seedorf den gefrorenen Wasserfall hinauf, unter der Lawine durch, die Bobbahn hinunter,
    im Gleitflug durch den Schneetornado über die Gletscherspalte und kopfüber durch die Eishöhle. Am Himmel Nordlicht */
-import{bogen,hash,rausch}from'./kit.js?v=3';
+import{bogen,hash,rausch}from'./kit.js?v=5';
 const s01=(a,b,x)=>{const q=Math.max(0,Math.min(1,(x-a)/(b-a)));return q*q*(3-2*q)};
 const SEE={road:'#8ecdea',sh:'#dcebf8',line:'#ffffff'},FALL={road:'#9fdcf5',sh:'#7fc4e6',line:'#ffffff',kerb:['#5fbbe8','#ffffff'],wall:['#7fd4f5','#ffffff'],rand:'eis'},BOB={road:'#b9e2f4',sh:'#8fcdea',line:'#e0457b',kerb:['#e0457b','#ffffff'],wall:['#e0457b','#ffffff'],rand:'eis'},HOEHLE={road:'#3f78c4',sh:'#2f5fae',line:'#9ff5ff',kerb:['#4fd8ff','#2f8fd0'],wall:['#4fd8ff','#2f6fc0'],rand:'eis',neon:1},PISTE={road:'#c3d6ea',sh:'#f2f7ff',line:'#e0457b',strasse:'schnee'};
 const EIS=['#7fd4f5','#a9e6fb','#5fbbe8','#8fdcf8'];
@@ -13,7 +13,7 @@ export default{id:'eis2',statt:'eis',thema_alt:'eis',lied:'eis',name:'Gletscher 
   ...bogen(286,24,54,5,95,3,45,39,11,58,50),...bogen(268,130,52,262,98,5,38,29,11,-58,-58),...bogen(296,232,50,278,442,5,27,21,11,60,46),
   [262,22,281,11,8,0],[232,24,281,11,0,0],[180,22,281,11,0,0],[128,17,281,11,0,0],[92,15,281,11,20,0],[56,14,282,11,110,0],[18,14,283,11,230,0],[-20,13,282,11,335,0],[-54,11,280,11,372,0],...bogen(-82,220,58,102,172,3,9,8,12,378,372)],
  obj:[['i',.025,0],['c',.05,-4],['w',.07,0],['r',.095,4],['b',.125,-3],['h',.15,-1],['c',.165,3],['q',.185,0],['d',.208,0],['b',.232,0],['k',.262,-3],['c',.278,0],['x',.325,-1,100],['b',.345,4],['c',.36,-4],['i',.392,0],['v',.42,0,130,1],['c',.435,3],['k',.465,-4],['b',.49,-3],['v',.53,0,110,1],['c',.555,-3],['k',.575,4],['i',.605,0],['b',.63,0],['k',.66,-4],['k',.68,4],['c',.7,3],['b',.745,0],['f',.766,0,96],['y',.8,0],['c',.858,0],['k',.878,-4],['k',.893,4],['c',.9,-3],['b',.918,3],['i',.93,0],['j',.95,0]],
- abk:{a:[-140,20],b:[24,-88],sg:1,w:5.5,br:.71},eng:[[.29,.03],[.575,.18],[.88,.055]],
+ abk:{a:[-140,20],b:[24,-88],sg:1,w:5.5,br:.71},flugw:[[.8489,.0192,9.9],[.8505,.022,10.5]],eng:[[.29,.03],[.575,.18],[.88,.055]],
  thema:{n:'Nordlicht',top:'#16246a',bot:'#a8dff0',fog:'#a3c6e8',ground:'#f1f6ff',ground2:'#cfe0f6',sh:'#e4eefb',road:'#a9cbe6',line:'#ffffff',kerb:['#e0457b','#ffffff'],wall:['#9fd3f2','#5d9fd4'],sun:'#ffe2d0',si:2.1,ai:1.75,am:'#dfe9ff',ag:'#8fb0e0',unten:'#6fa8d0',leucht:[.7,.86]},
  strasse:'eis',rand:'schnee',bodenart:'schnee',fein:190,nebel:[150,760],berge:'#5a78b8',gipfel:'#ffffff',damm:7,pfeilfarbe:0x8fc4e6,
  zone:u=>u<.12?PISTE:u<.255?SEE:u<.318?FALL:u<.405?PISTE:u<.775?BOB:u>.845&&u<.925?HOEHLE:PISTE,
@@ -54,7 +54,7 @@ export default{id:'eis2',statt:'eis',thema_alt:'eis',lied:'eis',name:'Gletscher 
    k.tick((dt,t)=>{ri.forEach((m,i)=>{m.rotation.y=-t*(1.9+i*.8);m.position.x=Math.sin(t*.9+i)*1.5});const r=race();if(!r||!(dt>0)||cam.position.distanceTo(f.c)>330)return;for(let i=0;i<dt*150;i++){const a=rnd(6.28),y=rnd(70,0),R=6+Math.pow(y/H,1.5)*30;r.parts.emit(f.c.x+Math.cos(a)*R,-20+y,f.c.z+Math.sin(a)*R,-Math.sin(a)*26,rnd(14,6),Math.cos(a)*26,rnd(1,.5),rnd(1.2,.4),'#ffffff',-3)}})
    // Tannen, Bänke und ein Chalet fliegen im Kreis mit
    const tanne=new Bake().add(G.cyl8,'#5e4634',0,-1,0,.3,1.8,.3).add(G.cone6,'#2f6e63',0,1,0,2,2.8,2).add(G.cone6,'#2f6e63',0,2.8,0,1.5,2.4,1.5).geo(),haus=new Bake().als('holz').add(G.box,'#a5542c',0,0,0,4,3,3.4).als('schnee').add(G.box,'#ffffff',0,2.3,1.2,5,.4,3.2,.62).add(G.box,'#ffffff',0,2.3,-1.2,5,.4,3.2,-.62).geo(),kuh=new Bake().als('fell').add(G.sph,'#fffaf0',0,0,0,1.5,.85,.8).add(G.sph,'#4a3329',.4,.3,.4,.55,.45,.4).add(G.sph,'#fffaf0',1.6,.6,0,.5,.48,.44).add(G.sph,'#f5a9a4',2,.4,0,.25,.25,.33).add(G.cyl8,'#fffaf0',.8,-1,.4,.15,1,.15).add(G.cyl8,'#fffaf0',.8,-1,-.4,.15,1,.15).add(G.cyl8,'#fffaf0',-.8,-1,.4,.15,1,.15).add(G.cyl8,'#fffaf0',-.8,-1,-.4,.15,1,.15).geo();
-   [tanne,haus,tanne,kuh,tanne,tanne].forEach((q,i)=>{const m=new THREE.Mesh(q,vMat);m.castShadow=true;sc.add(m);k.tick((dt,t)=>{const a=t*1.5+i*1.05,y=30+((t*5+i*13)%60),R=17+Math.pow((y+20)/H,1.5)*24;m.position.set(f.c.x+Math.cos(a)*R,y,f.c.z+Math.sin(a)*R);m.rotation.set(t*1.3+i,t*2+i,i)})})}
+   [tanne,haus,tanne,kuh,tanne,tanne].forEach((q,i)=>{const m=new THREE.Mesh(q,vMat);m.castShadow=true;sc.add(m);k.tick((dt,t)=>{const a=t*1.5+i*1.05,y=61+Math.sin(t*.45+i*1.9)*7,R=17+Math.pow((y+20)/H,1.5)*24;m.position.set(f.c.x+Math.cos(a)*R,y,f.c.z+Math.sin(a)*R);m.rotation.set(t*1.3+i,t*2+i,i)})})}
   // Eishöhle: Fahrt über die Decke, Kristalle leuchten
   k.rohr(.85,.922,{r:21,m:3,seg:22,rau:3,farbe:(i,q)=>['#4f9fd8','#3f86c8','#64b4e6','#3a78bc'][(i*3+q*5)%4],art:'eis',mat:stoff({side:THREE.DoubleSide,shadowSide:THREE.DoubleSide,flatShading:true})});
   for(const q of[.85,.922]){const f=k.fest(k.u(q),3),b=new Bake().als('eis');for(let i=0;i<26;i++){const a=i/26*6.283,p=k.P(f,Math.cos(a)*22.5,Math.sin(a)*22.5);if(Math.sin(a)<-.7)continue;b.add(G.lo,EIS[i%4],p.x,p.y,p.z,4,4.6,4,i,i*2);if(Math.sin(a)>.2)b.add(G.cone6,'#d8f4ff',p.x,p.y-5,p.z,1.1,7+hash(i)*4,1.1,Math.PI)}k.add(b,eisM)}
