@@ -29,21 +29,23 @@ function neue(){const o=[],l=[],r=[],jetzt={};for(const p of roh()){const t=art(
 const tasten=p=>{const i=p?.id||'';return/quer/.test(i)?['Unten','Rechts','SL','SR','+ oder −','Oben']:/nintendo|057e|pro controller|joy-con/i.test(i)?['B','A','L','R','+','X']:/054c|dualsense|dualshock|sony|playstation|wireless controller/i.test(i)?['✕','○','L1','R1','Options','△']:['A','B','LB','RB','Menü','Y']};
 
 /* ---------- Sitze ---------- */
-const store=D.store,sitz=[0,1].map(i=>({i,q:null,ok:false,f:null,api:null,ch:null,was:null,x:0}));let phase='aus',lauf=false,pausiert=0,ohneC=false,cfg=null,ende=0,lauf_nr=0,wl=null,rTick=0,flug=0;
+const store=D.store,sitz=[0,1].map(i=>({i,q:null,ok:false,teil:0,f:null,api:null,ch:null,was:null,x:0}));let phase='aus',lauf=false,pausiert=0,ohneC=false,cfg=null,ende=0,lauf_nr=0,wl=null,rTick=0,flug=0;
 const figuren=()=>D.allChars().map(D.cleanChar);
-function figur(s,g){const A=figuren(),n=sitz[1-s.i];let i=A.findIndex(c=>c.n===s.ch?.n);if(i<0)i=g?0:-1;for(let k=0;k<A.length;k++){i=mod(i+(g||1),A.length);if(!(n.q&&n.ch?.n===A[i].n))break}s.ch=A[i];store.set('sofafigur'+s.i,s.ch.n);D.modell(s.i,s.ch)}
-function setzen(s,q){s.q=q;s.ok=false;s.was=null;s.x=0;const w=store.get('sofafigur'+s.i,s.i?'':D.myChar().n),n=sitz[1-s.i];s.ch=figuren().find(c=>c.n===w&&!(n.q&&n.ch?.n===w))||null;if(!s.ch)figur(s,1);D.modell(s.i,s.ch);fx('join');male()}
+function wagen(s,g){const W=Object.keys(D.WAGEN);s.ch={...s.ch,fz:W[mod(W.indexOf(s.ch.fz)+g,W.length)]};store.set('sofawagen'+s.i,s.ch.fz);D.modell(s.i,s.ch)}
+const dreh=(s,g)=>s.teil?wagen(s,g):figur(s,g);
+function figur(s,g){const A=figuren(),n=sitz[1-s.i];let i=A.findIndex(c=>c.n===s.ch?.n);if(i<0)i=g?0:-1;for(let k=0;k<A.length;k++){i=mod(i+(g||1),A.length);if(!(n.q&&n.ch?.n===A[i].n))break}s.ch={...A[i],fz:s.ch?.fz||store.get('sofawagen'+s.i,s.i?'toeffli':D.myChar().fz)};store.set('sofafigur'+s.i,s.ch.n);D.modell(s.i,s.ch)}
+function setzen(s,q){s.q=q;s.ok=false;s.teil=0;s.was=null;s.x=0;const w=store.get('sofafigur'+s.i,s.i?'':D.myChar().n),n=sitz[1-s.i];s.ch=figuren().find(c=>c.n===w&&!(n.q&&n.ch?.n===w))||null;if(s.ch)s.ch=D.cleanChar({...s.ch,fz:store.get('sofawagen'+s.i,s.i?'toeffli':D.myChar().fz)});else figur(s,1);D.modell(s.i,s.ch);fx('join');male()}
 function weg(s){s.q=null;s.ok=false;D.modell(s.i,null);fx('ui_back');male()}
 const kb=t=>`<kbd>${t}</kbd>`;
 function male(){for(const s of sitz){const e=$('sofa'+s.i),n='Spieler '+(s.i+1);e.classList.toggle('ok',s.ok);e.style.setProperty('--sp',FARBE[s.i]);
   if(!s.q){e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><h2>Mitmachen</h2><p>${kb('A')} oder ${kb('✕')} am Controller drücken</p><p>Switch: ${kb('B')}, Joy-Con Paar ${kb('L')} und ${kb('R')}, einzelnes Joy-Con ${kb('SL')} und ${kb('SR')}</p>${sitz[1-s.i].q?.t==='K'?'':`<p>Tastatur: ${kb('Enter')}</p>`}</div>`;continue}
   const K=s.q.t==='K',T=K?['Enter','Esc']:tasten(lies(s.q));
-  e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><div class="sf"><button class="rund" data-g="-1" aria-label="Vorherige Figur">${Symbol64('zurueck')}</button><h2>${esc(s.ch.n)}</h2><button class="rund" data-g="1" aria-label="Nächste Figur">${Symbol64('weiter')}</button></div><p>${s.ok?'Bereit!':kb(T[0])+' bereit'} &nbsp; ${kb(T[1])} ${s.ok?'doch nicht':'aussteigen'}</p></div>`;
-  for(const b of e.querySelectorAll('[data-g]'))b.onclick=()=>{if(!s.ok){figur(s,+b.dataset.g);male()}}}}
+  e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><div class="sf"><button class="rund" data-g="-1" aria-label="Vorherige Wahl">${Symbol64('zurueck')}</button><h2>${esc(s.teil?D.WAGEN[s.ch.fz].n:s.ch.n)}</h2><button class="rund" data-g="1" aria-label="Nächste Wahl">${Symbol64('weiter')}</button></div><p>${s.ok?'Bereit!':kb(T[0])+(s.teil?' bereit':' weiter zum Fahrzeug')} &nbsp; ${kb(T[1])} ${s.ok?'doch nicht':s.teil?'andere Figur':'aussteigen'}</p></div>`;
+  for(const b of e.querySelectorAll('[data-g]'))b.onclick=()=>{if(!s.ok){dreh(s,+b.dataset.g);male()}}}}
 const wer=a=>a.map(s=>'Spieler '+(s.i+1)).join(' und ');
-function bereit(s){s.ok=true;fx('ui_ok');male();if(sitz.every(s=>s.ok))setTimeout(()=>{if(phase==='sitze'&&sitz.every(s=>s.ok))strecke()},350)}
-const zurueck=s=>{if(s.ok){s.ok=false;fx('ui_back');male()}else weg(s)};
-function strecke(){phase='strecke';for(const s of sitz)rahmen(s);D.strecken()}
+function bereit(s){if(!s.teil){s.teil=1;fx('ui_ok');return male()}s.ok=true;fx('ui_ok');male();if(sitz.every(s=>s.ok))setTimeout(()=>{if(phase==='sitze'&&sitz.every(s=>s.ok))strecke()},350)}
+const zurueck=s=>{if(s.ok){s.ok=false;fx('ui_back');male()}else if(s.teil){s.teil=0;fx('ui_back');male()}else weg(s)};
+function strecke(){phase='strecke';for(const s of sitz)rahmen(s);D.waehlen()}
 function oeffnen(){phase='sitze';for(const s of sitz){s.ok=false;s.was=null}alt={};D.bereich();D.show('sofa');male()}
 // Ganz heraus: Rahmen und Controller freigeben
 function schliessen(){phase='aus';lauf=false;for(const s of sitz){raus(s);s.q=null;s.ok=false;D.modell(s.i,null)}$('halb').hidden=true;try{wl?.release()}catch{}wl=null}
@@ -61,18 +63,21 @@ async function start(c){const nr=++lauf_nr,gilt=()=>nr===lauf_nr;cfg=c={...c,vor
 // Kameraflug: läuft über die ganze Breite, danach teilt sich das Bild. Überspringen darf jeder der beiden
 function teilen(){flug=0;$('halb').classList.remove('vorflug')}
 function flugWeg(){if(!flug||pausiert||phase!=='rennen')return;teilen();const t=clock()+D.STEH-.1;for(const s of sitz)s.api.t0(t,1)}
+const feld=()=>baue({}).grid;
 const baue=t=>{const g=D.bots(Math.min(10,D.gegner()),sitz.map(s=>s.ch.n)).map(b=>({...b,owner:'p0'}));for(const s of sitz)g.push({id:'p'+s.i,name:s.ch.n,ch:s.ch,bot:false,owner:'p'+s.i});return{...t,grid:g}};
-function pause(txt){if(!lauf||phase!=='rennen'||pausiert||ende===2)return;pausiert=clock();for(const s of sitz)s.api.halt(true);$('pn').textContent=txt||'';$('pr2').disabled=false;fx('pause');D.show('pause')}
+function pause(txt){if(!lauf||phase!=='rennen'||pausiert||ende===2)return;pausiert=clock();for(const s of sitz)s.api.halt(true);$('pn').textContent=txt||'';$('pr2').disabled=D.imCup();fx('pause');D.show('pause')}
 function weiter(){if(!pausiert)return;const d=clock()-pausiert;pausiert=0;if(flug)flug+=d;for(const s of sitz)s.api.halt(false,d);fx('resume');D.show(null)}
-function beenden(){++lauf_nr;pausiert=0;lauf=false;ende=0;for(const s of sitz)raus(s);$('halb').hidden=true;$('res').classList.remove('mittig');D.neu();phase='strecke';for(const s of sitz)rahmen(s);D.strecken()}
-function resultat(){$('res').classList.add('mittig');const r=sitz[0].api.race();if(!r)return;const o=sitz.map(s=>r.karts.find(k=>k.id==='p'+s.i)),v=o[0].rank<o[1].rank?0:1;$('rt').textContent='Spieler '+(v+1)+' gewinnt!';$('rs').textContent=o.map((k,i)=>'Spieler '+(i+1)+': '+k.rank+'. Platz').join(', ');
- const H=r.order.map((k,i)=>{const p=o.indexOf(k);return`<div class="r${i+1}"${p<0?'':` style="background:${FARBE[p]}"`}><b>${i+1}</b><span>${p<0?'':'S'+(p+1)+' '}${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}</em></div>`}).join('');if($('rb')._h!==H){$('rb')._h=H;$('rb').className='';$('rb').innerHTML=H}}
+function beenden(){D.cupAus();ablegen();D.strecken()}
+// Rennen weg, Rahmen für das nächste vorbereiten
+function ablegen(){++lauf_nr;pausiert=0;lauf=false;ende=0;for(const s of sitz)raus(s);$('halb').hidden=true;$('res').classList.remove('mittig');D.neu();phase='strecke';for(const s of sitz)rahmen(s)}
+function resultat(){if(D.cupStand())return;$('res').classList.add('mittig');const r=sitz[0].api.race();if(!r)return;const o=sitz.map(s=>r.karts.find(k=>k.id==='p'+s.i)),v=o[0].rank<o[1].rank?0:1;$('rt').textContent='Spieler '+(v+1)+' gewinnt!';$('rs').textContent=o.map((k,i)=>'Spieler '+(i+1)+': '+k.rank+'. Platz').join(', ');
+ const H=r.order.map((k,i)=>{const p=o.indexOf(k);return`<div class="r${i+1}"${p<0?'':` style="background:${FARBE[p]}"`}><b>${i+1}</b><span>${p<0?'':'S'+(p+1)+' '}${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}${D.punkt(i)}</em></div>`}).join('');if($('rb')._h!==H){$('rb')._h=H;$('rb').className='';$('rb').innerHTML=H}}
 
 /* ---------- Takt, einmal pro Bild ---------- */
 function takt(){if(phase==='aus')return;
  if(phase==='sitze'){for(const q of neue()){const s=sitz.find(s=>!s.q);if(s)setzen(s,q)}
   for(const s of sitz){if(!s.q||s.q.t==='K')continue;const p=lies(s.q);if(!p){weg(s);continue}const n=p.buttons.map((_,i)=>B(p,i)),hit=i=>s.was&&n[i]&&!s.was[i],ax=p.axes[0]||0,x=n[14]?-1:n[15]?1:Math.abs(ax)>.55?Math.sign(ax):0;
-   if(x&&x!==s.x&&!s.ok){figur(s,x);fx('ui_move');male()}s.x=x;if(hit(1))zurueck(s);else if(hit(0)&&!s.ok)bereit(s);s.was=n}return}
+   if(x&&x!==s.x&&!s.ok){dreh(s,x);fx('ui_move');male()}s.x=x;if(hit(1))zurueck(s);else if(hit(0)&&!s.ok)bereit(s);s.was=n}return}
  if(phase!=='rennen')return;
  // Controller weg: anhalten. Der gleiche kommt von selbst zurück, sonst übernimmt der nächste, der sich meldet
  const ohne=()=>sitz.filter(s=>s.q.t!=='K'&&!lies(s.q)),w=ohne();if(w.length){for(const q of neue()){const s=ohne()[0];if(s)s.q=q}const x=ohne(),t=x.length?'Controller weg: '+wer(x)+'. Verbinde ihn wieder oder drück am neuen den unteren Knopf.':'Controller ist wieder da.';if(!pausiert)pause(t);else if($('pn').textContent!==t)$('pn').textContent=t}else{alt={};if(ohneC&&pausiert)$('pn').textContent='Controller ist wieder da.'}ohneC=w.length>0;
@@ -86,13 +91,13 @@ function taste(e,ab){const s=sitz.find(s=>s.q?.t==='K');
  if(phase!=='sitze'||!ab||D.cur()!=='sofa')return false;if(e.repeat)return true;const c=e.code;
  if(c==='Enter'||c==='NumpadEnter'){if(!s){const f=sitz.find(s=>!s.q);if(f)setzen(f,{t:'K'})}else if(!s.ok)bereit(s);return true}
  if(c==='Escape'){if(s)zurueck(s);else verlassen();return true}
- const g=c==='ArrowLeft'||c==='KeyA'?-1:c==='ArrowRight'||c==='KeyD'?1:0;if(g&&s&&!s.ok){figur(s,g);fx('ui_move');male()}return!!g||/^Arrow|Space/.test(c)}
+ const g=c==='ArrowLeft'||c==='KeyA'?-1:c==='ArrowRight'||c==='KeyD'?1:0;if(g&&s&&!s.ok){dreh(s,g);fx('ui_move');male()}return!!g||/^Arrow|Space/.test(c)}
 const verlassen=()=>{schliessen();D.menu()};
 // Beide Controller zusammen als einer, für Strecke, Pause und Resultat
 let letzter=null;
 function alle(){const L=sitz.map(s=>lies(s.q)).filter(Boolean);if(!L.length)return null;const an=p=>p.buttons.some((_,i)=>B(p,i))||Math.hypot(p.axes[0]||0,p.axes[1]||0)>.5,a=L.find(an);if(a)letzter=a.id;const st=L.reduce((m,p)=>Math.hypot(p.axes[0]||0,p.axes[1]||0)>Math.hypot(m.axes[0]||0,m.axes[1]||0)?p:m);
  return bau(letzter||L[0].id,[st.axes[0]||0,st.axes[1]||0],Array.from({length:17},(_,i)=>L.some(p=>B(p,i))))}
-const S={get an(){return phase!=='aus'},get lauf(){return lauf},get phase(){return phase},sitz,takt,taste,alle,oeffnen,verlassen,pause,weiter,beenden,flugWeg,
+const S={get an(){return phase!=='aus'},get lauf(){return lauf},get phase(){return phase},sitz,takt,taste,alle,oeffnen,verlassen,pause,weiter,beenden,fertig:ablegen,feld,fahren:start,order:()=>sitz[0].api.race().order,flugWeg,
  los:t=>start(baue(t)),nochmals(){pausiert=0;D.show(null);start(cfg)},
  // Für die Rahmen
  snd,pad:i=>lies(sitz[i].q),tastatur:i=>sitz[i].q?.t==='K',melde(i,api){sitz[i].api=api},an_:(i,m)=>{const a=sitz[1-i].api;if(!a)return;if(m.s)a.recv(m);else if(m.m==='ev')a.ev(JSON.stringify(m.e))}};

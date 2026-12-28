@@ -3,10 +3,14 @@
 Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Strecken und Items.
 
 - **Solo:** 24 Strecken, jede mit eigenem Thema, eigenem Lied und eigenen Hindernissen, gegen bis zu 11 Bots.
+- **Cups:** 6 Cups mit je vier Rennen, Punkten, Zwischenstand und Siegerehrung, allein, im Splitscreen und im Raum mit Freunden. Vier Tempi.
+- **Fahrer:** 20 eigene Figuren und 12 Fahrzeuge zur Auswahl. Alle fahren genau gleich schnell.
 - **Mit Freunden:** bis zu 8 Fahrer über einen Raumcode, dazu Zuschauer am Fernseher.
-- **Selber bauen:** Editor für Strecken und Figuren, Regler für das Fahrgefühl.
+- **Selber bauen:** Editor für Strecken und Figuren.
 
 `index.html` ist das Spiel, `haus.js` baut das Rüebli Warenhaus, `stil.css` die Oberfläche. Die Strecken liegen als einzelne Dateien in `welten/` (Werkzeugkasten `kit.js`, Reihenfolge in `alle.js`), ihre Bilder für die Auswahl in `vorschau/`. `netz.js` ist der Umweg für Geräte, die sich nicht direkt verbinden können.
+
+`cups.js` enthält Cups, Punkte und Tempi, `wagen.js` die Fahrzeuge und die neueren Figuren.
 
 Ton: `lieder/` enthält die mit Gemini aufgenommenen Lieder als MP3 (Liste und Schleifenlängen in `lieder/liste.js`). Fehlt eine Aufnahme, erzeugt `klang.js` das Lied aus den Noten in `noten.js`. `effekte.js` enthält die Rezepte der Soundeffekte. `symbole.js` enthält die gezeichneten Symbole. Lieder, Effekte und Symbole entstanden mit Gemini. Nach einer Änderung an einer dieser Dateien die Zahl hinter `?v=` in `index.html` erhöhen.
 
