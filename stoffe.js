@@ -39,7 +39,7 @@ export function Stoffe(THREE,ren,fein=1024){
  const tex=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
 
  /* ---------- Gemeinsame Werte ---------- */
- const C=c=>new THREE.Color(c),U={uM:{value:tex},uA:{value:musterTextur(THREE,ren,fein)},uT:{value:0},uFein:{value:1},uLagen:{value:12},uNass:{value:0},uOben:{value:C('#3f9ede')},uRand:{value:C('#d9f1f5')},uBoden:{value:C('#79b63f')},uSonne:{value:C('#fff2d4')},uStadt:{value:0},
+ const C=c=>new THREE.Color(c),U={uM:{value:tex},uA:{value:musterTextur(THREE,ren,fein)},uT:{value:0},uFein:{value:2},uLagen:{value:12},uNass:{value:0},uOben:{value:C('#3f9ede')},uRand:{value:C('#d9f1f5')},uBoden:{value:C('#79b63f')},uSonne:{value:C('#fff2d4')},uStadt:{value:0},
   uTab:{value:[0,1,2].flatMap(k=>TAB.map(t=>new THREE.Vector4(...t.slice(k*4,k*4+4))))},uLP:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]},uLC:{value:[C(0),C(0)]}};
  const UMG=`uniform vec3 uOben,uRand,uBoden,uSonne;uniform float uStadt;
 vec3 umgebung(vec3 r){vec3 c=mix(uRand,uOben,smoothstep(.02,.7,r.y));c+=uSonne*.35*smoothstep(.3,.42,r.y)*smoothstep(.62,.5,r.y);c=mix(uBoden*.45,c,smoothstep(-.12,.06,r.y));
@@ -63,6 +63,8 @@ float zz(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract(
   float r=.62*(1.-vH/lang);if(r<=0.||dot(f,f)>r*r)discard;diffuseColor.rgb*=mix(.7,1.12,vH)*(.9+.2*z.x);}`:''}
  ${W?'':S?`{vec2 q=vR.xy*vB.x,dx=dFdx(q),dy=dFdy(q);vec4 t=textureGrad(uA,vec3(q,float(vI)),dx,dy);muster=t.b;vec4 g=texture2D(uM,vR.xy*vec2(.021,.013)+.37),g2=texture2D(uM,vR.xy*vec2(.11,.07));float weit=length(vViewPosition);
   float l=abs(vR.x)/max(1.,vR.z),fahr=smoothstep(.34,.0,abs(l-.36)),belag=step(.3,vB.w);
+  // Durchgezogene Linie am Rand der Fahrbahn
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.72,.68),belag*smoothstep(.1,.07,abs(abs(vR.x)-vR.z+1.42)));
   // Aufgemalte Linien sind heller als der Belag und in den Vertiefungen abgerieben
   float farbe=belag*smoothstep(.42,.62,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))*step(l,.93);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.11,.12),farbe*smoothstep(.40,.27,t.a*.7+g2.b*.55-.1)*.7);
   diffuseColor.rgb*=1.+(muster-.5)*vB.y*1.7*(1.-farbe*.5);diffuseColor.rgb*=1.+((g.b-.5)*.5+(g2.b-.5)*.22)*vA.y*step(.01,vB.y);diffuseColor.rgb*=1.-fahr*.14*vB.w;
@@ -74,7 +76,7 @@ float zz(vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract(
   nass=smoothstep(.60,.70,g.b+uNass*.28+(.45-t.a)*.09)*min(1.,uNass*3.)*vB.w;diffuseColor.rgb*=1.-nass*.42;vec2 gr=(t.rg-.5)*2.*vA.x;dh=vec2(dot(gr,dx),dot(gr,dy))*vB.z*(1.-nass);}`
  :`if(vB.y>0.){vec3 n=abs(vOn),p=vO*vB.x,dx=dFdx(p),dy=dFdy(p);float L=float(vI),K=vA.x;
   // Von der Seite projiziert, an den Übergängen zwei Richtungen gemischt
-  n/=max(n.x,max(n.y,n.z));vec3 w=clamp((n-.72)*3.6,0.,1.);if(uFein<.5)w=step(vec3(.9999),n);w/=w.x+w.y+w.z;vec4 t=vec4(0.);
+  n/=max(n.x,max(n.y,n.z));vec3 w=clamp((n-.72)*3.6,0.,1.);if(uFein<1.5)w=step(vec3(.9999),n);w/=w.x+w.y+w.z;vec4 t=vec4(0.);
   if(w.y>.01){vec4 a=textureGrad(uA,vec3(p.xz,L),dx.xz,dy.xz);vec2 g=a.rg*2.-1.;t+=a*w.y;dh+=vec2(dot(g,dx.xz),dot(g,dy.xz))*w.y;}
   if(w.x>.01){vec4 a=textureGrad(uA,vec3(p.zy,L),dx.zy,dy.zy);vec2 g=a.rg*2.-1.;t+=a*w.x;dh+=vec2(dot(g,dx.zy),dot(g,dy.zy))*w.x;}
   if(w.z>.01){vec4 a=textureGrad(uA,vec3(p.xy,L),dx.xy,dy.xy);vec2 g=a.rg*2.-1.;t+=a*w.z;dh+=vec2(dot(g,dx.xy),dot(g,dy.xy))*w.z;}

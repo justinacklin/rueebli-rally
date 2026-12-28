@@ -131,8 +131,9 @@
 <script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=7"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=1"></script><script src="klang.js?v=10"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import{Stoffe,ART}from'./stoffe.js?v=4';
-import Figuren from'./figuren.js?v=1';
+import{Stoffe,ART}from'./stoffe.js?v=5';
+import Figuren from'./figuren.js?v=2';
+import{randDeko}from'./rand.js?v=1';
 import{Haus}from'./haus.js?v=1';
 import{Kit}from'./welten/kit.js?v=3';
 import Vorspann,{FLUG,STEH,VORLAUF}from'./vorspann.js?v=1';
@@ -473,14 +474,15 @@ function botInput(k,tr,dt,time){
 /* ================= GRAFIK ================= */
 const ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
-const OB=Stoffe(THREE,ren,S2||matchMedia('(pointer:coarse)').matches||ren.capabilities.maxTextureSize<8192?512:1024),{stoff}=OB; // Oberflächen, Himmel und Leuchten: stoffe.js
+const SPAR=!!S2||matchMedia('(pointer:coarse)').matches; // Handy oder geteiltes Bild: weniger Haare, Halme und kleinere Muster
+const OB=Stoffe(THREE,ren,SPAR||ren.capabilities.maxTextureSize<8192?512:1024),{stoff}=OB; // Oberflächen, Himmel und Leuchten: stoffe.js
 const cam=new THREE.PerspectiveCamera(68,1,.1,1400);
 let pxr=Math.min(devicePixelRatio||1,1.75);
 /* Qualität: 0 alles, 1 ohne Leuchten, 2 und 3 weniger Bildpunkte und kleinere Schatten, 4 ohne Schatten und Relief. Ruckelt es, geht es automatisch eine Stufe tiefer */
 let stufe=0;const SCHATTEN=[2048,2048,1024,1024,1024],PXR=[1,1,.8,.62,.5],pxr0=pxr;
 // Quadrat der Entfernung, ab der ein Kart die grobe Form bekommt
-const NAHE=matchMedia('(pointer:coarse)').matches||S2?[110,90,70,50,30]:[324,225,144,90,50];
-function setStufe(n){stufe=n;pxr=Math.max(.6,pxr0*PXR[n]);size();OB.U.uFein.value=n<4?1:0;const s=race?.w.sun;if(s){s.castShadow=n<4;if(s.shadow.mapSize.x!==SCHATTEN[n]){s.shadow.mapSize.setScalar(SCHATTEN[n]);s.shadow.map?.dispose();s.shadow.map=null}}}
+const NAHE=SPAR?[110,90,70,50,30]:[324,225,144,90,50];
+function setStufe(n){stufe=n;pxr=Math.max(.6,pxr0*PXR[n]);size();OB.U.uFein.value=n<4?SPAR||n>1?1:2:0;const s=race?.w.sun;if(s){s.castShadow=n<4;if(s.shadow.mapSize.x!==SCHATTEN[n]){s.shadow.mapSize.setScalar(SCHATTEN[n]);s.shadow.map?.dispose();s.shadow.map=null}}}
 function size(){ren.setPixelRatio(pxr);ren.setSize(VW(),VH(),false);cam.aspect=VW()/VH();cam.updateProjectionMatrix()}size();
 // Halbes Bild: höherer Blickwinkel, damit man seitlich gleich viel Strasse sieht
 const weit=f=>S2&&cam.aspect<1.3?Math.min(108,Math.atan(Math.tan(f*Math.PI/360)*Math.min(1.3,1.12/cam.aspect))*360/Math.PI):f;
@@ -496,14 +498,19 @@ const MF={};for(const[k,l]of Object.entries({
 /* Bake: viele kleine Formen zu einer Geometrie mit Farben und Material verschmelzen */
 class Bake{constructor(){this.p=[];this.n=[];this.c=[];this.m=[];this.k=null}
  als(k){this.k=k==null?null:ART[k];return this}
- add(g,col,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(sx,sy,sz));g=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m);const c=new THREE.Color(col),P0=g.attributes.position.array,N0=g.attributes.normal.array;if(sx*sy*sz<0)for(const A of[P0,N0])for(let i=0;i<A.length;i+=9)for(let k=3;k<6;k++){const t=A[i+k];A[i+k]=A[i+k+3];A[i+k+3]=t} // gespiegelt: Dreiecke wieder nach aussen drehen
+ add(g,col,x=0,y=0,z=0,sx=1,sy=1,sz=1,rx=0,ry=0,rz=0){const m=new THREE.Matrix4().compose(V(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),V(sx,sy,sz));if(g===G.krone&&(this.k??MF[col])!==ART.laub)g=G.knolle;g=(g.index?g.toNonIndexed():g.clone()).applyMatrix4(m);const c=new THREE.Color(col),P0=g.attributes.position.array,N0=g.attributes.normal.array;if(sx*sy*sz<0)for(const A of[P0,N0])for(let i=0;i<A.length;i+=9)for(let k=3;k<6;k++){const t=A[i+k];A[i+k]=A[i+k+3];A[i+k+3]=t} // gespiegelt: Dreiecke wieder nach aussen drehen
   for(let i=0;i<P0.length;i++){this.p.push(P0[i]);this.n.push(N0[i])}const mt=this.k??MF[col]??0;for(let i=0;i<P0.length/3;i++){this.c.push(c.r,c.g,c.b);this.m.push(mt)}return this}
  geo(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(this.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setAttribute('mt',new THREE.Float32BufferAttribute(this.m,1));return g}}
 /* Würfel mit gebrochenen Kanten, fängt Licht an den Rändern */
 function rundBox(){const g=new THREE.BoxGeometry(1,1,1,4,4,4),p=g.attributes.position,n=g.attributes.normal,r=.16,a=V(),b=V();for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i);for(const k of['x','y','z'])if(Math.abs(a[k])>.2&&Math.abs(a[k])<.4)a[k]=Math.sign(a[k])*(.5-r);b.copy(a).clampScalar(-.5+r,.5-r);a.sub(b);if(a.lengthSq()>1e-6){a.normalize();n.setXYZ(i,a.x,a.y,a.z);b.addScaledVector(a,r)}p.setXYZ(i,b.x,b.y,b.z)}return g}
-/* Baumkrone: beulige Kugel mit weichen Kanten */
-function krone(){const g=new THREE.IcosahedronGeometry(1,2),p=g.attributes.position,n=g.attributes.normal,a=V();for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).normalize();n.setXYZ(i,a.x,a.y,a.z);a.multiplyScalar(1+.09*Math.sin(a.x*7+a.y*4)+.08*Math.sin(a.z*8-a.y*6)+.05*Math.sin(a.x*13+a.z*11));p.setXYZ(i,a.x,a.y,a.z)}return g}
-const G={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,20,13),fein:new THREE.SphereGeometry(1,28,18),ring:new THREE.TorusGeometry(1,.22,5,10),kug:new THREE.SphereGeometry(1,8,6),mit:new THREE.SphereGeometry(1,12,8),rohr:new THREE.CylinderGeometry(1,1,1,8),mund:(()=>{const g=new THREE.SphereGeometry(1,14,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setY(i,(y>0?y*.12:y)+x*x*.34)}return g})(),rb:rundBox(),krone:krone(),lo:new THREE.IcosahedronGeometry(1,1),cyl:new THREE.CylinderGeometry(1,1,1,16),cyl8:new THREE.CylinderGeometry(1,1,1,7),cone:new THREE.ConeGeometry(1,1,16),cone6:new THREE.ConeGeometry(1,1,7),cap:new THREE.CapsuleGeometry(1,2,4,10),tor:new THREE.TorusGeometry(1,.22,8,18),arc:new THREE.TorusGeometry(1,.2,7,12,Math.PI*.95),half:new THREE.SphereGeometry(1,18,8,0,6.3,0,1.6),keil:new THREE.SphereGeometry(1,4,7,0,Math.PI/4,0,1.5),
+/* Baumkrone: beulige Kugel, darauf einzelne Blätter, die am Rand abstehen */
+function krone(fein=3,NB=150){const g=new THREE.IcosahedronGeometry(1,fein),p=g.attributes.position,a=V(),P=[],N=[],bu=a=>1+.10*Math.sin(a.x*7+a.y*4)+.08*Math.sin(a.z*8-a.y*6)+.06*Math.sin(a.x*13+a.z*11);for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).normalize();N.push(a.x,a.y,a.z);a.multiplyScalar(bu(a)*.97);P.push(a.x,a.y,a.z)}
+ const t=V(),b=V(),o=V(),q=V();for(let i=0;i<NB;i++){const y=1-(i+.5)/NB*1.8,w=i*2.39996,r=Math.sqrt(Math.max(0,1-y*y));a.set(Math.cos(w)*r,y,Math.sin(w)*r);t.set(-Math.sin(w*1.7),Math.cos(w*3.1)*.6-.3,Math.cos(w*1.7)).addScaledVector(a,-t.dot(a)).normalize();b.crossVectors(a,t);const l=(NB<100?.27:.17)+.07*Math.sin(i*5),R=bu(a);o.copy(a).multiplyScalar(R*.985);const E=(x,z,h)=>q.copy(o).addScaledVector(b,x*l).addScaledVector(t,z*l).addScaledVector(a,h*l).toArray();
+  P.push(...E(-.42,.5,.1),...E(.42,.5,.1),...E(0,1.45,.75),...E(.42,.5,.1),...E(-.42,.5,.1),...E(0,-.2,-.1));for(let k=0;k<6;k++)N.push(a.x,a.y,a.z)}
+ const h=new THREE.BufferGeometry();h.setAttribute('position',new THREE.Float32BufferAttribute(P,3));h.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));return h}
+/* Felsbrocken: Kugel mit abgeschlagenen Flächen */
+function brocken(fein=3){const g=new THREE.IcosahedronGeometry(1,fein),p=g.attributes.position,a=V(),F=[];for(let i=0;i<17;i++){const y=1-(i+.5)/17*2,r=Math.sqrt(1-y*y),w=i*2.4;F.push([V(Math.cos(w)*r,y,Math.sin(w)*r),.8+.13*Math.sin(i*4.7)])}for(let i=0;i<p.count;i++){a.fromBufferAttribute(p,i).normalize();let d=1.04;for(const[f,h]of F){const c=a.dot(f);if(c>.2)d=Math.min(d,h/c)}a.multiplyScalar(d*(1+.012*Math.sin(a.x*19+a.y*23)));p.setXYZ(i,a.x,a.y,a.z)}g.computeVertexNormals();return g}
+const G={box:new THREE.BoxGeometry(1,1,1),sph:new THREE.SphereGeometry(1,20,13),fein:new THREE.SphereGeometry(1,28,18),ring:new THREE.TorusGeometry(1,.22,5,10),kug:new THREE.SphereGeometry(1,8,6),mit:new THREE.SphereGeometry(1,12,8),rohr:new THREE.CylinderGeometry(1,1,1,8),mund:(()=>{const g=new THREE.SphereGeometry(1,14,10),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i);p.setY(i,(y>0?y*.12:y)+x*x*.34)}return g})(),rb:rundBox(),krone:SPAR?krone(2,60):krone(),busch:krone(1,56),knolle:krone(3,0),stein:brocken(1),lo:brocken(SPAR?2:3),cyl:new THREE.CylinderGeometry(1,1,1,16),cyl8:new THREE.CylinderGeometry(1,1,1,7),cone:new THREE.ConeGeometry(1,1,16),cone6:new THREE.ConeGeometry(1,1,7),cap:new THREE.CapsuleGeometry(1,2,4,10),tor:new THREE.TorusGeometry(1,.22,8,18),arc:new THREE.TorusGeometry(1,.2,7,12,Math.PI*.95),half:new THREE.SphereGeometry(1,18,8,0,6.3,0,1.6),keil:new THREE.SphereGeometry(1,4,7,0,Math.PI/4,0,1.5),
  eck:(()=>{const g=new THREE.ExtrudeGeometry(new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(1,0),new THREE.Vector2(0,1)]),{depth:.03,bevelEnabled:false});g.rotateX(Math.PI/2);return g})()}; // keil: Schirmbahn (kiel: von innen gesehen), eck: flaches Dreieck nach +x und +z
 G.kiel=(()=>{const g=G.keil.toNonIndexed(),p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i+=9)for(let k=3;k<6;k++){const t=p[i+k];p[i+k]=p[i+k+3];p[i+k+3]=t;const u=n[i+k];n[i+k]=n[i+k+3];n[i+k+3]=u}for(let i=0;i<n.length;i++)n[i]*=-1;return g})();
 /* Pilz mit flachem Hut und Kragen, für den Wegweiser */
@@ -536,7 +543,7 @@ const sMat=stoff({side:THREE.DoubleSide});
 function wehen(m,t,v,s){const p=m.geometry.attributes.position,n=m.geometry.attributes.normal,w=clamp(v/26);let x=0,y=0,z=0;for(let i=0;i<SN;i++){const q=i/(SN-1),a=Math.sin(t*(7+9*w)-i*1.05)*(.1+.24*w)*q,b=lerp(-1.25,.12+Math.sin(t*8.3-i*.8)*.42*q,w);if(i){x+=.14*Math.sin(a*2-s*.5*q);y+=.14*Math.sin(b);z-=.14*Math.max(.3,Math.cos(b))}const h=.1+.05*q;p.setXYZ(i*2,x-a*.2,y+h,z);p.setXYZ(i*2+1,x+a*.2,y-h,z);const l=Math.hypot(1,a*2);for(const k of[0,1])n.setXYZ(i*2+k,1/l,.25,a*2/l)}p.needsUpdate=n.needsUpdate=true}
 // Kopf mit Gesicht und losen Teilen, auch einzeln für die Bilder in der Auswahl
 /* Haare: dieselbe Haut mehrmals übereinander, jede Lage etwas weiter aussen (art 'pelz' in stoffe.js). Nur in der Nähe zu sehen */
-const pMat=stoff({},'pelz'),LAGEN=matchMedia('(pointer:coarse)').matches||S2?5:9;OB.U.uLagen.value=LAGEN;
+const pMat=stoff({},'pelz'),LAGEN=SPAR?5:9;OB.U.uLagen.value=LAGEN;
 function pelz(g){const m=new THREE.InstancedMesh(g,pMat,LAGEN),M=new THREE.Matrix4();for(let i=0;i<LAGEN;i++)m.setMatrixAt(i,M);m.frustumCulled=false;m.receiveShadow=true;return m}
 /* lod sammelt [Mesh, fein, grob]: Karts weit vorne bekommen die grobe Form, siehe look() */
 function kopfModell(ch,lod){const bau=()=>{const wp=new FI.FB();return[FI.kopf(ch,wp),wp.p.length?wp.geo():null]},A=FI.fein(true,bau),B=lod&&FI.fein(false,bau),hd=new THREE.Mesh(A[0],kMat);hd.scale.setScalar(1.18);hd.castShadow=hd.receiveShadow=true;let wi=null;if(A[1]){wi=new THREE.Mesh(A[1],kMat);wi.position.y=.58;wi.castShadow=true;hd.add(wi)}
@@ -725,10 +732,10 @@ function buildWorld(tr){
  const pos=[],nor=[],col=[],smt=[],srp=[],glow={p:[],n:[],c:[]},neon={p:[],n:[],c:[]};let sm=0;const SM=['asphalt','eis','nass'],road0={fluss:'sand',eis:'eis',nacht:'nass',orbit:'bande',haus:'putz'}[tr.d.theme]||WL?.strasse||'asphalt',sch0={haus:'stoff',eis:'schnee',nacht:'putz',orbit:'bande'}[tr.d.theme]||WL?.rand||'gras';
  const pt=(i,lat,h,o)=>o.copy(tr.C[i%tr.n]).addScaledVector(tr.B[i%tr.n],lat).addScaledVector(tr.N[i%tr.n],h);const q=[V(),V(),V(),V()],nn=V(),e1=V();
  const quad=(i,la,ha,lb,hb,la2,ha2,lb2,hb2,cl,dst)=>{const j=i+1;pt(i,la,ha,q[0]);pt(i,lb,hb,q[1]);pt(j,lb2,hb2,q[2]);pt(j,la2,ha2,q[3]);nn.subVectors(q[1],q[0]).cross(e1.subVectors(q[3],q[0])).normalize();if(!(nn.lengthSq()>.5))return;cc.set(cl);const D=dst||{p:pos,n:nor,c:col};for(const k of[0,1,2,0,2,3]){D.p.push(q[k].x,q[k].y,q[k].z);D.n.push(nn.x,nn.y,nn.z);D.c.push(cc.r,cc.g,cc.b);if(!dst){smt.push(sm);srp.push(k===0||k===3?la+(ha||0):lb+(hb||0),(k<2?i:j)*tr.ds,tr.W[i%tr.n])}}};
- const n=tr.n,shade=(c,f)=>'#'+cc.set(c).multiplyScalar(f).getHexString();
+ const saum=[],n=tr.n,shade=(c,f)=>'#'+cc.set(c).multiplyScalar(f).getHexString();
  for(let i=0;i<n;i++){if(tr.gap[i]||tr.klapp.some(z=>{const d=mod(i-z.u,n)*tr.ds;return d<KL*2-tr.ds*.4}))continue;const j=(i+1)%n,w=tr.W[i],w2=tr.W[j],s=w+tr.S[i],s2=w2+tr.S[j],al=Math.floor(i/2)%2,zo=fl?.zone[i],WZ=!zo&&WL?.zone?.(i/n),zf=zo?FZONE[zo]:WZ?{...th,...WZ}:th,ND=zf.neon?neon:null,rc=shade(zf.road,1+((i*7919)%5-2)*.012),op=tr.open[i],k=1;
   const st=(l0,l1,m0,m1,c,D)=>quad(i,l0,0,l1,0,m0,0,m1,0,c,D);
-  sm=op?ART.bande:zo===3?ART.holz:ART[zo?'putz':WZ?.rand||sch0];st(-s,-w,-s2,-w2,op?zf.kerb[0]:al?zf.sh:shade(zf.sh,.95));st(w,s,w2,s2,op?zf.kerb[0]:al?zf.sh:shade(zf.sh,.95));
+  saum[i]={art:op||zo?'':WZ?.rand||sch0,sh:zf.sh};sm=op?ART.bande:zo===3?ART.holz:ART[zo?'putz':WZ?.rand||sch0];st(-s,-w,-s2,-w2,op?zf.kerb[0]:al?zf.sh:shade(zf.sh,.95));st(w,s,w2,s2,op?zf.kerb[0]:al?zf.sh:shade(zf.sh,.95));
   sm=ART.bande;st(-w,-w+k,-w2,-w2+k,zf.kerb[al],ND);st(w-k,w,w2-k,w2,zf.kerb[al],ND);
   sm=zo===3?ART.holz:zo===1?ART.nass:zo?ART.asphalt:ART[WZ?.strasse||road0];const tz=tr.N[i].dot(tr.N[j])<.9985?4:1; // stark verdrehte Stücke feiner teilen, sonst schaut die Unterseite durch
   for(const g of[-1,1])for(let x=0;x<tz;x++){const e=(q,W)=>g*lerp(.16,W-k,q/tz),a=g>0?x:x+1,b=g>0?x+1:x;st(e(a,w),e(b,w),e(a,w2),e(b,w2),rc)}st(-.16,.16,-.16,.16,i%6<3?zf.line:rc);
@@ -762,10 +769,8 @@ function buildWorld(tr){
   const g=new THREE.BufferGeometry();for(const[k,a,m]of[['position',P0,3],['color',C0,3],['mt',M0,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,m));g.setIndex(I0);g.computeVertexNormals();sc.add(new THREE.Mesh(g,vMat))}
  // Dekoration (instanziert)
  let ort=0;const free=(x,z,m)=>{if(hs?.innen(x,z))return false;if(fl&&(ort?height(x,z)>-6.9:height(x,z)<.2||fl.innen(x,z)<1.25))return false;if(tr.cut&&tr.cut.C.some(c=>Math.hypot(c.x-x,c.z-z)<8+m))return false;if(WL?.frei&&!WL.frei(x,z,m))return false;const[i,d]=tr.nearest(x,z);return d>tr.W[i]+tr.S[i]+m};
- const scatter=(geo,count,m,smin,smax,mat=vMat,near=70)=>{const im=new THREE.InstancedMesh(geo,mat,count),M=new THREE.Matrix4(),Q=new THREE.Quaternion();let c=0;for(let t=0;t<count*9&&c<count;t++){const i=Math.floor(rand()*n),x=tr.C[i].x+(rand()-.5)*2*near,z=tr.C[i].z+(rand()-.5)*2*near;if(!free(x,z,m))continue;const s=lerp(smin,smax,rand());im.setMatrixAt(c++,M.compose(V(x,height(x,z)-.15,z),Q.setFromAxisAngle(V(0,1,0),rand()*6.28),V(s,s,s)))}im.count=c;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;sc.add(im);return im};
+ const scatter=(geo,count,m,smin,smax,mat=vMat,near=70,roh=false)=>{const im=new THREE.InstancedMesh(geo,mat,count),M=new THREE.Matrix4(),Q=new THREE.Quaternion();let c=0;for(let t=0;t<count*9&&c<count;t++){const i=Math.floor(rand()*n),x=tr.C[i].x+(rand()-.5)*2*near,z=tr.C[i].z+(rand()-.5)*2*near;if(!free(x,z,m))continue;const s=lerp(smin,smax,rand());im.setMatrixAt(c++,M.compose(V(x,height(x,z)-.15,z),Q.setFromAxisAngle(V(0,1,0),rand()*6.28),V(s,s,s)))}im.count=c;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;sc.add(im);if(c>20&&!roh){const Z=new Map(),a=im.instanceMatrix.array;for(let j=0;j<c;j++){const s=Math.floor(a[j*16+12]/110)+','+Math.floor(a[j*16+14]/110);(Z.get(s)||Z.set(s,[]).get(s)).push(j)}for(const l of Z.values()){const o=new THREE.InstancedMesh(geo,mat,l.length);l.forEach((j,q)=>{im.getMatrixAt(j,M);o.setMatrixAt(q,M)});o.castShadow=o.receiveShadow=true;sc.add(o)}sc.remove(im);im.dispose()}return im}; // nach Gegend aufgeteilt, damit nur gezeichnet wird, was im Bild ist
  const dreh=[];
- if(!th.night&&!orb&&tr.d.theme!=='eis'&&(!WL||WL.gras)){const p=[],no=[],c=[],t=[],A=new THREE.Color(th.ground).multiplyScalar(.75),Bc=new THREE.Color(th.ground2);for(let i=0;i<9;i++){const a=i*2.4,q=.1+.32*(i/9),x=Math.cos(a)*q,z=Math.sin(a)*q,h=.55+(i*7%5)*.13,w=.07,b=a*1.7;p.push(x-Math.cos(b)*w,0,z-Math.sin(b)*w,x+Math.cos(b)*w,0,z+Math.sin(b)*w,x*1.7,h,z*1.7);for(let k=0;k<3;k++){const C=k<2?A:Bc;no.push(0,1,0);c.push(C.r,C.g,C.b);t.push(ART.laub)}}
-  const g=new THREE.BufferGeometry();for(const[k,a,m]of[['position',p,3],['normal',no,3],['color',c,3],['mt',t,1]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,m));scatter(g,1100,1.2,.7,1.7,sMat,26).castShadow=false}
  if(tr.d.theme==='chilbi')buildChilbi(tr,sc,height,free,scatter,rand,dreh);
  const welt=fl?buildFluss({tr,fl,sc,height,scatter,rand,dreh,hemi,sun,th,imWasser:f=>{ort=1;f();ort=0}}):orb?buildOrbit({tr,sc,scatter,rand,dreh,free}):hs?hs.bau({scatter,height}):WL?WL.bau(Kit({MF,THREE,V,G,Bake,PILZ,vMat,fMat,stoff,ART,tr,sc,rand,newF,mod,lerp,clamp,damp,rnd,cam,height,scatter,free,dreh,hemi,sun,sky,th,raceT,kristalle,wrapD,RAMP,race:()=>race,fx,nah,own:tr.d.id===tr.d.theme})):null;
  if(tr.d.theme==='land'){
@@ -782,6 +787,7 @@ function buildWorld(tr){
   const hb=new Bake();hb.add(G.box,'#272f5e',0,12,0,11,30,11);for(let y=0;y<8;y++)for(let x=0;x<4;x++)for(const f of[0,1,2,3])if(rand()<.6){const o=-3.9+x*2.6,yy=1+y*3.1,c=['#ffd977','#ff9ec7','#8ff0e6'][Math.floor(rand()*3)];f<2?hb.add(G.box,c,o,yy,f?5.52:-5.52,1.3,1.5,.05):hb.add(G.box,c,f===2?5.52:-5.52,yy,o,.05,1.5,1.3)}
   scatter(hb.geo(),46,22,.8,1.9,stoff({emissive:0x3a3050}),150);
   const stp=[];for(let i=0;i<500;i++){const a=rand()*6.28,y=rand()*.9+.08,r=Math.sqrt(1-y*y);stp.push(Math.cos(a)*r*900,y*900,Math.sin(a)*r*900)}const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.Float32BufferAttribute(stp,3));sc.add(new THREE.Points(sg2,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false})))}
+ const amRand=randDeko({THREE,G,Bake,ART,stoff,vMat,sMat,tr,sc,WL,th,saum,height,free,rand,cam,dicht:SPAR?.45:1});
  // Stützpfeiler
  const pl=[];for(let i=0;i<n&&!orb;i+=9)if(!tr.gap[i]&&!hs?.innen(tr.C[i].x,tr.C[i].z)&&tr.N[i].y>.6&&(!WL?.pfeiler||WL.pfeiler(tr.C[i],i/n))){const c=tr.C[i],g=height(c.x,c.z);if(c.y-g>3.5){let ok=true;for(let j=0;j<n;j+=2){const D=Math.min(mod(i-j,n),mod(j-i,n));if(D>14&&Math.hypot(tr.C[j].x-c.x,tr.C[j].z-c.z)<tr.W[j]+tr.S[j]+3&&tr.C[j].y<c.y)ok=false}if(ok)pl.push([c,g])}}
  if(pl.length){const im=new THREE.InstancedMesh(G.cyl8,new THREE.MeshLambertMaterial({color:WL?.pfeilfarbe||(th.night?0x4c5488:0xb9c2cc)}),pl.length);pl.forEach(([c,g],i)=>{const h=c.y-g-1;im.setMatrixAt(i,new THREE.Matrix4().compose(V(c.x,g+h/2-.4,c.z),new THREE.Quaternion(),V(1.2,h,1.2)))});im.frustumCulled=false;sc.add(im)}
@@ -800,7 +806,7 @@ function buildWorld(tr){
  const mkI=(geo,arr,h,emi)=>{const m=new THREE.InstancedMesh(geo,stoff({emissive:emi}),Math.max(1,arr.length));m.frustumCulled=false;m.count=arr.length;sc.add(m);arr.forEach(a=>{const f=tr.frame(a.u,newF());a.p=f.c.clone().addScaledVector(f.B,a.lat).addScaledVector(f.N,h+Math.max(0,tr.rampAt(a.u)*RH));a.q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(f.B,f.N,f.T.clone().negate()))});return m};
  const oben=tr.boxes.filter(b=>b.d).map(b=>({u:b.u,lat:b.lat,t:0,b})),boxM=mkI(bg,tr.boxes,1.1,0x332200),obenM=mkI(bg,oben,2.35,0x332200),coinM=mkI(cg,tr.coins,.8,0x4a3000),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V(0,1,0),one=V(1,1,1),sv=V();
  const parts=new Parts(sc),POP=.38,ereig=buildEreignisse(tr,sc,parts);
- return{sc,fl,coinG:cg,sun,sky,parts,tr,th,ter,tick(dt,t,focus){for(const[m,a,v]of dreh)m.rotation[a]+=v*dt;sky.position.copy(cam.position);schatten(sun,focus);welt&&welt(dt,t);ereig(dt,raceT());padT.offset.y=-t*1.6%1;
+ return{sc,fl,coinG:cg,sun,sky,parts,tr,th,ter,tick(dt,t,focus){for(const[m,a,v]of dreh)m.rotation[a]+=v*dt;sky.position.copy(cam.position);schatten(sun,focus);welt&&welt(dt,t);amRand.tick(t);ereig(dt,raceT());padT.offset.y=-t*1.6%1;
    const upd=(m,arr,sp)=>{Q.setFromAxisAngle(Y,t*sp);arr.forEach((a,i)=>{if(a.t>0){a.t-=dt;if(a.t<=0){a.pop=POP;if(arr===tr.boxes&&a.p.distanceToSquared(cam.position)<3600)parts.burst(a.p,9,['#fff8e6','#ffd23d'],4,.24,.35,2)}}
     // Aufploppen: kurz über die volle Grösse hinaus, dann zurückfedern
     let s=a.t>0?0:1;if(a.pop>0){a.pop-=dt;const x=clamp(1-a.pop/POP)-1;s=1+2.9*x*x*x+1.9*x*x}
