@@ -56,11 +56,11 @@ async function start(c){const nr=++lauf_nr,gilt=()=>nr===lauf_nr;cfg=c={...c,vor
  try{navigator.wakeLock?.request('screen').then(w=>{if(lauf)wl=w;else w.release()}).catch(()=>{})}catch{}
  try{await warte(()=>nr!==lauf_nr||sitz.every(s=>s.api));if(nr!==lauf_nr)return;const t=JSON.stringify({...c,t0:clock()+99});
   for(const s of sitz){await new Promise(r=>setTimeout(r,30));if(nr!==lauf_nr)return;await s.api.start(t);w(.6+s.i*.25)} // einer nach dem andern, beide laden alles auf die Grafikkarte
-  await D.tonDa(c,gilt);if(!gilt())return;w(1);const t0=clock()+D.VORLAUF;flug=t0-D.STEH;for(const s of sitz)s.api.t0(t0);phase='rennen';D.show(null);if(document.hidden)pause()}
+  await D.tonDa(c,gilt);if(!gilt())return;w(1);const t0=clock()+D.VORLAUF+.25;flug=t0-D.STEH;for(const s of sitz)s.api.t0(t0);phase='rennen';D.show(null);if(document.hidden)pause()}
  catch(e){console.error(e);if(nr===lauf_nr){schliessen();D.menu();D.toast('Splitscreen konnte nicht starten')}}}
 // Kameraflug: läuft über die ganze Breite, danach teilt sich das Bild. Überspringen darf jeder der beiden
 function teilen(){flug=0;$('halb').classList.remove('vorflug')}
-function flugWeg(){if(!flug||pausiert||phase!=='rennen')return;teilen();fx('ui_ok');const t=clock()+D.STEH-.1;for(const s of sitz)s.api.t0(t,1)}
+function flugWeg(){if(!flug||pausiert||phase!=='rennen')return;teilen();const t=clock()+D.STEH-.1;for(const s of sitz)s.api.t0(t,1)}
 const baue=t=>{const g=D.bots(Math.min(10,D.gegner()),sitz.map(s=>s.ch.n)).map(b=>({...b,owner:'p0'}));for(const s of sitz)g.push({id:'p'+s.i,name:s.ch.n,ch:s.ch,bot:false,owner:'p'+s.i});return{...t,grid:g}};
 function pause(txt){if(!lauf||phase!=='rennen'||pausiert||ende===2)return;pausiert=clock();for(const s of sitz)s.api.halt(true);$('pn').textContent=txt||'';$('pr2').disabled=false;fx('pause');D.show('pause')}
 function weiter(){if(!pausiert)return;const d=clock()-pausiert;pausiert=0;if(flug)flug+=d;for(const s of sitz)s.api.halt(false,d);fx('resume');D.show(null)}

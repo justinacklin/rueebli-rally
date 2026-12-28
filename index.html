@@ -111,7 +111,7 @@
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=6"></script><script src="klang.js?v=5"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=6"></script><script src="klang.js?v=6"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=2';
@@ -125,7 +125,7 @@ import chilbi2 from'./welten/chilbi2.js?v=3';
 import eis2 from'./welten/eis2.js?v=3';
 import hafen2 from'./welten/hafen2.js?v=3';
 import land2 from'./welten/land2.js?v=2';
-import{Sofa}from'./sofa.js?v=2';
+import{Sofa}from'./sofa.js?v=3';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
@@ -884,7 +884,7 @@ function buildEreignisse(tr,sc,parts){const th=tr.d.theme,F0=newF(),B0=new THREE
 
 /* ================= TON: klang.js erzeugt alles selber, hier steht nur, wann was klingt ================= */
 if(store.get('snd',true)===false){store.set('vs',0);store.set('vm',0);store.set('snd',true)}if(store.get('mus',true)===false){store.set('vm',0);store.set('mus',true)} // alte Einstellungen übernehmen
-const snd=Klang(store);if(S2)snd.teile(S2.snd,NB?.3:-.3);const fx=(n,g,p)=>snd.play(n,g,p),nah=q=>{const d=q.distanceTo(cam.position);return d>45?0:Math.min(.8,9/(d+3))}; // fremde Geräusche werden mit dem Abstand leiser
+const snd=Klang(store);if(S2)snd.teile(S2.snd,NB?.3:-.3);const fx=(n,g,p)=>{if(cur!=='laden'&&!(cur===null&&raceT()<0&&n!=='count'))snd.play(n,g,p)},nah=q=>{const d=q.distanceTo(cam.position);return d>45?0:Math.min(.8,9/(d+3))}; // Beim Laden und im Kameraflug nur Musik, danach bis zum Start nur das Zählen. Fremde Geräusche werden mit dem Abstand leiser
 const songOf=c=>{const t=WELT[c.track.theme]?.lied||c.track.theme;return window.NOTEN.some(n=>n.id===t)?t:'land'};
 // Zum Kameraflug kommt die Fanfare, vor dem Start ist es still, im Rennen läuft das Lied der Strecke, nach dem Ziel das Siegerlied
 function musik(){const r=race;if(cur==='laden'||S2&&(NB||!r)||sofa?.lauf)return snd.lied(null);if(!r||r.mode==='attract')return snd.lied('menu');const t=raceT(),e=S2?r.karts.every(k=>!k.human||k.fin)&&Math.max(...r.karts.map(k=>k.human?k.fin:0)):r.me?r.me.fin:r.karts.every(k=>k.fin)?r.endT??=t:0;if(t<-.2)return r.vor&&!r.weg&&!paused&&t<-2.7?snd.lied('auf_'+songOf(r.cfg),1,t+VORLAUF):snd.lied(null);if(e)return snd.lied(t>e+2.4?'ziel':null);snd.lied(songOf(r.cfg),r.ll?1.07:1)}
@@ -1419,17 +1419,17 @@ async function ladebild(cfg){const e=$('laden'),bar=e.querySelector('.lbalken i'
  im.src=`vorschau/${bildVon(cfg.track)}.jpg?v=${VBILD}`;e.querySelector('h2').textContent=cfg.track.name;note.textContent=LTIPP[Math.floor(Math.random()*LTIPP.length)];bar.style.transition='none';w(0);show('laden');musik();
  await Promise.race([im.decode().catch(()=>{}),new Promise(ok=>setTimeout(ok,400))]);bar.style.transition='';w(.35);await VS.bild();await VS.bild();return w}
 // Fanfare und Lied fertig rechnen lassen, aber nicht ewig
-async function tonDa(cfg,gilt){const l=songOf(cfg),L=[cfg.vor&&'auf_'+l,l].filter(Boolean),t=performance.now();if(!snd.ac||!snd.mAn)return;L.forEach(n=>snd.vor(n));while(gilt()&&performance.now()-t<7000&&L.some(n=>!snd.bufs[n]))await new Promise(ok=>setTimeout(ok,50))}
+async function tonDa(cfg,gilt){const l=songOf(cfg),L=[cfg.vor&&'auf_'+l,l].filter(Boolean),t=performance.now();if(!snd.ac||!snd.mAn)return;[...L].reverse().forEach(n=>snd.vor(n,true));while(gilt()&&performance.now()-t<15000&&L.some(n=>!snd.bufs[n]))await new Promise(ok=>setTimeout(ok,50))}
 // Alles auf die Grafikkarte laden, danach ein paar echte Bilder: Flug und Start, dabei entstehen auch Schatten und Leuchten
 async function aufwaermen(r,w,gilt){await VS.waermen(r,VORRAT(),w,gilt);if(!gilt())return;const t0=r.t0;for(const s of r.vor?[0,FLUG*.4,FLUG*.8,VORLAUF]:[VORLAUF]){r.t0=clock()+VORLAUF-s;draw(0);await VS.bild();if(!gilt())return}r.t0=t0}
 async function laden(cfg,mode){const nr=++ladeNr,gilt=()=>nr===ladeNr,t=performance.now(),lied=songOf(cfg);paused=0;net.wegn=null;const w=await ladebild(cfg);if(!gilt())return;
- if(cfg.vor)snd.vor('auf_'+lied);const solo=mode==='solo';if(solo)cfg.t0=clock()+999;
+ if(cfg.vor){snd.vor(lied,true);snd.vor('auf_'+lied,true)}const solo=mode==='solo';if(solo)cfg.t0=clock()+999;
  begin(cfg,mode);const r=race;show('laden');w(.45);await VS.bild();if(!gilt())return;
  await aufwaermen(r,w,gilt);if(!gilt())return;r.t0=cfg.t0;w(.95);await tonDa(cfg,gilt);while(gilt()&&performance.now()-t<900)await VS.bild();if(!gilt())return;
  w(1);
  if(mode==='net'&&cfg.vor){if(net.role==='host'){net.da.add(net.id);setTimeout(()=>gilt()&&runde(true),12000);runde()}else netSend({m:'da',nr:cfg.nr});
   while(!cfg.fix&&r.t0-clock()>VORLAUF){$('laden').querySelector('.note').textContent='Warte auf die anderen Fahrer';await new Promise(ok=>setTimeout(ok,50));if(!gilt())return}}
- if(solo)neuT0(clock()+(cfg.vor?VORLAUF:4.2),0,cfg);
+ if(solo)neuT0(clock()+(cfg.vor?VORLAUF+.25:4.2),0,cfg);
  r.snap=true;r.sf=0;last=performance.now();cnt=acc=0;show(null)}
 function ueberspringen(){const r=race;if(sofa?.lauf)return sofa.flugWeg();if(!imFlug()||cur!==null)return;if(S2)S2.flugWeg();else if(r.mode==='solo'){fx('ui_ok');neuT0(clock()+STEH-.1,1,r.cfg)}else if(r.me&&!r.wegIch){r.wegIch=1;fx('ui_ok');if(net.role==='host'){net.weg.add(net.id);runde()}else netSend({m:'weg',nr:r.cfg.nr})}}
 // Jedes Bild: Titel zeigen und die Gastaste abfragen. Sie zählt erst, wenn sie einmal losgelassen war
@@ -1449,7 +1449,7 @@ const karteHtml=(t,z)=>`<img src="vorschau/${bildVon(t)}.jpg?v=${VBILD}" alt="" 
 function trackCards(el,get,set){const best=store.get('best',{}),A=allTracks(),neu=()=>{const n=Math.ceil(A.length/8);for(const b of el.querySelectorAll('.karte'))b.classList.toggle('on',get()===+b.dataset.i);if(el.id==='tList')$('tPkt').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i===el._p?'on':''}"></i>`).join(''):''};
  seiten(el,A,8,get(),(t,i)=>{const b=document.createElement('button'),eigen=!TRACKS.some(x=>x.id===t.id);b.className='karte'+(eigen?' eigen':'');b.dataset.i=i;const z=best[t.id+'_'+$('laps').value+'_'+ +$('cls').value];
   b.innerHTML=karteHtml(t,z?fmt(z):'');
-  b.onclick=()=>{set(i);snd.vor(songOf({track:t}));neu()};return b},neu);neu();
+  b.onclick=()=>{set(i);snd.vor(songOf({track:t}),true);neu()};return b},neu);neu();
  if(!el._w){el._w=1;let x0=null,y0=0,zu=0; // wischen oder am Mausrad drehen blättert
   el.addEventListener('pointerdown',e=>{[x0,y0]=toLocal(e)});el.addEventListener('pointerup',e=>{if(x0===null)return;const[x,y]=toLocal(e),d=x-x0;x0=null;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(y-y0)*1.5){el._zu=performance.now();el.querySelectorAll('.blatt')[d<0?1:0]?.click()}});
   el.addEventListener('pointercancel',()=>x0=null);el.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-(el._zu||-1e4)<350){e.stopPropagation();e.preventDefault()}},true);
@@ -1565,7 +1565,7 @@ $('pbtn').onclick=togglePause;$('pc').onclick=resume;$('pr2').onclick=()=>{if(so
 $('rq').onclick=quit;$('rn').onclick=()=>{if(sofa.lauf)sofa.nochmals();else if(race.mode==='net')quit();else $('pr2').onclick()};
 // Klang der Oberfläche: gilt für jeden Knopf, data-fx oder die Art des Knopfs bestimmt welcher
 const wach=()=>{if(snd.ac&&snd.ac.state!=='running'&&!document.hidden)snd.ac.resume()};document.addEventListener('visibilitychange',()=>{if(document.hidden)snd.ac?.suspend();else wach()});
-addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!['pc','pbtn'].includes(b.id))fx(b.dataset.fx||(b.matches('[data-back],#lv,#pq,#rq,#ecb')?'ui_back':b.matches('.wahl,.karte,[data-m],.blatt')?'ui_toggle':'ui_ok'))},true);
+addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!['pc','pbtn','fweg'].includes(b.id))fx(b.dataset.fx||(b.matches('[data-back],#lv,#pq,#rq,#ecb')?'ui_back':b.matches('.wahl,.karte,[data-m],.blatt')?'ui_toggle':'ui_ok'))},true);
 addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('button');if(b&&!b.contains(e.relatedTarget)&&cur!==null)fx('ui_move',.6)});
 addEventListener('pointerdown',e=>{snd.init();wach();if(e.pointerType==='touch'&&!touch.on){touch.on=true;document.body.classList.add('touch');show(cur)}});if(matchMedia('(pointer:coarse)').matches){touch.on=true;document.body.classList.add('touch')}
 {let sx=0,sy=0,id=null;const s=$('st'),kn=$('kn');s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);id=e.pointerId;const[x,y]=toLocal(e),t=$('tc');sx=x;sy=y;kn.style.left=x-t.offsetLeft-42+'px';kn.style.bottom=t.offsetTop+t.offsetHeight-y-42+'px'};s.onpointermove=e=>{if(e.pointerId!==id)return;const[x,y]=toLocal(e),d=clamp((x-sx)*sens/62,-1,1);touch.s=Math.abs(d)<.08?0:d;if(!race?.me?.glide)sy=y;const v=clamp((y-sy)/50,-1,1);touch.n=Math.abs(v)<.25?0:v;kn.style.transform=`translate(${d*40}px,${v*40}px)`} // im Gleiter zählt auch hoch und runter, gemessen ab dem Absprung
