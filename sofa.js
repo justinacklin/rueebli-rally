@@ -85,7 +85,7 @@ function weiter(){if(!pausiert)return;const d=clock()-pausiert;pausiert=0;if(flu
 function beenden(){D.cupAus();ablegen();D.strecken()}
 // Rennen weg, Rahmen für das nächste vorbereiten
 function ablegen(){++lauf_nr;pausiert=0;lauf=false;ende=0;for(const s of sitz)raus(s);$('halb').hidden=true;$('halb').classList.remove('vorflug');$('res').classList.remove('mittig');D.neu();phase='strecke';for(const s of sitz)rahmen(s)}
-function resultat(){if(D.cupStand())return;$('res').classList.add('mittig');const r=sitz[0].api.race();if(!r)return;const o=sitz.map(s=>r.karts.find(k=>k.id==='p'+s.i)),v=o.reduce((m,k,i)=>k.rank<o[m].rank?i:m,0);$('rt').textContent='Spieler '+(v+1)+' gewinnt!';$('rs').textContent=o.map((k,i)=>'Spieler '+(i+1)+': '+k.rank+'. Platz').join(', ');
+function resultat(){if(D.cupStand())return;$('res').classList.add('mittig');const r=sitz[0].api.race();if(!r)return;const o=sitz.map(s=>r.karts.find(k=>k.id==='p'+s.i)),v=o.reduce((m,k,i)=>k.rank<o[m].rank?i:m,0);$('rt').textContent='Spieler '+(v+1)+' gewinnt!';$('rs').textContent=D.cupNr()+o.map((k,i)=>'Spieler '+(i+1)+': '+k.rank+'. Platz').join(', ');
  const H=r.order.map((k,i)=>{const p=o.indexOf(k);return`<div class="r${i+1}"${p<0?'':` style="background:${FARBE[p]}"`}><b>${i+1}</b><span>${p<0?'':'S'+(p+1)+' '}${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}${D.punkt(i)}</em></div>`}).join('');if($('rb')._h!==H){$('rb')._h=H;$('rb').className='';$('rb').innerHTML=H}}
 
 /* ---------- Zu dritt: Karte und Rangliste im freien Viertel ---------- */

@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=136"></head><body>
+<link rel="stylesheet" href="stil.css?v=137"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -1101,6 +1101,7 @@ function padModus(an){if(padOn===an)return;padOn=an;document.body.classList.togg
 // Wer zur Maus oder zum Finger greift, sieht keine Controller Hinweise mehr
 addEventListener('pointerdown',()=>padModus(false),true);
 function rumble(st,we,ms){if(!padOn)return;for(const p of S2?[S2.pad(NB)]:navigator.getGamepads?.()||[])if(p?.connected)try{p.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:st,weakMagnitude:we})?.catch?.(()=>{})}catch{}}
+let padCur=null;
 function pollPad(){let p=null;sofa?.takt();for(const x of S2?[S2.pad(NB)]:sofa?.an?[sofa.alle()]:navigator.getGamepads?.()||[])if(x?.connected&&x.buttons.length>9&&(!p||x.timestamp>p.timestamp))p=x;PAD.on=!!p;if(!p)return;
  const B=i=>(p.buttons[i]?.pressed||p.buttons[i]?.value>.4)??false,now=p.buttons.map((_,i)=>B(i)),hit=i=>now[i]&&!padP[i],ax=p.axes[0]||0,ay=p.axes[1]||0;
  if(now.some(Boolean)||Math.hypot(ax,ay)>.5){if(!padOn){padInfo(p);padModus(true)}}
@@ -1108,13 +1109,14 @@ function pollPad(){let p=null;sofa?.takt();for(const x of S2?[S2.pad(NB)]:sofa?.
  for(const i of[0,1])PAD.w[i]=now[i]&&(cur!==null||PAD.w[i]); // Taste vom Menü zuerst loslassen, sonst zählt sie als Gas oder Bremse
  if(cur===null&&!$('leg').hidden&&raceT()>1)$('leg').hidden=true;
  PAD.y=now[12]?-1:now[13]?1:ay;PAD.n2=now[12]?-1:now[13]?1:Math.abs(ay)>.3?clamp((ay-Math.sign(ay)*.3)/.55,-1,1):0;PAD.s=clamp(s*Math.max(1,sens),-1,1)*Math.min(1,sens+.25);PAD.g=now[1]&&!PAD.w[1];PAD.b=now[0]&&!PAD.w[0];PAD.d=now[5]||now[7];PAD.bk=now[3];PAD.i=(now[4]||now[6]||now[2])&&cur===null;if((hit(4)||hit(6)||hit(2))&&cur===null)PAD.it=true;
+ const neu=padCur!==cur;padCur=cur; // neuer Bildschirm: ein noch gehaltener Stick zählt erst nach dem Loslassen, sonst springt er im Resultat vom Weiter Knopf weg
  if(cur==='titel'){if(now.some((x,i)=>x&&!padP[i]))titelWeiter();padP=now;return}
  if(cur==='sieger'&&!SG.fertig){if([0,1,2,3,9].some(hit))SG.weiter();padP=now;return}
  if(cur==='film'){if([0,1,2,3,9].some(hit)){fx('ui_back');filmZu()}padP=now;return}
  if(cur==='sofa'){padP=now;return} // dort liest sofa.js beide Controller einzeln
  if(hit(9)&&(cur===null||cur==='pause'))togglePause();
  else if(cur!==null){if(padOn&&!$(cur).contains(document.activeElement))padStart();
-  const q=Math.abs(ax)>Math.abs(ay),d=now[12]?'u':now[13]?'d':now[14]?'l':now[15]?'r':q&&Math.abs(ax)>.55?(ax<0?'l':'r'):!q&&Math.abs(ay)>.55?(ay<0?'u':'d'):'',t=performance.now();if(d&&(d!==padDir||t>padN)){padN=t+(d!==padDir?380:150);padNav(d);fx('ui_move')}padDir=d;
+  const q=Math.abs(ax)>Math.abs(ay),d=now[12]?'u':now[13]?'d':now[14]?'l':now[15]?'r':q&&Math.abs(ax)>.55?(ax<0?'l':'r'):!q&&Math.abs(ay)>.55?(ay<0?'u':'d'):'',t=performance.now();if(neu){padDir=d;padN=1e12}if(d&&(d!==padDir||t>padN)){padN=t+(d!==padDir?380:150);padNav(d);fx('ui_move')}padDir=d;if(!d)padN=0;
   if(hit(0))padClick();else if(hit(1))padBack();else if(hit(4)||hit(5))padSeite(hit(5)?1:-1);else if(hit(9)){const b=$(PSTART[cur]?.[0]);if(b?.offsetParent&&!b.disabled)b.click();else if($(cur).querySelector('.mk'))padClick()}}
  padP=now}
 const padEls=()=>[...$(cur).querySelectorAll('button:not(.wpf),input,select')].filter(e=>e.offsetParent&&!e.disabled&&e.type!=='color');
@@ -1551,7 +1553,7 @@ function filmZeigen(){if(sofa?.lauf)return sofa.film(true);if(FILM.an||filmLos()
 function filmZu(){if(sofa?.lauf)sofa.film(false);else FILM.voll(false);show('res')}
 function drawRes(){const r=race;if(gp?.stand)return;$('rq').textContent=gp?'Cup beenden':'Menü';$('rt').textContent=r.me?.fin?(r.cfg.zeit?'Deine Zeit':r.me.rank===1?'Gewonnen!':r.me.rank+'. Platz'):'Resultat';const H=r.order.map((k,i)=>`<div class="r${i+1}${k===r.me?' me':''}"><b>${i+1}</b><span>${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}${gp?` <u>+${PUNKTE[i]}</u>`:''}</em></div>`).join('');if(r.rh!==H){$('rb').className=r.rh?'':'rein';r.rh=H;$('rb').innerHTML=H}
  const best=store.get('best',{}),id=bestId(r);if(r.mode==='solo'&&r.me?.fin&&!r.saved){r.saved=true;if(!best[id]||r.me.fin<best[id]){best[id]=r.me.fin;store.set('best',best);r.nb=true;fx('record')}if(r.cfg.zeit)GE.merke(r,id)}$('rs').textContent=r.mode==='solo'?(r.nb?'Neue Bestzeit!':'Deine Bestzeit: '+fmt(best[id]||0)):'';{const L=r.mode==='net'?r.karts.filter(k=>k.human&&!k.bot&&!k.fin&&k!==r.me):[],host=net.role==='host',wart=host&&L.length>0; // der Raumersteller wartet auf die anderen, nach 30 Sekunden darf er abschliessen
-  if(L.length)$('rs').textContent=L.length>2?L.length+' fahren noch':L.map(k=>k.name).join(' und ')+(L.length>1?' fahren noch':' fährt noch');$('rn').disabled=wart&&raceT()<(r.me?.fin||0)+30;$('rn').lastElementChild.textContent=r.mode==='net'?(wart?$('rn').disabled?'Warte auf die anderen':'Rennen beenden':'Zum Raum'):gp?'Weiter':'Nochmals'}$('rq').hidden=r.mode==='net'}
+  if(L.length)$('rs').textContent=L.length>2?L.length+' fahren noch':L.map(k=>k.name).join(' und ')+(L.length>1?' fahren noch':' fährt noch');$('rn').disabled=wart&&raceT()<(r.me?.fin||0)+30;$('rn').lastElementChild.textContent=r.mode==='net'?(wart?$('rn').disabled?'Warte auf die anderen':'Rennen beenden':'Zum Raum'):gp?'Weiter':'Nochmals'}$('rq').hidden=r.mode==='net'||!!gp}
 
 function lobby(){show('lobby');$('rc').textContent=net.code;$('lh').hidden=net.role!=='host';if(net.role==='host')pushLobby();else drawLobby()}
 /* Strecke für den Raum: dieselbe grosse Auswahl wie im Einzelrennen. Antippen wählt und führt zurück in den Raum */
@@ -1867,8 +1869,8 @@ if(S2){document.body.classList.add('halb');touch.on=false;document.body.classLis
   t0(t,weg){race.t0=t;race.cd=9;if(weg){race.weg=true;race.snap=true}else race.sf=0;last=performance.now();cnt=acc=0;if(cur==='laden')show(null)},
   halt(an,d=0){if(an){paused=clock();for(const k in keys)keys[k]=false}else{race.t0+=d;paused=0;PAD.w=[true,true]}}})}
 else sofa=Sofa({$,zTaste,clock,esc,fmt,mod,snd,fx,store,allChars,istAlt,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
- modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,walzenBau,walzenAuf,walzenText,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
- leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rq').hidden=$('rn').disabled=false},neu:attract,menu(){if(!race)attract();show('menu')}});
+ modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,walzenBau,walzenAuf,walzenText,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,cupNr:()=>gp?`Rennen ${gp.nr+1} von 4. `:'',punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
+ leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rn').disabled=false;$('rq').hidden=!!gp},neu:attract,menu(){if(!race)attract();show('menu')}});
 if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
 requestAnimationFrame(frame);
 </script></body></html>
