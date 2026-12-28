@@ -43,9 +43,10 @@ const M=[
 /* putz: gespachtelt */`vec3 a=stri(q,ivec2(9),1.5,.5,.4,6.3,1.,3);float w=fb(q,ivec2(6),6,2),k=vn(q,ivec2(200),4);vec3 z=ze(q+(w-.5)*.1,ivec2(4),6);float r=ss(.02,0.,z.y-z.x)*step(.55,vn(q,ivec2(4),12));float h=a.x*a.y*.4+w*.35+k*.25;return vec2(h*(1.-r*.6),.4+a.x*.12+(w-.5)*.55+(k-.5)*.14-r*.25);`,
 /* glas */`return vec2(.5);`,
 /* bande: abgestossener Anstrich */`float w=fb(q,ivec2(5),6,2);vec3 k=stri(q,ivec2(8,14),1.7,.03,.0,.7,.7,3);float r=step(.01,k.x)*k.y,ab=ss(.63,.7,fb(q,ivec2(7),6,40));float n=vn(q,ivec2(160),5);return vec2(.6-ab*.4-r*.2+n*.12,.52+(w-.5)*.45-ab*.3+r*.22+(n-.5)*.08);`,
-/* berg: grobe Rippen und Schutt */`float w=fb(q,ivec2(5),7,2);vec2 p=q+(vec2(w,fb(q,ivec2(5),6,17))-.5)*.2;float g=1.-abs(2.*fb(p,ivec2(9,5),6,6)-1.);vec3 a=ze(p,ivec2(18,12),8);float h=pow(g,3.)*.6+a.z*.2+w*.2;return vec2(h,.2+h*.6+(w-.5)*.5-ss(.08,0.,a.y-a.x)*.14);`];
+/* berg: grobe Rippen und Schutt */`float w=fb(q,ivec2(5),7,2);vec2 p=q+(vec2(w,fb(q,ivec2(5),6,17))-.5)*.2;float g=1.-abs(2.*fb(p,ivec2(9,5),6,6)-1.);vec3 a=ze(p,ivec2(18,12),8);float h=pow(g,3.)*.6+a.z*.2+w*.2;return vec2(h,.2+h*.6+(w-.5)*.5-ss(.08,0.,a.y-a.x)*.14);`,
+/* plast: glatte Haut der neuen Figuren */`return vec2(.5);`];
 // Grösste Steigung je Ebene, damit die acht Bit gut ausgenützt sind (steht auch in TAB)
-export const STEIL=[24,14,40,40,44,30,34,26,20,24,60,34,26,40,40,14,26,1,24,26];
+export const STEIL=[24,14,40,40,44,30,34,26,20,24,60,34,26,40,40,14,26,1,24,26,1];
 export function musterTextur(THREE,ren,N){
  const n=M.length,rt=new THREE.WebGLArrayRenderTarget(N,N,n,{depthBuffer:false}),t=rt.texture,gl=ren.getContext();
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=false;t.anisotropy=Math.min(N>512?8:4,ren.capabilities.getMaxAnisotropy());t.colorSpace=THREE.NoColorSpace;

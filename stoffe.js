@@ -2,8 +2,8 @@
    Die Muster der Materialien stehen in muster.js.
    Ein einziger Shader für die ganze Welt: Jede Ecke trägt im Attribut mt eine Nummer aus ART, die Werte dazu stehen in TAB.
    So bleiben viele Materialien in einem Zeichenaufruf und es braucht keine Verzweigung pro Bildpunkt. */
-import{musterTextur,STEIL}from'./muster.js?v=1';
-export const ART={matt:0,lack:1,metall:2,holz:3,stoff:4,gummi:5,fell:6,fels:7,laub:8,haut:9,asphalt:10,sand:11,eis:12,nass:13,gras:14,schnee:15,putz:16,glas:17,bande:18,berg:19};
+import{musterTextur,STEIL}from'./muster.js?v=2';
+export const ART={matt:0,lack:1,metall:2,holz:3,stoff:4,gummi:5,fell:6,fels:7,laub:8,haut:9,asphalt:10,sand:11,eis:12,nass:13,gras:14,schnee:15,putz:16,glas:17,bande:18,berg:19,plast:20};
 //  Körnung im Grossen, Fugen, frei | Massstab pro Meter, Stärke, Relief, Wind oder Pfützen | Glanz, Schärfe, Spiegelung, Metall (negativ = weicher Schimmer am Rand)
 const TAB=[
  [.5,0,0, .35,.5,.006,0, .12,20,.03,0],
@@ -25,7 +25,8 @@ const TAB=[
  [.5,0,0, .27,.6,.02,0, .08,12,.01,0],
  [0,0,0, 1,0,0,0, 1.8,220,.6,0],
  [.45,1,0, .3,.62,.004,0, .7,80,.26,0],
- [.3,0,0, .011,1.1,6,0, .05,10,0,0]].map((t,i)=>[1/1,...t].map((x,k)=>k?x:STEIL[i]));
+ [.3,0,0, .011,1.1,6,0, .05,10,0,0],
+ [0,0,0, 1,0,0,0, .42,34,.09,-.16]].map((t,i)=>[1/1,...t].map((x,k)=>k?x:STEIL[i]));
 
 /* fein: Bildpunkte pro Muster, 1024 am PC, 512 auf dem Handy und im geteilten Bild */
 export function Stoffe(THREE,ren,fein=1024){

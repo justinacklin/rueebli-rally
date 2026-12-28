@@ -3,7 +3,8 @@
    b ist ein Bake (index.html), G die Grundformen. Boden ist y 0, vorne ist +z, Rad mit Grösse 1 hat Radius .27.
    Der Fahrer sitzt in jedem Fahrzeug gleich: Bauch bei z -.16 und y .72, Lenkrad bei z .4 und y .78. */
 const PI=Math.PI;
-export const ARTEN={kaese:'Käse',drache:'Drache',igel:'Igel',robo:'Roboter',oma:'Mensch',yeti:'Yeti',schnecke:'Schnecke',pinguin:'Pinguin'};
+import{DATEN,HELDARTEN}from'./helden.js?v=1';
+export const ARTEN={...HELDARTEN,kaese:'Käse',drache:'Drache',igel:'Igel',robo:'Roboter',oma:'Mensch',yeti:'Yeti',schnecke:'Schnecke',pinguin:'Pinguin'};
 export const NEUE=[
  {n:'Raclo',sp:'kaese',c1:'#f8dc92',c2:'#b5532a',k1:'#e2483f',k2:'#fff0b8',hat:'no',t:'Schmilzt nur bei der Siegerehrung.'},
  {n:'Fauch',sp:'drache',c1:'#22a398',c2:'#f4e3b0',k1:'#7a3fc0',k2:'#ff9a3c',hat:'no',t:'Hat Schluckauf, darum raucht der Auspuff.'},
@@ -15,7 +16,7 @@ export const NEUE=[
  {n:'Flocke',sp:'pinguin',c1:'#2b3a5c',c2:'#ffffff',k1:'#f2c21f',k2:'#2b3a5c',hat:'no',t:'Rutscht auch ohne Bananenschale.'}];
 export const SPRUCH={Karlo:'Frisch vom Feld auf die Strecke.',Vreni:'Gibt Vollgas und Vollmilch.',Murmel:'Schläft im Winter, fährt im Sommer.',Steini:'Steile Kurven sind sein Zuhause.',Nebi:'Taucht im Herbst überall auf.',Mutz:'Brummt lauter als der Motor.',Fips:'Kennt jede Abkürzung, sagt er.',Berta:'Legt sich gerne in die Kurve.',Heidi:'Vrenis Cousine von der Alp.',Pfiff:'Pfeift, wenn es eng wird.',Bruno:'Eisbär auf Durchreise.',Ronja:'Kommt leise, überholt schnell.'};
 // Augen [Höhe, Abstand, Tiefe, Grösse] und Mund [Höhe, Tiefe, Breite]. haut: glatte Oberfläche statt Fell
-export const GESICHT={kaese:{a:[.05,.14,.285,.105],m:[-.19,.27,.1],haut:1},drache:{a:[.14,.16,.33,.115],m:[-.2,.47,.11],haut:1},igel:{a:[.06,.14,.36,.1],m:[-.2,.4,.07]},robo:{a:[.06,.15,.36,.1],m:[-.17,.345,.12],haut:1},oma:{a:[.05,.15,.36,.085],m:[-.2,.35,.09],haut:1},
+export const GESICHT={...DATEN,kaese:{a:[.05,.14,.285,.105],m:[-.19,.27,.1],haut:1},drache:{a:[.14,.16,.33,.115],m:[-.2,.47,.11],haut:1},igel:{a:[.06,.14,.36,.1],m:[-.2,.4,.07]},robo:{a:[.06,.15,.36,.1],m:[-.17,.345,.12],haut:1},oma:{a:[.05,.15,.36,.085],m:[-.2,.35,.09],haut:1},
  yeti:{a:[.06,.13,.37,.09],m:[-.17,.41,.12]},schnecke:{a:[.55,.19,.14,.13],m:[-.08,.385,.12],haut:1},pinguin:{a:[.09,.13,.36,.095],m:[-.23,.335,.06]}};
 /* ---------- Fahrzeuge ----------
    w: Punkte für [Gewicht, Tempo, Beschleunigung, Lenkung, Miniturbo, Gelände], siehe WERTE unten.
