@@ -152,7 +152,7 @@ import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=6';
 import{Titel}from'./titel.js?v=1';
-import{Sofa,SPIELER}from'./sofa.js?v=9';import{Menue}from'./menue.js?v=7';
+import{Sofa,SPIELER}from'./sofa.js?v=9';import{Menue}from'./menue.js?v=8';
 import{CUPS,PUNKTE,TEMPO,zeichen,tacho,sterne,pokalBild}from'./cups.js?v=4';import{Sieg}from'./sieg.js?v=1';import{Film}from'./film.js?v=1';
 import{Geist}from'./geist.js?v=2';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
@@ -1520,7 +1520,7 @@ function gleitAlt(el){el._gl?.();const karten=()=>[...el.children].filter(x=>!x.
 function seiten(el,L,per,on,make,nach){const n=Math.ceil(L.length/per)||1;el._p=clamp(el._p??Math.floor(Math.max(0,on)/per),0,n-1);const pg=(d,s)=>{const b=document.createElement('button');b.className='rund blatt'+(d<0?' vor':'');b.innerHTML=Symbol64(s);b.setAttribute('aria-label',d<0?'Vorherige':'Weitere');b.onclick=()=>{const alt=gleitAlt(el);el._p=mod(el._p+d,n);seiten(el,L,per,on,make,nach);nach?.();alt(d)};return b};
  const a=L.slice(el._p*per,el._p*per+per).map((x,i)=>make(x,el._p*per+i));el.replaceChildren(...(n>1?[pg(-1,'weiter'),...a,pg(1,'weiter')]:a))}
 const shapes={};function shape(t){const k=JSON.stringify(t.pts);if(!shapes[k]){const C=new Track(t).C,xs=C.map(p=>p.x),zs=C.map(p=>p.z),x=Math.min(...xs),y=Math.min(...zs),w=Math.max(...xs)-x,h=Math.max(...zs)-y,s=100/Math.max(w/1.7,h),d='M'+C.filter((_,i)=>i%5===0).map(p=>((p.x-x-w/2)*s).toFixed(1)+' '+((p.z-y-h/2)*s).toFixed(1)).join('L')+'Z';shapes[k]=`<svg viewBox="-96 -60 192 120" fill="none" stroke-linejoin="round"><path d="${d}" stroke="#1c1917" stroke-width="15"/><path d="${d}" stroke="#fff8e6" stroke-width="7"/><circle r="7" fill="#ff7417" stroke="#1c1917" stroke-width="4"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle></svg>`}return shapes[k]}
-const bildVor={},VBILD=6,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
+const bildVor={},VBILD=7,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
 const bildVon=t=>(TRACKS.find(x=>x.id===t.id)||TRACKS.find(x=>x.theme===t.theme||WELT[x.theme]?.thema_alt===t.theme)||TRACKS[0]).id;
 // Grosses Bild für den Ladebildschirm, wird schon beim Wählen geholt
 const gross={},grossBild=t=>{const n=bildVon(t);return gross[n]||=Object.assign(new Image(),{src:`vorschau/gross/${n}.webp?v=${VBILD}`})};
