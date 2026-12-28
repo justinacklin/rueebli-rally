@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="stil.css?v=138"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
-<div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
+<div id="leist" hidden></div><div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
  <button id="pbtn" class="rund" aria-label="Pause"><i data-s="pause"></i></button>
  <div id="tl"><span id="lapb" class="schild"><i data-s="fahne"></i><span id="lap"></span></span><span id="time" class="schild"></span><span id="coins" class="schild"></span></div>
  <div id="board"></div><div id="item"></div><div id="item2"></div><div id="gefahr" hidden><i></i><b></b></div><canvas id="map" width="312" height="312"></canvas>
@@ -100,12 +100,16 @@
 <div class="scr" id="ecode" hidden><div class="tafel"><h2>Streckencode</h2><div class="note">Kopiere den Code für Freunde oder füge einen fremden Code ein.</div><textarea id="et2" rows="4"></textarea><div class="reihe"><button id="ecc">Kopieren</button><button id="eci">Code laden</button><button id="ecb">Schliessen</button></div><div class="note" id="ecs"></div></div></div>
 
 <div class="scr" id="set" hidden><div class="tafel mitte">
- <div class="kopf"><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><div class="reiter" id="sTabs"><button class="wahl on" data-t="s-ton">Ton</button><button class="wahl" data-t="s-tasten">Steuerung</button><button class="wahl" data-t="s-items">Items</button><button class="wahl" data-t="s-tipps">Tipps</button></div></div>
+ <div class="kopf"><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><div class="reiter" id="sTabs"><button class="wahl on" data-t="s-ton">Ton</button><button class="wahl" data-t="s-bild">Grafik</button><button class="wahl" data-t="s-tasten">Steuerung</button><button class="wahl" data-t="s-items">Items</button><button class="wahl" data-t="s-tipps">Tipps</button></div></div>
  <div id="s-ton">
   <label class="regler"><i data-s="musik"></i>Musik<input type="range" id="vm" min="0" max="100" step="5"><output></output></label>
   <label class="regler"><i data-s="ton"></i>Effekte<input type="range" id="vs" min="0" max="100" step="5"><output></output></label>
   <div class="reihe"><button class="wahl" data-ton="mAn"><i data-s="musik"></i><span></span></button><button class="wahl" data-ton="sAn"><i data-s="ton"></i><span></span></button><button class="wahl" id="sTipp"></button></div>
   <button id="sVoll" hidden><i data-s="vollbild"></i><span>Vollbild</span></button></div>
+ <div id="s-bild" hidden>
+  <div class="reihe" id="sGraf"><button class="wahl" data-g="auto">Automatisch</button><button class="wahl" data-g="hoch">Hoch</button><button class="wahl" data-g="mittel">Mittel</button><button class="wahl" data-g="niedrig">Niedrig</button></div>
+  <div class="note">Automatisch passt sich an dein Gerät an. Ruckelt es trotzdem, nimm Niedrig.</div>
+  <div class="reihe"><button class="wahl" id="sLeist"></button></div></div>
  <div id="s-tasten" hidden>
   <label class="regler" style="grid-template-columns:auto 1fr 46px;font-size:14px">Empfindlichkeit beim Lenken<input type="range" id="sens" min="50" max="170" step="5"><output></output></label>
   <div id="kb"></div><div class="reihe"><div class="note" id="kbn" style="flex:1">Tippe auf ein Feld und drück die neue Taste.</div><button class="wahl" id="kbr" style="flex:none">Zurücksetzen</button></div></div>
@@ -135,7 +139,7 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 import{Stoffe,ART}from'./stoffe.js?v=6';
 import{DATEN,HELDEN}from'./helden.js?v=3';
 import Figuren from'./figuren.js?v=5';
-import{randDeko}from'./rand.js?v=2';
+import{randDeko}from'./rand.js?v=3';
 import{Haus}from'./haus.js?v=3';
 import{Baender}from'./baender.js?v=1';
 import{Kit}from'./welten/kit.js?v=5';
@@ -498,15 +502,34 @@ function botInput(k,tr,dt,time){
 /* ================= GRAFIK ================= */
 const ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+const HANDY=!S2&&matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: eigene, leichtere Stufen und billigere Schatten
+if(HANDY){ // Schattenrand aus 4 statt 25 Zugriffen pro Bildpunkt
+ ren.shadowMap.type=THREE.PCFShadowMap;THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace(/(#if defined\( SHADOWMAP_TYPE_PCF \))[\s\S]*?(#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \))/,`$1
+  vec2 tx=1./shadowMapSize,q=shadowCoord.xy*shadowMapSize-.5,f=fract(q),uv=(floor(q)+.5)*tx;float z=shadowCoord.z;
+  shadow=mix(mix(texture2DCompare(shadowMap,uv,z),texture2DCompare(shadowMap,uv+vec2(tx.x,0.),z),f.x),mix(texture2DCompare(shadowMap,uv+vec2(0.,tx.y),z),texture2DCompare(shadowMap,uv+tx,z),f.x),f.y);
+$2`)}
 const SPAR=!!S2||matchMedia('(pointer:coarse)').matches; // Handy oder geteiltes Bild: weniger Haare, Halme und kleinere Muster
 const OB=Stoffe(THREE,ren,SPAR||ren.capabilities.maxTextureSize<8192?512:1024),{stoff}=OB; // Oberflächen, Himmel und Leuchten: stoffe.js
 const cam=new THREE.PerspectiveCamera(68,1,.1,1400);
 let pxr=Math.min(devicePixelRatio||1,1.75);
-/* Qualität: 0 alles, 1 ohne Leuchten, 2 und 3 weniger Bildpunkte und kleinere Schatten, 4 ohne Schatten und Relief. Ruckelt es, geht es automatisch eine Stufe tiefer */
-let stufe=0;const SCHATTEN=[2048,2048,1024,1024,1024],PXR=[1,1,.8,.62,.5],pxr0=pxr;
+/* Qualität: 0 alles, 1 ohne Leuchten, 2 und 3 weniger Bildpunkte und kleinere Schatten, 4 Schatten nur noch von den Karts und kein Relief.
+   Ruckelt es, geht es automatisch eine Stufe tiefer. Das Handy hat eigene Werte und startet auf Stufe 1, siehe messen() */
+let stufe=0;const SCHATTEN=HANDY?[1536,1024,1024,768,512]:[2048,2048,1024,1024,512],PXR=HANDY?[1,.86,.74,.62,.5]:[1,1,.8,.62,.5],WEIT=HANDY?[1,1,.75,.5,.3]:[1,1,1,1,.6],pxr0=pxr;
 // Quadrat der Entfernung, ab der ein Kart die grobe Form bekommt
-const NAHE=SPAR?[110,90,70,50,30]:[324,225,144,90,50];
-function setStufe(n){stufe=n;pxr=Math.max(.6,pxr0*PXR[n]);size();OB.U.uFein.value=n<4?SPAR||n>1?1:2:0;const s=race?.w.sun;if(s){s.castShadow=n<4;if(s.shadow.mapSize.x!==SCHATTEN[n]){s.shadow.mapSize.setScalar(SCHATTEN[n]);s.shadow.map?.dispose();s.shadow.map=null}}}
+const NAHE=HANDY?[110,64,42,25,0]:SPAR?[110,90,70,50,30]:[324,225,144,90,50];
+function setStufe(n){stufe=n;pxr=Math.max(.6,pxr0*PXR[n]);size();OB.U.uFein.value=n<4?SPAR||n>1?1:2:0;const s=race?.w.sun;if(s){werfer();if(race.w.rand)race.w.rand.weit=WEIT[n];if(s.shadow.mapSize.x!==SCHATTEN[n]){s.shadow.mapSize.setScalar(SCHATTEN[n]);s.shadow.map?.dispose();s.shadow.map=null}}}
+// Wer Schatten wirft: auf den tiefsten Stufen nur noch Karts. Das Licht selbst bleibt an, sonst müssten mitten im Rennen alle Shader neu gebaut werden
+function werfer(){const K=new Set(race.karts.map(k=>k.m.root)),an=stufe<(HANDY?3:4),geh=o=>{if(K.has(o))return;if(o.isMesh){o.userData.wirft??=o.castShadow;o.castShadow=o.userData.wirft&&an}o.children.forEach(geh)};geh(race.w.sc)}
+/* Grafikwahl aus den Einstellungen. Auf dem Handy misst messen() beim ersten Laden, welche Stufe das Gerät schafft */
+const FESTE={hoch:0,mittel:2,niedrig:4};let grafik=store.get('grafik','auto'),gemessen=false;
+const startStufe=()=>FESTE[grafik]??(HANDY?clamp(store.get('stufeauto',1)-1,1,4):0);
+function messen(r){if(!HANDY||gemessen||FESTE[grafik]!=null)return;gemessen=true;const g=ren.getContext(),px=new Uint8Array(4),bild=n=>{const t=performance.now();for(let i=0;i<n;i++){ren.render(r.w.sc,cam);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px)}return(performance.now()-t)/n};
+ for(;;){bild(2);const t=bild(5);if(t<12||stufe>3)break;setStufe(Math.min(4,stufe+(t>24?2:1)))}}
+/* Kleine Anzeige: Bilder pro Sekunde, längstes Bild, Rechenzeit, Stufe */
+let lz=store.get('leistung',false),lt=0,ln=0,lm=0,lr=0;
+function leistung(raw,ms){const e=$('leist');if(!lz||S2){if(!e.hidden)e.hidden=true;return}lt+=raw;ln++;lm=Math.max(lm,raw);lr+=ms;if(lt<.5)return;e.hidden=false;e.textContent=`${Math.round(ln/lt)} Bilder/s · längstes ${Math.round(lm*1000)} ms · Rechnen ${(lr/ln).toFixed(1)} ms · Stufe ${stufe}${FESTE[grafik]!=null?' fest':''} · ${ren.domElement.width}×${ren.domElement.height}`;lt=ln=lm=lr=0}
+// Karts werfen den Schatten ihrer groben Form, das sieht gleich aus und spart viele Dreiecke
+{const sr=ren.shadowMap.render;ren.shadowMap.render=function(l,s,c){const T=[];if(race?.w.sc===s)for(const k of race.karts)for(const[o,,b]of k.m.lod||[])if(o.geometry!==b){T.push([o,o.geometry]);o.geometry=b}sr.call(this,l,s,c);for(const[o,g]of T)o.geometry=g}}
 function size(){ren.setPixelRatio(pxr);ren.setSize(VW(),VH(),false);cam.aspect=VW()/VH();cam.updateProjectionMatrix()}size();
 // Halbes Bild: höherer Blickwinkel, damit man seitlich gleich viel Strasse sieht
 const weit=f=>S2&&cam.aspect<1.3?Math.min(108,Math.atan(Math.tan(f*Math.PI/360)*Math.min(1.3,1.12/cam.aspect))*360/Math.PI):f;
@@ -749,7 +772,7 @@ const SW=40,NASS={haus:0,fluss:.55,chilbi:.25,land:.5,eis:0,nacht:1,orbit:0},shX
 function schatten(sun,f){cam.getWorldDirection(shP);const e=SW*2/sun.shadow.mapSize.x;shP.multiplyScalar(17).add(f);const x=shP.dot(shX),y=shP.dot(shY);shP.addScaledVector(shX,Math.round(x/e)*e-x).addScaledVector(shY,Math.round(y/e)*e-y);sun.target.position.copy(shP);sun.position.copy(shP).addScaledVector(OB.SONNE,95)}
 function buildWorld(tr){
  const th=THEMES[tr.d.theme],WL=WELT[tr.d.theme],fl=tr.d.theme==='fluss'?flussDaten(tr):null,sc=new THREE.Scene(),rand=seeded(4711+tr.n);sc.fog=new THREE.Fog(th.fog,...(WL?.nebel||[120,th.night?520:680]));
- const hemi=new THREE.HemisphereLight(th.am,th.ag,th.ai);sc.add(hemi);const sun=new THREE.DirectionalLight(th.sun,th.si);sun.castShadow=stufe<4;sun.shadow.mapSize.setScalar(SCHATTEN[stufe]);Object.assign(sun.shadow.camera,{left:-SW,right:SW,top:SW,bottom:-SW,near:1,far:190});sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;OB.landschaft(th,WL?WL.nass||0:NASS[tr.d.theme]);OB.licht(0);OB.licht(1);sc.add(sun,sun.target);
+ const hemi=new THREE.HemisphereLight(th.am,th.ag,th.ai);sc.add(hemi);const sun=new THREE.DirectionalLight(th.sun,th.si);sun.castShadow=true;sun.shadow.mapSize.setScalar(SCHATTEN[stufe]);Object.assign(sun.shadow.camera,{left:-SW,right:SW,top:SW,bottom:-SW,near:1,far:190});sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;OB.landschaft(th,WL?WL.nass||0:NASS[tr.d.theme]);OB.licht(0);OB.licht(1);sc.add(sun,sun.target);
  // Himmel
  const sky=OB.himmel(th),cc=new THREE.Color();sky.renderOrder=9;sc.add(sky);
  // Strasse: Streifen aus Querschnitten
@@ -792,7 +815,7 @@ function buildWorld(tr){
  const scatter=(geo,count,m,smin,smax,mat=vMat,near=70,roh=false)=>{const im=new THREE.InstancedMesh(geo,mat,count),M=new THREE.Matrix4(),Q=new THREE.Quaternion();let c=0;for(let t=0;t<count*9&&c<count;t++){const i=Math.floor(rand()*n),x=tr.C[i].x+(rand()-.5)*2*near,z=tr.C[i].z+(rand()-.5)*2*near;if(!free(x,z,m))continue;const s=lerp(smin,smax,rand());im.setMatrixAt(c++,M.compose(V(x,height(x,z)-.15,z),Q.setFromAxisAngle(V(0,1,0),rand()*6.28),V(s,s,s)))}im.count=c;im.castShadow=im.receiveShadow=true;im.frustumCulled=false;sc.add(im);if(c>20&&!roh){const Z=new Map(),a=im.instanceMatrix.array;for(let j=0;j<c;j++){const s=Math.floor(a[j*16+12]/110)+','+Math.floor(a[j*16+14]/110);(Z.get(s)||Z.set(s,[]).get(s)).push(j)}for(const l of Z.values()){const o=new THREE.InstancedMesh(geo,mat,l.length);l.forEach((j,q)=>{im.getMatrixAt(j,M);o.setMatrixAt(q,M)});o.castShadow=o.receiveShadow=true;sc.add(o)}sc.remove(im);im.dispose()}return im}; // nach Gegend aufgeteilt, damit nur gezeichnet wird, was im Bild ist
  const dreh=[];
  if(tr.d.theme==='chilbi')buildChilbi(tr,sc,height,free,scatter,rand,dreh);
- const welt=fl?buildFluss({tr,fl,sc,height,scatter,rand,dreh,hemi,sun,th,imWasser:f=>{ort=1;f();ort=0}}):orb?buildOrbit({tr,sc,scatter,rand,dreh,free}):hs?hs.bau({scatter,height}):WL?WL.bau(Kit({MF,THREE,V,G,Bake,PILZ,vMat,fMat,stoff,ART,tr,sc,rand,newF,mod,lerp,clamp,damp,rnd,cam,height,scatter,free,dreh,hemi,sun,sky,th,raceT,kristalle,wrapD,RAMP,race:()=>race,fx,nah,own:tr.d.id===tr.d.theme})):null;
+ const welt=fl?buildFluss({tr,fl,sc,height,scatter,rand,dreh,hemi,sun,th,imWasser:f=>{ort=1;f();ort=0}}):orb?buildOrbit({tr,sc,scatter,rand,dreh,free}):hs?hs.bau({scatter,height}):WL?WL.bau(Kit({spar:SPAR,MF,THREE,V,G,Bake,PILZ,vMat,fMat,stoff,ART,tr,sc,rand,newF,mod,lerp,clamp,damp,rnd,cam,height,scatter,free,dreh,hemi,sun,sky,th,raceT,kristalle,wrapD,RAMP,race:()=>race,fx,nah,own:tr.d.id===tr.d.theme})):null;
  if(tr.d.theme==='land'){
   scatter(new Bake().add(G.cyl8,'#7a5230',0,1.4,0,.32,2.8,.32).add(G.krone,'#4f9c3a',0,4,0,2,1.9,2).add(G.krone,'#6bb544',.7,5.1,.3,1.4,1.3,1.4).geo(),130,5,.8,1.6);
   scatter(new Bake().add(G.cone,'#ff7a1c',0,.7,0,.95,3.6,.95,Math.PI).add(G.sph,'#ff7a1c',0,2.5,0,.95,.5,.95).add(G.cone6,'#3f9c35',0,3.8,0,.3,2.6,.3).add(G.cone6,'#58b843',.45,3.6,0,.25,2.3,.25,0,0,-.4).add(G.cone6,'#58b843',-.4,3.6,.2,.25,2.3,.25,.3,0,.4).geo(),70,4,.7,2.1,vMat,45);
@@ -830,7 +853,7 @@ function buildWorld(tr){
  const coinM=mkI(cg,tr.coins,.8,0x4a3000),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),Y=V(0,1,0),one=V(1,1,1),sv=V();
  for(const b of tr.boxes)ort1(b,1.1);const oben=tr.boxes.filter(b=>b.d).map(b=>({u:b.u,lat:b.lat,b,oben:1})),kis=boxen({THREE,G,stoff,ART,sc,cam,liste:[...tr.boxes,...oben.map(o=>ort1(o,2.3))]});schanzen({THREE,stoff,ART,vMat,sc,tr,newF,RAMP,RH,MINI:{w:MW,l:ML,h:MH}});
  const parts=new Parts(sc),POP=.38,band=Baender({THREE,G,Bake,vMat,tr,sc,cam,newF,mod,bandV,bandRest,raceT,fx,nah}),ereig=buildEreignisse(tr,sc,parts);
- return{sc,fl,coinG:cg,kis,sun,sky,parts,tr,th,ter,tick(dt,t,focus){for(const[m,a,v]of dreh)m.rotation[a]+=v*dt;sky.position.copy(cam.position);schatten(sun,focus);welt&&welt(dt,t);amRand.tick(t);ereig(dt,raceT());band(dt);padT.offset.y=-t*1.6%1;
+ return{rand:amRand,sc,fl,coinG:cg,kis,sun,sky,parts,tr,th,ter,tick(dt,t,focus){for(const[m,a,v]of dreh)m.rotation[a]+=v*dt;sky.position.copy(cam.position);schatten(sun,focus);welt&&welt(dt,t);amRand.tick(t);ereig(dt,raceT());band(dt);padT.offset.y=-t*1.6%1;
    // Aufploppen: kurz über die volle Grösse hinaus, dann zurückfedern
    const plopp=(a,box)=>{if(a.t>0){a.t-=dt;if(a.t<=0){a.pop=POP;if(box&&a.p.distanceToSquared(cam.position)<3600)parts.burst(a.p,9,['#ffffff','#bfe6ff','#ffd0f0'],4,.24,.35,2)}}
     let s=a.t>0?0:1;if(a.pop>0){a.pop-=dt;const x=clamp(1-a.pop/POP)-1;s=1+2.9*x*x*x+1.9*x*x}return s};
@@ -1250,7 +1273,7 @@ function itemBild(k,m,dt){const c=clock(),pf=!!k.ret&&k!==race.me&&k.pos.distanc
  if(tf&&!m.tp){const o=m.tp=TF.g.clone(true);o.position.set(0,2.7,0);o.rotation.set(-.35,Math.PI,0);m.root.add(o)}
  if(m.tp){m.tp.visible=tf;if(tf){const t=TFZ.ende-k.tf,x=m.tp.children[0];tfPose(t,m.tp,x);x.rotation.x=-x.rotation.x;m.tp.scale.setScalar(.72*clamp((Math.sqrt(k.pos.distanceToSquared(cam.position))-6)/6)*Math.min(1,t/.25,Math.max(0,k.tf/.3)))}}}
 function look(k,dt){const r=race,m=k.m;if(k.frz>0&&k.v===0&&k.h>1)k.h-=0;
- face.copy(k.fwd).applyAxisAngle(k.up,-k.slip);tmpA.crossVectors(k.up,face).normalize();M4.makeBasis(tmpA,k.up,face);m.root.quaternion.setFromRotationMatrix(M4);m.root.position.copy(k.pos);itemBild(k,m,dt);{const d2=k.pos.distanceToSquared(cam.position),NA=NAHE[stufe],grob=k!==r.me&&d2>(m.gb?NA*.8:NA);if(grob!==!!m.gb){m.gb=grob;for(const[o,a,b]of m.lod||[])o.geometry=grob?b:a}if(m.pe)m.pe.visible=!grob&&stufe<3&&d2<(stufe?40:100);const fern=k!==r.me&&d2>3600;if(fern!==!!m.fe){m.fe=fern;for(const o of[m.ge?.g||m.ge,m.sl,m.wi])if(o?.isObject3D)o.visible=!fern;for(const w of m.wh)w.traverse(o=>{if(o.isMesh)o.castShadow=!fern})}}
+ face.copy(k.fwd).applyAxisAngle(k.up,-k.slip);tmpA.crossVectors(k.up,face).normalize();M4.makeBasis(tmpA,k.up,face);m.root.quaternion.setFromRotationMatrix(M4);m.root.position.copy(k.pos);itemBild(k,m,dt);{const d2=k.pos.distanceToSquared(cam.position),NA=NAHE[stufe],grob=(k!==r.me||HANDY&&stufe>2)&&d2>(m.gb?NA*.8:NA);if(grob!==!!m.gb){m.gb=grob;for(const[o,a,b]of m.lod||[])o.geometry=grob?b:a}if(m.pe)m.pe.visible=!grob&&stufe<3&&d2<(stufe?40:100);const fern=k!==r.me&&d2>3600;if(fern!==!!m.fe){m.fe=fern;for(const o of[m.ge?.g||m.ge,m.sl,m.wi])if(o?.isObject3D)o.visible=!fern;for(const w of m.wh)w.traverse(o=>{if(o.isMesh)o.castShadow=!fern})}}
  {const h=haelt(k);if(h!==m.hk){m.hk=h;if(!m.hl){m.hl=new THREE.Mesh(PG.p,kMat);m.hl.castShadow=true;m.root.add(m.hl)}m.hl.visible=!!h;if(h){m.hl.geometry=PG[h];m.hl.scale.setScalar(h==='p'?.42:.75)}}if(h){m.hl.position.set(-k.steer*.12,(h==='p'?.4:.3)+Math.sin(clock()*17)*.03,-1.95);m.hl.rotation.y=h==='p'?0:Math.sin(clock()*5)*.3}}
  const acc=(k.v-(k.pv??k.v))/Math.max(dt,.001);k.pv=k.v;k.ac=lerp(k.ac||0,clamp(acc,-30,30),damp(8,dt));k.tilt=lerp(k.tilt,k.drift?k.drift*.13:k.steer*.05*clamp(k.v/20),damp(10,dt));
  const sp=k.spin>0?(1.15-k.spin)/1.15:0,tq=k.trick>0?Math.min(1,k.trick/.55):0,tk=tq*tq*(3-2*tq)*Math.PI*2,t=raceT(),gas=k===r.me?inp.gas&&cur===null:k.bi?.gas??k.v>1;
@@ -1492,7 +1515,7 @@ async function ladebild(cfg){const e=$('laden'),bar=e.querySelector('.lbalken i'
 // Fanfare und Lied fertig rechnen lassen, aber nicht ewig
 async function tonDa(cfg,gilt){const l=songOf(cfg),L=[cfg.vor&&'auf_'+l,l].filter(Boolean),t=performance.now();if(!snd.ac||!snd.mAn)return;[...L].reverse().forEach(n=>snd.vor(n,true));while(gilt()&&performance.now()-t<15000&&L.some(n=>!snd.bufs[n]))await new Promise(ok=>setTimeout(ok,50))}
 // Alles auf die Grafikkarte laden, danach ein paar echte Bilder: Flug und Start, dabei entstehen auch Schatten und Leuchten
-async function aufwaermen(r,w,gilt){await VS.waermen(r,[...VORRAT(),...r.karts.flatMap(k=>k.m.lod.map(([o,,b])=>new THREE.Mesh(b,o.material)))],w,gilt);if(!gilt())return;const t0=r.t0;for(const s of r.vor?[0,FLUG*.4,FLUG*.8,VORLAUF-.5]:[VORLAUF-.5]){r.t0=clock()+VORLAUF-s;draw(0);await VS.bild();if(!gilt())return}for(const k of r.karts){k.started=false;k.preGas=-9;k.hold=false}r.t0=t0}
+async function aufwaermen(r,w,gilt){setStufe(stufe);await VS.waermen(r,[...VORRAT(),...r.karts.flatMap(k=>k.m.lod.map(([o,,b])=>new THREE.Mesh(b,o.material)))],w,gilt);if(!gilt())return;const t0=r.t0;for(const s of r.vor?[0,FLUG*.4,FLUG*.8,VORLAUF-.5]:[VORLAUF-.5]){r.t0=clock()+VORLAUF-s;draw(0);await VS.bild();if(!gilt())return}for(const k of r.karts){k.started=false;k.preGas=-9;k.hold=false}r.t0=t0;messen(r)}
 async function laden(cfg,mode){const nr=++ladeNr,gilt=()=>nr===ladeNr,t=performance.now(),lied=songOf(cfg);paused=0;net.wegn=null;const w=await ladebild(cfg);if(!gilt())return;
  if(cfg.vor){snd.vor(lied,true);snd.vor('auf_'+lied,true)}const solo=mode==='solo';if(solo)cfg.t0=clock()+999;
  begin(cfg,mode);const r=race;show('laden');w(.45);await VS.bild();if(!gilt())return;
@@ -1677,7 +1700,10 @@ for(const[id,g,f]of[['vm',()=>snd.vm,v=>{snd.set('vm',v);snd.set('mAn',v>0);tonK
 const tonKnopf=()=>{for(const b of document.querySelectorAll('[data-ton]')){const an=snd[b.dataset.ton];b.lastElementChild.textContent=(b.dataset.ton==='mAn'?'Musik ':'Effekte ')+(an?'an':'aus');b.classList.toggle('on',an);b.setAttribute('aria-pressed',an)}const t=store.get('tipp',true);$('sTipp').textContent='Item Tipp '+(t?'an':'aus');$('sTipp').classList.toggle('on',t);$('sTipp').setAttribute('aria-pressed',t)};
 for(const b of document.querySelectorAll('[data-ton]'))b.onclick=()=>{const k=b.dataset.ton,l=k==='mAn'?'vm':'vs';snd.set(k,!snd[k]);if(snd[k]&&snd[l]<=0){snd.set(l,.7);$(l).draw()}tonKnopf()};
 $('sTipp').onclick=()=>{const t=!store.get('tipp',true);store.set('tipp',t);if(t)store.set('tippda',false);tonKnopf()};
-function openSet(from){tonKnopf();if(from)setFrom=from;wart=null;show('set');drawKeys();for(const i of['vm','vs','sens'])$(i).draw()}
+const grafKnopf=()=>{for(const b of $('sGraf').children){const an=b.dataset.g===grafik;b.classList.toggle('on',an);b.setAttribute('aria-pressed',an)}const e=$('sLeist');e.textContent='Leistung anzeigen '+(lz?'an':'aus');e.classList.toggle('on',lz);e.setAttribute('aria-pressed',lz)};
+for(const b of $('sGraf').children)b.onclick=()=>{grafik=b.dataset.g;store.set('grafik',grafik);if(grafik==='auto'){store.set('stufeauto',1);gemessen=false}fest=false;start30=null;cnt=acc=zaeh=0;setStufe(startStufe());grafKnopf()};
+$('sLeist').onclick=()=>{store.set('leistung',lz=!lz);if(!lz)$('leist').hidden=true;grafKnopf()};
+function openSet(from){tonKnopf();grafKnopf();if(from)setFrom=from;wart=null;show('set');drawKeys();for(const i of['vm','vs','sens'])$(i).draw()}
 tabs('sTabs',()=>{wart=null;drawKeys()});
 function copy(s,b){const t=b.textContent,done=m=>{b.textContent=m;setTimeout(()=>b.textContent=t,1600)};navigator.clipboard?.writeText(s).then(()=>done('Kopiert'),()=>done('Ging nicht'))}
 
@@ -1835,7 +1861,7 @@ function tinte(dt){const r=race,k=r.me,o=r.tf||(r.tf={t:9,v:0}),e=$('tinte'),Z=T
    m.position.copy(tfQ).applyQuaternion(cam.quaternion).add(cam.position);m.quaternion.copy(cam.quaternion);const s=tn*lerp(.17,.1,z);m.scale.set(s,s,s*2.2)}
   if(z>=1&&o.n<=i&&re){o.n=i+1;const x=e.children[i];x.classList.remove('an');void x.offsetWidth;x.classList.add('an');if(i%2===0)fx('use_t',i>5?1:.75-i*.06,i>5?.8:1.25-i*.07);r.shake=Math.max(r.shake||0,i>5?.35:.14)}})}
 /* --- Hauptschleife --- */
-let last=performance.now(),slow=0,cnt=0,acc=0;
+let last=performance.now(),slow=0,cnt=0,acc=0,zaeh=0;if(!S2)setStufe(startStufe());
 function advance(dt){if(!race||paused)return;readInput();{const k=race.me;const w=wurf||inp.wurf,zu=inp.back||w<0,vo=w>0;if(inp.item){inp.item=false;if(k&&cur===null&&raceT()>0){if(k.halt)useItem(k,zu,vo);else druck(k,zu,vo);if(!k.halt)wurf=0}}if(touch.h&&!k?.halt)touch.h=false;if(k?.halt&&!inp.itemDn&&!k.fin){useItem(k,zu,vo);wurf=0}if(!k?.halt)wurf=0}if(cur!==null&&race.me){inp.gas=inp.brake=inp.drift=false;inp.steer=inp.nase=0}simulate(dt);race.karts.forEach(k=>look(k,dt));stimmung(dt)}
 function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;pollPad();const dt=clamp(raw,.001,.1);if(document.hidden)return;musik();if(cam.view&&cur!=='gang')cam.clearViewOffset();
  if(cur==='sieger'&&SG.da){SG.zeichne(now,dt);return}
@@ -1845,9 +1871,11 @@ function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)
  if(cur==='ed'||cur==='ecode'){if(cur==='ed'&&E.w!==innerWidth+'x'+innerHeight){E.w=innerWidth+'x'+innerHeight;edDraw()}return}
  if(race?.mode==='attract'&&(cur==='titel'||menue?.verdeckt()))return;
  if(cur==='gang'){const h=document.body.classList.contains('hoch');cam.setViewOffset(VW(),VH(),h?0:-VW()*.25,h?VH()*.24:VH()*.03,VW(),VH())}
- draw(dt);
- // Auflösung automatisch senken, wenn es ruckelt
- acc+=raw;if(++cnt===90){const a=acc/90;cnt=0;acc=0;const f30=a>.0325&&a<.0345;if(a>.0205&&a<.5&&stufe<4&&!(fest&&f30)){start30=f30?start30??stufe:null;setStufe(stufe+1)}else if(stufe===4&&f30&&start30!=null&&!fest){fest=true;setStufe(start30)}}}
+ const t0=performance.now();draw(dt);leistung(raw,performance.now()-t0);
+ // Auflösung automatisch senken, wenn es ruckelt. Einzelne Hänger zählen nur wenig. Das Handy entscheidet rascher und merkt sich die Stufe
+ const N=HANDY?45:90;acc+=Math.min(raw,.1);if(++cnt===N){const a=acc/N;cnt=0;acc=0;const f30=a>.0325&&a<.0345,auto=FESTE[grafik]==null;zaeh=a>.0182?zaeh+1:0;
+  if(auto&&(a>.0205||HANDY&&zaeh>1)&&stufe<4&&!(fest&&f30)){zaeh=0;start30=f30?start30??stufe:null;setStufe(Math.min(4,stufe+(HANDY&&a>.03&&!f30?2:1)));if(HANDY&&!f30)store.set('stufeauto',stufe)}
+  else if(auto&&stufe===4&&f30&&start30!=null&&!fest){fest=true;setStufe(start30)}}}
 // Stromsparmodus: das Gerät zeigt fest 30 Bilder. Hat das Senken bis ganz unten gar nichts gebracht, kommt die schöne Grafik zurück
 let fest=false,start30;
 let manual=false;

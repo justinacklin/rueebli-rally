@@ -7,7 +7,7 @@ export function randDeko({THREE,G,Bake,ART,stoff,vMat,sMat,tr,sc,WL,th,saum,heig
  const V=THREE.Vector3,n=tr.n,ds=tr.ds,M=new THREE.Matrix4(),Q=new THREE.Quaternion(),P=new V(),S=new V(),O=new V(0,1,0),hoch=o=>th.night?new THREE.Color(o).multiplyScalar(.8):new THREE.Color(o),ticks=[],gruppen=[];
  // Viele gleiche Teile: L sind {m Matrix, f Farbe}. fern: ab dieser Entfernung unsichtbar
  const viele=(geo,L,mat,{schatten=true,fern=260}={})=>{const Z=new Map();for(const e of L){const k=Math.floor(e.m.elements[12]/70)+','+Math.floor(e.m.elements[13]/90)+','+Math.floor(e.m.elements[14]/70);(Z.get(k)||Z.set(k,[]).get(k)).push(e)}
-  for(const l of Z.values()){const o=new THREE.InstancedMesh(geo,mat,l.length);l.forEach((e,i)=>{o.setMatrixAt(i,e.m);if(e.f)o.setColorAt(i,e.f)});o.castShadow=schatten;o.receiveShadow=true;o.computeBoundingSphere();gruppen.push([o,o.boundingSphere,dicht<.7?fern*.5:fern]);sc.add(o)}};
+  for(const l of Z.values()){const o=new THREE.InstancedMesh(geo,mat,l.length);l.forEach((e,i)=>{o.setMatrixAt(i,e.m);if(e.f)o.setColorAt(i,e.f)});o.castShadow=schatten&&dicht>.7;o.receiveShadow=true;o.computeBoundingSphere();gruppen.push([o,o.boundingSphere,dicht<.7?fern*.5:fern]);sc.add(o)}};
  // Frei von allen anderen Strassenstücken in drei Richtungen?
  const abstand=(p,i,m)=>{for(let j=0;j<n;j+=2){const d=Math.abs(j-i),e=Math.min(d,n-d);if(e*ds<26)continue;const C=tr.C[j],w=tr.W[j]+tr.S[j]+m;if(Math.abs(C.x-p.x)<w&&Math.abs(C.z-p.z)<w&&Math.hypot(C.x-p.x,C.z-p.z)<w&&Math.abs(C.y-p.y)<14)return false}return!tr.cut||tr.cut.C.every((C,j)=>Math.hypot(C.x-p.x,C.z-p.z)>tr.cut.W[j]+3+m||Math.abs(C.y-p.y)>12)};
  const bande=(i,g)=>!tr.gap[i]&&!tr.open[i]&&!(tr.frei[i]&&g===tr.sg)&&!(tr.offen&&tr.offen[g>0?1:0][i]);
@@ -72,5 +72,5 @@ export function randDeko({THREE,G,Bake,ART,stoff,vMat,sMat,tr,sc,WL,th,saum,heig
  viele(new Bake().als('schnee').add(G.sph,'#ffffff',0,.1,0,1.2,.55,1).add(G.sph,'#eef5ff',.8,.05,.4,.7,.35,.6).geo(),L.haufen,vMat,{schatten:false,fern:150});
  {const b=new Bake().als('holz').add(G.cyl8,'#5e4634',0,.5,0,.18,1.2,.18);for(let i=0;i<4;i++)b.als('laub').add(G.cone,'#2f6e55',0,1.3+i*.75,0,1.35-i*.28,1.35,1.35-i*.28).als('schnee').add(G.cone,'#ffffff',0,1.62+i*.75,0,1.02-i*.23,.85,1.02-i*.23);viele(b.geo(),L.tanne,vMat)}
 
- let nr=0;return{tick(t){// Weit Entferntes ausblenden, reihum geprüft
-  for(let j=0;j<Math.min(40,gruppen.length);j++){const[o,k,f]=gruppen[nr=(nr+1)%gruppen.length];const d=cam.position.distanceTo(k.center)-k.radius;o.visible=d<f}for(const f of ticks)f(t)}}}
+ let nr=0;return{weit:1,tick(t){// Weit Entferntes ausblenden, reihum geprüft
+  for(let j=0;j<Math.min(40,gruppen.length);j++){const[o,k,f]=gruppen[nr=(nr+1)%gruppen.length];const d=cam.position.distanceTo(k.center)-k.radius;o.visible=d<f*this.weit}for(const f of ticks)f(t)}}}
