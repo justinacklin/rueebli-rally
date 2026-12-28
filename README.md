@@ -3,6 +3,8 @@
 Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Strecken und Items.
 
 - **Solo:** 24 Strecken, jede mit eigenem Thema, eigenem Lied und eigenen Hindernissen, gegen bis zu 11 Bots.
+- **Zeitfahren:** allein gegen die Uhr, mit drei Pilzen und eigenen Bestzeiten.
+- **Splitscreen:** 2 bis 4 Spieler an einem Bildschirm, jeder mit eigenem Controller.
 - **Cups:** 6 Cups mit je vier Rennen, Punkten, Zwischenstand und Siegerehrung, allein, im Splitscreen und im Raum mit Freunden. Vier Tempi.
 - **Fahrer:** 20 eigene Figuren, alle fahren gleich. Dazu 17 Autos und Bikes, 10 Räder und 8 Gleiter zum Kombinieren, mit kleinen, ausgeglichenen Unterschieden.
 - **Mit Freunden:** bis zu 8 Fahrer über einen Raumcode, dazu Zuschauer am Fernseher.
@@ -12,8 +14,10 @@ Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Str
 
 `cups.js` enthält Cups, Punkte und Tempi, `wagen.js` die Fahrzeugteile mit ihren Werten und die neueren Figuren.
 
+Menüs: `menue.js` steuert Hintergründe, Knöpfe und die Leiste unten. Die Hintergrundbilder je Menüpunkt liegen in `menue/` und sind Szenen aus dem Spiel.
+
 Ton: `lieder/` enthält die mit Gemini aufgenommenen Lieder als MP3 (Liste und Schleifenlängen in `lieder/liste.js`). Fehlt eine Aufnahme, erzeugt `klang.js` das Lied aus den Noten in `noten.js`. `sfx/` enthält echte, gemeinfreie Aufnahmen für Motor, Reifen, Aufprall, Boost und Items (Lautstärken in `sfx/liste.js`, Herkunft in `sfx/QUELLEN.md`). `effekte.js` enthält die Rezepte für Melodien und Pieptöne und springt ein, wenn eine Aufnahme fehlt. `symbole.js` enthält die gezeichneten Symbole. Lieder, Effekte und Symbole entstanden mit Gemini. Nach einer Änderung an einer dieser Dateien die Zahl hinter `?v=` in `index.html` erhöhen.
 
 Eigener Server: `index.html?server=meinserver.ch:9000` und `?broker=wss://meinserver.ch:8084/mqtt`
 
-Splitscreen: `sofa.js`. Die Hauptseite liest beide Controller und zeigt Mitmachen, Strecke, Pause und Resultat, im Rennen laufen zwei Rahmen mit `index.html?sofa=0` und `?sofa=1`. Im Code heisst dort die Hauptseite `S2` und der Spieler `NB`.
+Splitscreen: `sofa.js`. Die Hauptseite liest alle Controller und zeigt Mitmachen, Strecke, Pause und Resultat, im Rennen läuft je Spieler ein Rahmen, `index.html?sofa=0` bis `?sofa=3`. Im Code heisst dort die Hauptseite `S2` und der Spieler `NB`.

@@ -6,12 +6,12 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=122"></head><body>
+<link rel="stylesheet" href="stil.css?v=131"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
  <button id="pbtn" class="rund" aria-label="Pause"><i data-s="pause"></i></button>
- <div id="tl"><span id="lap" class="schild"></span><span id="time" class="schild"></span><span id="coins" class="schild"></span></div>
+ <div id="tl"><span id="lapb" class="schild"><i data-s="fahne"></i><span id="lap"></span></span><span id="time" class="schild"></span><span id="coins" class="schild"></span></div>
  <div id="board"></div><div id="item"></div><div id="item2"></div><div id="gefahr" hidden><i></i><b></b></div><canvas id="map" width="312" height="312"></canvas>
  <div id="start" hidden><i></i><i></i><i></i><b></b></div>
  <div id="msg" class="big"></div><div id="sub"></div><div id="rank" class="big"><span id="rn1"></span><small id="rn2"></small></div>
@@ -19,44 +19,47 @@
 <div id="tc" hidden><div id="st"></div><div id="kn"><i data-s="steuerung"></i></div><div id="td">Drift</div><div id="ti">Item</div><div id="th" hidden>Halten</div><div id="tb">Bremse</div></div>
 <div id="flug" hidden><div id="ftitel"><small></small><b></b></div><button id="fweg" data-fx="ui_ok"><kbd></kbd><span></span></button></div>
 <div id="leg" hidden></div>
+<div id="fuss" hidden><button id="fz" tabindex="-1"><kbd></kbd><span>Zurück</span></button><b id="ft"></b><div id="fh"></div></div>
 <div id="toast" hidden></div>
 
 <div class="scr" id="titel" hidden><h1 class="logo"><b>Kario</b><i>Kart</i><u>8</u></h1><div class="tfuss"><span></span><div class="lbalken"><i></i></div></div><button data-fx="ui_ok" aria-label="Zum Hauptmenü"></button></div>
+<div id="hg" hidden><div class="hb"></div><div class="hm"></div><div class="hr"></div></div>
 <div class="scr" id="menu"><div class="links">
- <h1 class="logo"><b>Kario</b><i>Kart</i><u>8</u></h1>
- <button class="p" id="bCup"><i data-s="pokal"></i>Cup fahren</button>
- <button id="bSolo"><i data-s="solo"></i>Einzelrennen</button>
- <button id="bNet"><i data-s="freunde"></i>Mit Freunden</button>
- <button id="bSofa"><i data-s="steuerung"></i>Splitscreen</button>
- <div class="g2"><button id="bChar"><i data-s="figur"></i>Fahrer</button><button id="bEd"><i data-s="strecke"></i>Strecke bauen</button></div>
-</div><button class="rund" id="bSet" aria-label="Einstellungen"><i data-s="zahnrad"></i></button><button class="rund" id="bVoll" aria-label="Vollbild" hidden><i data-s="vollbild"></i></button></div>
+ <button class="mk" id="bEinzel" data-b="einzel" data-i="Allein gegen elf Gegner oder gegen die Uhr."><i data-s="solo"></i><span>Einzelspieler</span><em><u class="an">1P</u></em></button>
+ <button class="mk" id="bMehr" data-b="mehr" data-i="Zu zweit, zu dritt oder zu viert an einem Bildschirm."><i data-s="freunde"></i><span>Mehrspieler</span><em><u data-n="2">2P</u><u data-n="3">3P</u><u data-n="4">4P</u></em></button>
+ <button class="mk" id="bNet" data-b="online" data-i="Eröffne einen eigenen Raum und schick deinen Freunden den Code."><i data-s="welt"></i><span>Online spielen</span></button>
+ <button class="mk" id="bChar" data-b="garage" data-i="Wähle deine Figur, dein Auto, die Räder und den Gleiter."><i data-s="figur"></i><span>Fahrer und Fahrzeug</span></button>
+ <button class="mk" id="bEd" data-b="bauen" data-i="Zeichne deine eigene Strecke und fahr sie gleich Probe."><i data-s="strecke"></i><span>Strecke bauen</span></button>
+</div><button class="rund" id="bSet" aria-label="Einstellungen" data-i="Ton, Steuerung, Items und Tipps."><i data-s="zahnrad"></i></button><button class="rund" id="bVoll" aria-label="Vollbild" hidden><i data-s="vollbild"></i></button></div>
+<div class="scr" id="modus" hidden><button class="rund" id="mback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><div class="links"><h2 id="mKopf"></h2><div id="mList" class="liste"></div></div></div>
 
 <div class="scr" id="laden" hidden><img alt=""><div class="ltafel"><h2></h2><div class="lbalken"><i></i></div><div class="note"></div></div></div>
 
-<div class="scr" id="gang" hidden><div class="kopf"><button class="rund" id="gback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Tempo wählen</h2></div><div id="gList"></div></div>
+<div class="scr" id="gang" hidden><div class="kopf"><button class="rund" id="gback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Tempo wählen</h2></div><div class="links"><div id="gList" class="liste"></div></div></div>
 
-<div class="scr" id="cups" hidden><div class="kopf"><button class="rund" id="cuback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Cup wählen</h2><button class="wahl" id="cuEin">Einzelne Strecke</button></div>
- <div id="cuList"></div><div class="tafel leiste"><div id="cuInfo"></div><button class="p" id="cuGo"><i data-s="fahne"></i><span>Cup starten</span></button></div></div>
+<div class="scr" id="cups" hidden><div class="kopf"><button class="rund" id="cuback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Cup wählen</h2></div>
+ <div id="cuList" class="medaillen"></div><div class="vierer" id="cuVier"></div><div class="los"><button class="p" id="cuGo"><i data-s="fahne"></i><span>Cup starten</span></button></div></div>
 
 <div class="scr" id="solo" hidden>
- <div class="kopf"><button class="rund" id="sback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Strecke wählen</h2><div class="punkte" id="tPkt"></div><button class="wahl" id="sCup">Ganzer Cup</button></div>
+ <div class="kopf"><button class="rund" id="sback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Strecke wählen</h2><button class="wahl" id="sCup">Ganzer Cup</button></div>
+ <div class="medaillen klein" id="tPkt"></div>
  <div class="karten" id="tList"></div>
  <div class="tafel leiste">
   <div class="feld" id="fTempo">Tempo<select id="cls"><option value=".84">Gemütlich</option><option value="1" selected>Normal</option><option value="1.17">Schnell</option><option value="1.32">Irrsinn</option></select></div>
   <div class="feld">Runden<select id="laps"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></div>
-  <div class="feld">Gegner<select id="bots"><option>0</option><option>3</option><option>7</option><option selected>11</option></select></div>
+  <div class="feld" id="fGeg">Gegner<select id="bots"><option>0</option><option>3</option><option>7</option><option selected>11</option></select></div>
   <button class="p" id="go"><i data-s="fahne"></i>Losfahren</button></div>
 </div>
 
-<div class="scr" id="sofa" hidden><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><div class="sofas" id="sofa0"></div><div class="sofas" id="sofa1"></div></div>
+<div class="scr" id="sofa" hidden><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><div id="sofas"></div></div>
 
-<div class="scr" id="net" hidden><div class="tafel mitte">
- <div class="kopf"><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Mit Freunden</h2></div>
- <div class="g2"><div>
-  <label class="feld">Dein Name<input type="text" id="nm" maxlength="14"></label>
-  <button class="p" id="mk">Raum erstellen</button></div><div>
-  <label class="feld">Raumcode<input type="text" id="code" maxlength="5" autocapitalize="characters" placeholder="z. B. K7QMB"></label>
-  <div class="reihe"><button class="p" id="jn">Beitreten</button><button id="jw">Nur zuschauen</button></div></div></div>
+<div class="scr" id="net" hidden><button class="rund" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><div class="links">
+ <h2>Online</h2>
+ <label class="mfeld"><span>Dein Name</span><input type="text" id="nm" maxlength="14"></label>
+ <button class="mk" id="mk" data-i="Du wählst Strecke und Tempo, deine Freunde kommen mit dem Code dazu."><i data-s="freunde"></i><span>Eigenen Raum eröffnen</span></button>
+ <label class="mfeld"><span>Raumcode</span><input type="text" id="code" maxlength="5" autocapitalize="characters" placeholder="z. B. K7QMB"></label>
+ <button class="mk" id="jn" data-i="Tippe den Code ein, den du bekommen hast."><i data-s="fahne"></i><span>Raum beitreten</span></button>
+ <button class="mk" id="jw" data-i="Schau beim Rennen zu, ohne selber zu fahren."><i data-s="figur"></i><span>Nur zuschauen</span></button>
  <div class="note" id="nst"></div>
 </div></div>
 
@@ -83,8 +86,8 @@
 
 <div class="scr" id="wagen" hidden><div class="tafel">
  <div class="kopf"><button class="rund" id="wback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Fahrzeug wählen</h2></div>
- <div id="wTeile"></div><div class="steck" id="ww"></div><div class="werte" id="wWerte"></div>
- <button class="p" id="wok">Weiter</button></div></div>
+ <div id="wTeile"></div><div class="steck" id="ww"></div>
+ <button class="p" id="wok">Weiter</button></div><div class="werte" id="wWerte"></div></div>
 
 <div class="scr" id="sieger" hidden><div class="tafel"><div class="kopf"><i id="sgZ"></i><h2 id="sgT"></h2></div><div class="note" id="sgN"></div><div id="sgL"></div><div class="reihe"><button id="sgM">Menü</button><button class="p" id="sgW">Nächster Cup</button></div></div></div>
 
@@ -125,7 +128,7 @@
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=6"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=1"></script><script src="klang.js?v=10"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=7"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=1"></script><script src="klang.js?v=10"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=4';
@@ -140,8 +143,8 @@ import chilbi2 from'./welten/chilbi2.js?v=3';
 import eis2 from'./welten/eis2.js?v=3';
 import hafen2 from'./welten/hafen2.js?v=3';
 import land2 from'./welten/land2.js?v=2';
-import{Sofa}from'./sofa.js?v=5';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=3';
+import{Sofa,SPIELER}from'./sofa.js?v=6';import{Menue}from'./menue.js?v=1';
 import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=1';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
@@ -152,7 +155,7 @@ const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z), mod=(a,n)=>((a%n)+n)%n, damp=(r
 /* Splitscreen: S2 ist die Hauptseite, wenn dieses Spiel als Rahmen von Spieler NB läuft (sofa.js) */
 const NB=+(new URLSearchParams(location.search).get('sofa')||0),S2=(()=>{try{return new URLSearchParams(location.search).has('sofa')&&parent!==window&&parent.Sofa||null}catch{return null}})();
 /* Grösse der Spielfläche. ROT: Handy ist hochkant, das Rennen wird um 90 Grad gedreht gezeichnet */
-const wurzel=document.documentElement;let ROT=false;const VW=()=>ROT?innerHeight:innerWidth,VH=()=>ROT?innerWidth:innerHeight;
+const wurzel=document.documentElement;let ROT=false;let menue=null;const VW=()=>ROT?innerHeight:innerWidth,VH=()=>ROT?innerWidth:innerHeight;
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('rr_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('rr_'+k,JSON.stringify(v))}catch{}}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 
@@ -886,7 +889,7 @@ function buildEreignisse(tr,sc,parts){const th=tr.d.theme,F0=newF(),B0=new THREE
 
 /* ================= TON: klang.js erzeugt alles selber, hier steht nur, wann was klingt ================= */
 if(store.get('snd',true)===false){store.set('vs',0);store.set('vm',0);store.set('snd',true)}if(store.get('mus',true)===false){store.set('vm',0);store.set('mus',true)} // alte Einstellungen übernehmen
-const snd=Klang(store);if(S2)snd.teile(S2.snd,NB?.3:-.3);const fx=(n,g,p)=>{if(cur==='laden'||cur===null&&raceT()<0&&n!=='count'||race?.mode==='attract'&&!/^(ui_|pause|resume|join)/.test(n))return;snd.play(n,g,p)},nah=q=>{const d=q.distanceTo(cam.position);return d>45?0:Math.min(.8,9/(d+3))}; // Beim Laden, im Kameraflug und hinter dem Titelbild nur Musik (dort klingen nur die Knöpfe), danach bis zum Start nur das Zählen. Fremde Geräusche werden mit dem Abstand leiser
+const snd=Klang(store);if(S2)snd.teile(S2.snd,NB%2?.3:-.3);const fx=(n,g,p)=>{if(cur==='laden'||cur===null&&raceT()<0&&n!=='count'||race?.mode==='attract'&&!/^(ui_|pause|resume|join)/.test(n))return;snd.play(n,g,p)},nah=q=>{const d=q.distanceTo(cam.position);return d>45?0:Math.min(.8,9/(d+3))}; // Beim Laden, im Kameraflug und hinter dem Titelbild nur Musik (dort klingen nur die Knöpfe), danach bis zum Start nur das Zählen. Fremde Geräusche werden mit dem Abstand leiser
 const songOf=c=>{const t=WELT[c.track.theme]?.lied||c.track.theme;return window.NOTEN.some(n=>n.id===t)?t:'land'};
 // Zum Kameraflug kommt die Fanfare, vor dem Start ist es still, im Rennen läuft das Lied der Strecke, nach dem Ziel das Siegerlied
 const TITELLIED='menu'; // 'titel2' ist die zweite Aufnahme zum Zurückwechseln
@@ -944,6 +947,7 @@ function startRace(cfg,mode){
  cfg.grid.forEach((g,i)=>{const k=new Kart({...g,ch:cleanChar(g.ch)});k.local=mode!=='net'||g.owner===net.id;k.human=!g.bot;k.place(tr,-(4+Math.floor(i/3)*3.4+(i%3)*1),(i%3-1)*4.7);k.dist=-(tr.n-k.u);k.pace=g.bot?lerp(.93,1,k.skill):1;
   k.m=kartModel(k.ch,false,[]);w.sc.add(k.m.root,k.m.blob);if(k.human&&mode==='net'){k.tag=tag(k.name);w.sc.add(k.tag)}r.karts.push(k)});
  r.me=mode==='attract'||cfg.watch?null:r.karts.find(k=>k.local&&k.human)||null;r.camF=(r.me||r.karts[0]).fwd.clone();r.camU=V(0,1,0);r.camP=V();r.snap=true;r.map=null;
+ if(cfg.zeit&&r.me){r.me.item='E';for(const b of tr.boxes)b.t=1e9} // Zeitfahren: keine Kisten, dafür drei Pilze
  r.karts.forEach(k=>look(k,0));return r}
 function tag(s){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.font='800 32px Nunito,sans-serif';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#12633a';x.strokeText(s,128,40);x.fillStyle='#fff8e6';x.fillText(s,128,40);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));o.scale.set(3.6,.8,1);return o}
 const emitEv=o=>{if(race?.mode==='net')netSend({m:'ev',e:o})};
@@ -1051,10 +1055,10 @@ const PAD={on:false,s:0,g:false,b:false,d:false,bk:false,it:false,name:'LB',n:['
 if(!S2){addEventListener('gamepadconnected',e=>{padInfo(e.gamepad);toast('Controller verbunden')});addEventListener('gamepaddisconnected',()=>{PAD.on=false;padModus(false);PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=false;if(race?.me&&race.mode==='solo'&&cur===null)togglePause();toast('Controller getrennt')})}
 function padInfo(p){const i=p.id||'';PAD.n=/quer/.test(i)?['Unten','Rechts','SL','SR','+ oder −','Oben']:/nintendo|057e|pro controller|joy-con/i.test(i)?['B','A','L','R','+','X']:/054c|dualsense|dualshock|sony|playstation|wireless controller/i.test(i)?['✕','○','L1','R1','Options','△']:['A','B','LB','RB','Start','Y'];PAD.name=PAD.n[2];legende()}
 /* Leiste am unteren Rand: zeigt, was die Tasten gerade tun. Im Rennen nur bis kurz nach dem Start */
-function legende(){const[a,b,l,r,s,y]=PAD.n,L=cur===null?[[b,'Gas'],[a,'Bremse, rückwärts'],[r,'Drift'],[l,'Item, halten schützt hinten'],[y,'Zurückschauen']]:[[a,'Auswählen']];
+function legende(){menue?.leiste();const[a,b,l,r,s,y]=PAD.n,L=cur===null?[[b,'Gas'],[a,'Bremse, rückwärts'],[r,'Drift'],[l,'Item, halten schützt hinten'],[y,'Zurückschauen']]:[[a,'Auswählen']];
  if(cur!==null){if(cur!=='menu'&&cur!=='res'&&cur!=='sieger')L.push([b,cur==='pause'?'Weiterfahren':'Zurück']);const t=$(cur).querySelector('.reiter')||cur==='wagen'?'Reiter':cur==='solo'?'Strecken':'';if(t)L.push([l+' '+r,t]);const p=PSTART[cur];if(p)L.push([s,cur==='res'||cur==='sieger'?$(p[0]).textContent:p[1]])}
- $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||cur==='sofa'||cur==='laden'||cur==='titel'||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item (Stick vor oder zurück bestimmt die Wurfrichtung), ${y} zurückschauen, ${s} Pause.`}
-const PSTART={menu:['bCup','Cup fahren'],cups:['cuGo','Cup starten'],wagen:['wok','Weiter'],sieger:['sgW','Weiter'],solo:['go','Losfahren'],lobby:['go2','Rennen starten'],chars:['cok','Weiter'],res:['rn','Weiter']};
+ $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||!$('fuss').hidden||cur==='laden'||cur==='titel'||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item (Stick vor oder zurück bestimmt die Wurfrichtung), ${y} zurückschauen, ${s} Pause.`}
+const PSTART={cups:['cuGo','Cup starten'],wagen:['wok','Weiter'],sieger:['sgW','Weiter'],solo:['go','Losfahren'],lobby:['go2','Rennen starten'],chars:['cok','Weiter'],res:['rn','Weiter']};
 function padModus(an){if(padOn===an)return;padOn=an;document.body.classList.toggle('pad',an);hudItem='?';legende();layout()}
 // Wer zur Maus oder zum Finger greift, sieht keine Controller Hinweise mehr
 addEventListener('pointerdown',()=>padModus(false),true);
@@ -1071,17 +1075,18 @@ function pollPad(){let p=null;sofa?.takt();for(const x of S2?[S2.pad(NB)]:sofa?.
  if(hit(9)&&(cur===null||cur==='pause'))togglePause();
  else if(cur!==null){if(padOn&&!$(cur).contains(document.activeElement))padStart();
   const q=Math.abs(ax)>Math.abs(ay),d=now[12]?'u':now[13]?'d':now[14]?'l':now[15]?'r':q&&Math.abs(ax)>.55?(ax<0?'l':'r'):!q&&Math.abs(ay)>.55?(ay<0?'u':'d'):'',t=performance.now();if(d&&(d!==padDir||t>padN)){padN=t+(d!==padDir?380:150);padNav(d);fx('ui_move')}padDir=d;
-  if(hit(0))padClick();else if(hit(1))padBack();else if(hit(4)||hit(5))padSeite(hit(5)?1:-1);else if(hit(9)){const b=$(PSTART[cur]?.[0]);if(b?.offsetParent&&!b.disabled)b.click()}}
+  if(hit(0))padClick();else if(hit(1))padBack();else if(hit(4)||hit(5))padSeite(hit(5)?1:-1);else if(hit(9)){const b=$(PSTART[cur]?.[0]);if(b?.offsetParent&&!b.disabled)b.click();else if($(cur).querySelector('.mk'))padClick()}}
  padP=now}
 const padEls=()=>[...$(cur).querySelectorAll('button:not(.wpf),input,select')].filter(e=>e.offsetParent&&!e.disabled&&e.type!=='color');
 // In den Bildergittern wählt der Controller schon beim Darüberfahren, wie bei der Vorschau am Podest
 function padFocus(e){if((padOn||e._walze)&&e._waehl)e._waehl();e.focus({preventScroll:true});e.scrollIntoView({block:'nearest'})}
-function padStart(){const c=$(cur),L=padEls(),e=[c.querySelector('.karte.on,.bilder .on,#cuList .on,#gList .on,.walze.on .rolle'),c.querySelector('.reiter .on'),c.querySelector('button.p'),L[0]].find(e=>L.includes(e));if(e)padFocus(e)}
+function padStart(){const c=$(cur),L=padEls(),e=[c.querySelector('.mk.on'),c.querySelector('.karte.on,.bilder .on,#cuList .on,.walze.on .rolle'),c.querySelector('.reiter .on'),c.querySelector('button.p'),L[0]].find(e=>L.includes(e));if(e)padFocus(e)}
 // Schultertasten: nächster Reiter oder nächste Seite der Strecken
-function padSeite(g){if(cur==='wagen')return padFocus(walzen[mod(wAn+g,3)].ro);const R=$(cur).querySelector('.reiter');if(R){const k=[...R.children],b=k[mod(k.findIndex(x=>x.classList.contains('on'))+g,k.length)];b.click();padFocus(b)}else for(const el of $(cur).querySelectorAll('.karten'))if(el.offsetParent)blaettern(el,g)}
+function padSeite(g){if(cur==='cups'||cur==='menu')return padNav(g<0?'l':'r');if(cur==='wagen')return padFocus(walzen[mod(wAn+g,3)].ro);const R=$(cur).querySelector('.reiter');if(R){const k=[...R.children],b=k[mod(k.findIndex(x=>x.classList.contains('on'))+g,k.length)];b.click();padFocus(b)}else for(const el of $(cur).querySelectorAll('.karten'))if(el.offsetParent)blaettern(el,g)}
 function blaettern(el,g){const b=el.querySelectorAll('.blatt')[g<0?0:1];if(!b)return false;b.click();const k=[...el.children].filter(x=>!x.classList.contains('blatt'));padFocus(g<0?k[k.length-1]:k[0]);return true}
 function padNav(d){const L=padEls(),a=document.activeElement;if(!L.length)return;if(!L.includes(a)){padStart();return}
  if(a._walze){if(d==='u'||d==='d')a._walze.dreh(d==='u'?-1:1);else{const w=walzen[wAn+(d==='l'?-1:1)];if(w){w.an();padFocus(w.ro)}}return}
+ if(a.id==='bMehr'&&(d==='l'||d==='r'))return menue.anzahl(menue.zahl+(d==='r'?1:-1));
  if((d==='l'||d==='r')&&(a.tagName==='SELECT'||a.type==='range')){const g=d==='r'?1:-1;if(a.tagName==='SELECT')a.selectedIndex=clamp(a.selectedIndex+g,0,a.options.length-1);else g>0?a.stepUp():a.stepDown();a.dispatchEvent(new Event('input',{bubbles:true}));a.dispatchEvent(new Event('change',{bubbles:true}));return}
  const c=e=>{const q=e.getBoundingClientRect(),x=q.left+q.width/2,y=q.top+q.height/2;return ROT?[y,-x,q.height,q.width]:[x,y,q.width,q.height]},A=c(a);let b=1e9,n=null;
  const el=a.closest('.karten,.bilder'),quer=d==='l'||d==='r';if(el&&quer&&!L.some(e=>e!==a&&el.contains(e)&&Math.abs(c(e)[1]-A[1])<A[3]/2&&(c(e)[0]-A[0])*(d==='r'?1:-1)>6)&&blaettern(el,d==='r'?1:-1))return;
@@ -1091,7 +1096,7 @@ function padNav(d){const L=padEls(),a=document.activeElement;if(!L.length)return
 function padClick(){const L=padEls(),a=document.activeElement;snd.init();if(!L.includes(a)){padStart();return}if(a.type!=='checkbox'&&a.tagName!=='BUTTON')return;
  const s=cur,t=a.textContent,wahl=a.closest('.karten,.bilder,#cuList');a.click();if(cur!==s||!cur)return;if(wahl){const b=$(PSTART[cur]?.[0]);if(b?.offsetParent)return padFocus(b)} // gewählt, weiter zum grossen Knopf
  if(!a.isConnected){const n=padEls().find(e=>e.textContent===t);n&&padFocus(n)}}
-function padBack(){if(cur==='pause')return resume();const b=$(cur).querySelector('[data-back]');if(b)b.click();else if(cur==='ecode')$('ecb').click();else if(cur==='lobby')$('lch').focus()}
+function padBack(){if(cur==='pause')return resume();if(cur==='lobby')return $('lv').click();const b=$(cur).querySelector('[data-back]');if(b)b.click();else if(cur==='ecode')$('ecb').click()}
 let toastT;function toast(s){const e=$('toast');e.textContent=s;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
 
 /* ---------- Tastatur: jede Aktion hat zwei Plätze, frei belegbar in den Einstellungen ---------- */
@@ -1393,7 +1398,7 @@ function runde(spaet){const c=net.cfg;if(net.role!=='host'||!c||c.nr!==net.nr)re
 function award(){if(net.role!=='host'||net.aw||race?.mode!=='net')return;const h=race.karts.filter(k=>k.human&&!k.bot);if(!h.length||!h.every(k=>k.fin))return;net.aw=true;race.order.forEach((k,i)=>{const p=net.players.find(x=>x.id===k.id);if(p)p.pts+=PUNKTE[i]||0});const c=net.set.cup;if(c&&c.nr<4){c.nr++;if(c.nr<4)net.set.tr=TRACKS.findIndex(t=>t.id===CUPS.find(x=>x.id===c.id).t[c.nr])}pushLobby()}
 
 /* ================= OBERFLÄCHE ================= */
-const SCR=['titel','laden','menu','gang','cups','wagen','sieger','sofa','solo','net','lobby','chars','ed','ecode','set','pause','res'];let cur='menu',setFrom='menu',paused=0;
+const SCR=['titel','laden','menu','modus','gang','cups','wagen','sieger','sofa','solo','net','lobby','chars','ed','ecode','set','pause','res'];let cur='menu',setFrom='menu',paused=0;
 function layout(){ // Rennen immer quer, Menüs so wie das Handy gehalten wird
  const inRace=cur==='laden'||!!race&&race.mode!=='attract'&&(cur===null||cur==='pause'||cur==='res'||(cur==='set'&&setFrom==='pause'));ROT=touch.on&&inRace&&innerHeight>innerWidth;
  const a=$('app');a.classList.toggle('rot',ROT);a.style.width=ROT?innerHeight+'px':'';a.style.height=ROT?innerWidth+'px':'';a.style.left=ROT?innerWidth+'px':'';const c=document.body.classList;c.toggle('low',VH()<=480);c.toggle('hoch',VW()<620&&VH()>VW());
@@ -1407,7 +1412,7 @@ const istVoll=()=>!!(document.fullscreenElement||document.webkitFullscreenElemen
 async function vollAn(){try{if(!istVoll())await(wurzel.requestFullscreen?wurzel.requestFullscreen({navigationUI:'hide'}):wurzel.webkitRequestFullscreen());if(touch.on)await screen.orientation.lock('landscape')}catch{}layout()}
 async function goWide(){if(touch.on&&kannVoll&&!alsApp)await vollAn();else layout()}
 const anyScreen=()=>cur!==null;
-function show(s){cur=s;for(const x of SCR)$(x).hidden=x!==s;const g=!!race&&race.mode!=='attract';$('hud').hidden=!g||(s!==null&&s!=='pause'&&s!=='res');$('hud').classList.toggle('aus',s!==null);if(s!==null)$('tempo').style.opacity=0;$('tc').hidden=!(touch.on&&g&&race.me&&s===null);if(s===null)document.activeElement?.blur();legende();layout()}
+function show(s){cur=s;for(const x of SCR)$(x).hidden=x!==s;const g=!!race&&race.mode!=='attract';$('hud').hidden=!g||(s!==null&&s!=='pause'&&s!=='res');$('hud').classList.toggle('aus',s!==null);$('hud').classList.toggle('zeit',!!race?.cfg.zeit);if(s!==null)$('tempo').style.opacity=0;$('tc').hidden=!(touch.on&&g&&race.me&&s===null);menue?.zeig(s);if(s===null)document.activeElement?.blur();legende();layout()}
 /* Startbildschirm: lädt das Titellied. Browser geben Ton erst nach einer Taste oder einem Klick frei, darum geht es von hier mit einer beliebigen Taste ins Menü.
    Wer drückt, bevor das Lied da ist, kommt von selbst weiter, sobald es bereit ist. Erlaubt der Browser Ton sofort, spielt das Lied schon hier */
 let titelZu=null,titelWill=false;
@@ -1454,7 +1459,7 @@ function flugBild(){const f=imFlug()&&cur===null,e=$('flug');if(e.hidden===f){e.
  const r=race,g=dn('gas')||PAD.on&&PAD.g;if(!g)r.sf=1;else if(r.sf){r.sf=0;ueberspringen()}
  const k=touch.on&&!padOn?'':padOn?PAD.n[1]:keyName(KB.gas[0]||KB.gas[1]),n=net.wegn,s=!r.me?'':r.wegIch?`Warte auf die anderen${n?` (${n[0]} von ${n[1]})`:''}`:(touch.on&&!padOn?'Tippen zum Überspringen':'Überspringen')+(r.mode==='net'&&n&&n[0]?` (${n[0]} von ${n[1]})`:''),b=$('fweg');if(b._s!==k+s){b._s=k+s;b.hidden=!s;b.firstChild.textContent=k;b.firstChild.hidden=!k||!!r.wegIch;b.lastChild.textContent=s}}
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('#pbtn'))ueberspringen()});
-function soloStart(track,test){const c=myChar(),g=[...bots(test?3:+$('bots').value,[c.n]),{id:'me',name:c.n,ch:c,bot:false}];laden({vor:!test,track:cleanTrack(track),laps:+$('laps').value,cls:+$('cls').value,grid:g,test},'solo')}
+function soloStart(track,test){const c=myChar(),zeit=!test&&pfad==='zeit',g=[...bots(zeit?0:test?3:+$('bots').value,[c.n]),{id:'me',name:c.n,ch:c,bot:false}];laden({vor:!test,zeit,track:cleanTrack(track),laps:+$('laps').value,cls:+$('cls').value,grid:g,test},'solo')}
 /* Mehr Einträge als Platz: blättern statt scrollen */
 /* Blättern: die alte Seite gleitet hinaus, die neue kommt von der anderen Seite nach, Spalte um Spalte */
 function gleitAlt(el){el._gl?.();const karten=()=>[...el.children].filter(x=>!x.classList.contains('blatt')),A=karten().map(x=>[x,x.offsetLeft-el.offsetLeft,x.offsetTop-el.offsetTop,x.offsetWidth,x.offsetHeight]);
@@ -1463,18 +1468,18 @@ function gleitAlt(el){el._gl?.();const karten=()=>[...el.children].filter(x=>!x.
   const x0=Math.min(...N.map(x=>x.offsetLeft)),sp=l=>clamp((l-x0)/W),weg=W*1.04*d,dauer=ruhig?160:340,an=(x,von,bis,l)=>x.animate(ruhig?[{opacity:von?0:1},{opacity:bis?0:1}]:[{transform:`translateX(${von}px) rotate(${von?d*2.5:0}deg)`},{transform:`translateX(${bis}px) rotate(${bis?-d*2.5:0}deg)`}],{duration:dauer,delay:ruhig?0:((d>0?sp(l):1-sp(l))+(von?1.35:0))*55, // die neuen Karten hängen hinten an, nichts überlappt
    easing:'cubic-bezier(.3,.75,.25,1)',fill:'both'});
   const a=[...A.map(([x,l])=>an(x,0,-weg,l+el.offsetLeft)),...N.map(x=>an(x,weg,0,x.offsetLeft))],ende=()=>{if(el._gl!==ende)return;el._gl=null;for(const q of a)q.cancel();g.remove();el.classList.remove('gleitet')};el._gl=ende;setTimeout(ende,dauer+130)}}
-function seiten(el,L,per,on,make,nach){const n=Math.ceil(L.length/per)||1;el._p=clamp(el._p??Math.floor(Math.max(0,on)/per),0,n-1);const pg=(d,s)=>{const b=document.createElement('button');b.className='rund blatt';b.innerHTML=Symbol64(s);b.setAttribute('aria-label',d<0?'Vorherige':'Weitere');b.onclick=()=>{const alt=gleitAlt(el);el._p=mod(el._p+d,n);seiten(el,L,per,on,make,nach);nach?.();alt(d)};return b};
- const a=L.slice(el._p*per,el._p*per+per).map((x,i)=>make(x,el._p*per+i));el.replaceChildren(...(n>1?[pg(-1,'zurueck'),...a,pg(1,'weiter')]:a))}
+function seiten(el,L,per,on,make,nach){const n=Math.ceil(L.length/per)||1;el._p=clamp(el._p??Math.floor(Math.max(0,on)/per),0,n-1);const pg=(d,s)=>{const b=document.createElement('button');b.className='rund blatt'+(d<0?' vor':'');b.innerHTML=Symbol64(s);b.setAttribute('aria-label',d<0?'Vorherige':'Weitere');b.onclick=()=>{const alt=gleitAlt(el);el._p=mod(el._p+d,n);seiten(el,L,per,on,make,nach);nach?.();alt(d)};return b};
+ const a=L.slice(el._p*per,el._p*per+per).map((x,i)=>make(x,el._p*per+i));el.replaceChildren(...(n>1?[pg(-1,'weiter'),...a,pg(1,'weiter')]:a))}
 const shapes={};function shape(t){const k=JSON.stringify(t.pts);if(!shapes[k]){const C=new Track(t).C,xs=C.map(p=>p.x),zs=C.map(p=>p.z),x=Math.min(...xs),y=Math.min(...zs),w=Math.max(...xs)-x,h=Math.max(...zs)-y,s=100/Math.max(w/1.7,h),d='M'+C.filter((_,i)=>i%5===0).map(p=>((p.x-x-w/2)*s).toFixed(1)+' '+((p.z-y-h/2)*s).toFixed(1)).join('L')+'Z';shapes[k]=`<svg viewBox="-96 -60 192 120" fill="none" stroke-linejoin="round"><path d="${d}" stroke="#1c1917" stroke-width="15"/><path d="${d}" stroke="#fff8e6" stroke-width="7"/><circle r="7" fill="#ff7417" stroke="#1c1917" stroke-width="4"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle></svg>`}return shapes[k]}
 const bildVor={},VBILD=2,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
 const bildVon=t=>(TRACKS.find(x=>x.id===t.id)||TRACKS.find(x=>x.theme===t.theme||WELT[x.theme]?.thema_alt===t.theme)||TRACKS[0]).id;
 const karteHtml=(t,z)=>`<img src="vorschau/${bildVon(t)}.jpg?v=${VBILD}" alt="" draggable="false">${shape(t)}<span class="titel" style="--band:${BAND[t.theme]||WELT[t.theme]?.band||'#b8e04a'}"><b>${esc(t.name)}</b><small>${z}</small></span>`;
-/* Acht Strecken pro Seite, zwei Reihen zu vier. Eigene Strecken zeigen das Bild ihrer Landschaft und den Umriss gross */
+/* Vier Strecken pro Seite, oben die Zeichen der Cups zum Blättern. Eigene Strecken zeigen das Bild ihrer Landschaft und den Umriss gross */
 function trackCards(el,get,set){for(const t of TRACKS)if(!bildVor[t.id])(bildVor[t.id]=new Image()).src=`vorschau/${t.id}.jpg?v=${VBILD}`; // vorher laden, damit beim Blättern keine Karte leer ist
- const best=store.get('best',{}),A=allTracks(),neu=()=>{const n=Math.ceil(A.length/8);for(const b of el.querySelectorAll('.karte'))b.classList.toggle('on',get()===+b.dataset.i);if(el.id==='tList')$('tPkt').innerHTML=n>1?Array.from({length:n},(_,i)=>`<i class="${i===el._p?'on':''}"></i>`).join(''):''};
- seiten(el,A,8,get(),(t,i)=>{const b=document.createElement('button'),eigen=!TRACKS.some(x=>x.id===t.id);b.className='karte'+(eigen?' eigen':'');b.dataset.i=i;const z=best[t.id+'_'+$('laps').value+'_'+ +$('cls').value];
+ const best=store.get('best',{}),A=allTracks(),neu=()=>{const n=Math.ceil(A.length/4);for(const b of el.querySelectorAll('.karte'))b.classList.toggle('on',get()===+b.dataset.i);if(el.id==='tList'&&el._n!==n){el._n=n;$('tPkt').replaceChildren(...Array.from({length:n},(_,i)=>{const b=document.createElement('button'),c=CUPS[i];b.className='cup';b.dataset.fx='ui_toggle';b.setAttribute('aria-label',c?c.n:'Eigene Strecken');b.dataset.i=c?c.n:'Eigene Strecken';b.innerHTML=`<i class="zei">${c?zeichen(c):Symbol64('strecke')}</i>`;b.onclick=()=>{const g=i-el._p;if(!g)return;const alt=gleitAlt(el);el._p=i;el._neu();alt(Math.sign(g))};return b}))}[...$('tPkt').children].forEach((b,i)=>b.classList.toggle('on',i===el._p));const w=A[get()];if(w)menue?.text(esc(w.name))};
+ el._neu=()=>{seiten(el,A,4,get(),bau,neu);neu()};const bau=(t,i)=>{const b=document.createElement('button'),eigen=!TRACKS.some(x=>x.id===t.id);b.className='karte'+(eigen?' eigen':'');b.dataset.i=i;const z=best[(pfad==='zeit'&&!$('solo').classList.contains('gruppe')?'z_':'')+t.id+'_'+$('laps').value+'_'+ +$('cls').value];
   b.innerHTML=karteHtml(t,z?fmt(z):'');
-  b.onclick=()=>{set(i);snd.vor(songOf({track:t}),true);neu()};return b},neu);neu();
+  b.onclick=()=>{set(i);snd.vor(songOf({track:t}),true);neu()};return b};el._neu();
  if(!el._w){el._w=1;let x0=null,y0=0,zu=0; // wischen oder am Mausrad drehen blättert
   el.addEventListener('pointerdown',e=>{[x0,y0]=toLocal(e)});el.addEventListener('pointerup',e=>{if(x0===null)return;const[x,y]=toLocal(e),d=x-x0;x0=null;if(Math.abs(d)>45&&Math.abs(d)>Math.abs(y-y0)*1.5){el._zu=performance.now();el.querySelectorAll('.blatt')[d<0?1:0]?.click()}});
   el.addEventListener('pointercancel',()=>x0=null);el.addEventListener('click',e=>{if(e.isTrusted&&performance.now()-(el._zu||-1e4)<350){e.stopPropagation();e.preventDefault()}},true);
@@ -1488,51 +1493,52 @@ function resume(){if(sofa?.lauf)return sofa.weiter();if(paused&&race)race.t0+=cl
 function quit(){if(sofa?.lauf)return sofa.beenden();paused=0;gp=null;const c=race?.cfg,m=race?.mode;if(m==='net'){if(net.role==='host'){netSend({m:'end'});attract();lobby()}else{attract();lobby()}return}attract();if(c?.test)openEd();else show('menu')}
 function onFinish(){fx('finish');const r=race,k=r.me;ring(k.pos,k.up,'#b8e04a');for(let i=0;i<120;i++)r.parts.emit(k.pos.x+rnd(7,-7),k.pos.y+rnd(9,3),k.pos.z+rnd(7,-7),k.fwd.x*rnd(16,4),rnd(3,-1),k.fwd.z*rnd(16,4),rnd(2.6,1.4),.3,LUFT.chilbi[i%5],3);setTimeout(()=>{if(race===r&&k.rank<4)fx(k.rank===1?'win':'podium')},900);race.showRes=raceT()+3.2}
 const fmt=t=>{const m=Math.floor(t/60);return m+':'+(t%60).toFixed(2).padStart(5,'0')};
-function drawRes(){const r=race;if(gp?.stand)return;$('rq').textContent=gp?'Cup beenden':'Menü';$('rt').textContent=r.me?.fin?(r.me.rank===1?'Gewonnen!':r.me.rank+'. Platz'):'Resultat';const H=r.order.map((k,i)=>`<div class="r${i+1}${k===r.me?' me':''}"><b>${i+1}</b><span>${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}${gp?` <u>+${PUNKTE[i]}</u>`:''}</em></div>`).join('');if(r.rh!==H){$('rb').className=r.rh?'':'rein';r.rh=H;$('rb').innerHTML=H}
- const best=store.get('best',{}),id=r.cfg.track.id+'_'+r.laps+'_'+r.cls;if(r.mode==='solo'&&r.me?.fin&&!r.saved){r.saved=true;if(!best[id]||r.me.fin<best[id]){best[id]=r.me.fin;store.set('best',best);r.nb=true;fx('record')}}$('rs').textContent=r.mode==='solo'?(r.nb?'Neue Bestzeit!':'Deine Bestzeit: '+fmt(best[id]||0)):'';$('rn').lastElementChild.textContent=r.mode==='net'?'Zum Raum':gp?'Weiter':'Nochmals';$('rq').hidden=r.mode==='net'}
+function drawRes(){const r=race;if(gp?.stand)return;$('rq').textContent=gp?'Cup beenden':'Menü';$('rt').textContent=r.me?.fin?(r.cfg.zeit?'Deine Zeit':r.me.rank===1?'Gewonnen!':r.me.rank+'. Platz'):'Resultat';const H=r.order.map((k,i)=>`<div class="r${i+1}${k===r.me?' me':''}"><b>${i+1}</b><span>${esc(k.name)}</span><em>${k.fin?fmt(k.fin):'fährt noch'}${gp?` <u>+${PUNKTE[i]}</u>`:''}</em></div>`).join('');if(r.rh!==H){$('rb').className=r.rh?'':'rein';r.rh=H;$('rb').innerHTML=H}
+ const best=store.get('best',{}),id=(r.cfg.zeit?'z_':'')+r.cfg.track.id+'_'+r.laps+'_'+r.cls;if(r.mode==='solo'&&r.me?.fin&&!r.saved){r.saved=true;if(!best[id]||r.me.fin<best[id]){best[id]=r.me.fin;store.set('best',best);r.nb=true;fx('record')}}$('rs').textContent=r.mode==='solo'?(r.nb?'Neue Bestzeit!':'Deine Bestzeit: '+fmt(best[id]||0)):'';$('rn').lastElementChild.textContent=r.mode==='net'?'Zum Raum':gp?'Weiter':'Nochmals';$('rq').hidden=r.mode==='net'}
 
 function lobby(){show('lobby');$('rc').textContent=net.code;$('lh').hidden=net.role!=='host';if(net.role==='host')pushLobby();else drawLobby()}
 /* Strecke für den Raum: dieselbe grosse Auswahl wie im Einzelrennen. Antippen wählt und führt zurück in den Raum */
-function streckenwahl(raum){$('solo').classList.toggle('gruppe',raum);$('sCup').hidden=!raum;$('fTempo').hidden=raum||!sofa?.an&&pfad==='solo';if(raum)$('tList')._p=undefined;trackCards($('tList'),()=>raum?net.set.tr:selT,i=>{if(raum){net.set.tr=i;net.set.cup=null;lobby()}else selT=i});show('solo')}
+function streckenwahl(raum){$('solo').classList.toggle('gruppe',raum);$('sCup').hidden=!raum;$('fTempo').hidden=raum||pfad!=='lobby';$('fGeg').hidden=raum||pfad==='zeit';$('go').lastChild.textContent=pfad==='zeit'?'Zeitfahren starten':'Losfahren';if(!raum)$('tList')._p=Math.floor(selT/4);if(raum)$('tList')._p=undefined;trackCards($('tList'),()=>raum?net.set.tr:selT,i=>{if(raum){net.set.tr=i;net.set.cup=null;lobby()}else selT=i});show('solo')}
 function drawLobby(){const n=(net.players||[]).length;if(n>(drawLobby.n||0)&&cur==='lobby')fx('join');drawLobby.n=n;$('lp').className=n>4?'viele':'';$('lp').innerHTML=(net.players||[]).map(p=>`<div><span>${esc(p.name)}${p.id===net.id?' (du)':''}${p.watch?', schaut zu':''}</span><span>${p.watch?'':p.pts+(n>4?' Pkt.':' Punkte')}</span></div>`).join('');const fahrer=(net.players||[]).filter(p=>!p.watch).length,A=allTracks(),host=net.role==='host',t=host?A[net.set.tr]:A.find(x=>x.name===net.tn),k=$('lmap');$('lz').textContent=fahrer+' von 8';k.disabled=!host;k.hidden=!t;if(t&&k._t!==t.id+host){k._t=t.id+host;k.innerHTML=karteHtml(t,host?'<i>Strecke ändern</i>':'')}
  {const c=host?raumCup():net.ct;$('lcup').hidden=!c;$('lcup').textContent=c||''}$('lst').textContent=net.role==='client'?(t?'':'Strecke: '+(net.tn||'')+'. ')+'Der Ersteller wählt die Strecke und startet das Rennen.'+(net.via==='relay'?' (Verbunden über den Umweg)':''):'Lass diese Seite offen, sonst ist der Raum für alle weg.'}
 
 /* --- Figuren --- */
-let pvS,pvM,ed;function pvBau(){OB.landschaft(THEMES.land,0);OB.licht(0);OB.licht(1);if(!pvS){pvS=new THREE.Scene();pvS.background=new THREE.Color('#ffb347');pvS.add(new THREE.HemisphereLight(0xffffff,0xff9a50,2.2));const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(3,6,5);pvS.add(l);const f=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.5,.4,40),new THREE.MeshLambertMaterial({color:0x12633a}));f.position.y=-.2;pvS.add(f)}}
+let pvS,pvM,ed;function pvBau(){OB.landschaft(THEMES.land,0);OB.licht(0);OB.licht(1);if(!pvS){pvS=new THREE.Scene();pvS.add(new THREE.HemisphereLight(0xffffff,0x9fd8f5,2.2));const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(3,6,5);pvS.add(l);for(const[r0,r1,h,y,c]of[[2.3,2.5,.4,-.2,0x39424f],[2.36,2.36,.06,-.02,0xdfe8f2],[2.16,2.16,.07,-.015,0x59667a]]){const f=new THREE.Mesh(new THREE.CylinderGeometry(r0,r1,h,64),new THREE.MeshLambertMaterial({color:c}));f.position.y=y;pvS.add(f)}}}
 function preview(){pvBau();const go=pvM?.go;if(pvM)pvS.remove(pvM.root);pvM=kartModel(ed);pvM.go=go;pvS.add(pvM.root)}
-/* Splitscreen, Mitmachen: links und rechts je eine Figur auf dem Podest */
-const sofaM=[null,null];
-function sofaBild(now,dt){const f=pvS.background,w=VW(),h=VH();ren.setScissorTest(true);cam.up.set(0,1,0);cam.fov=34;cam.aspect=w/2/h;cam.position.set(0,2.6,9.5);cam.lookAt(0,.35,0);cam.updateProjectionMatrix();OB.U.uT.value=now/1000;if(pvM)pvM.root.visible=false;
- for(const i of[0,1]){const m=sofaM[i];ren.setViewport(i*w/2,0,w/2,h);ren.setScissor(i*w/2,0,w/2,h);pvS.background=sofaF[i];if(m){m.root.visible=true;m.root.rotation.y=now/1400+i*2;const s=sofa.sitz[i];mimik(m.ge,s.ok?'froh':['','','wild'][Math.floor(now/1700+i)%3],Math.sin(now/900+i),dt);wehen(m.sl,now/1000,13,0);m.g.position.y=s.ok?Math.abs(Math.sin(now/160))*.25:0}ren.render(pvS,cam);if(m)m.root.visible=false}
- ren.setScissorTest(false);ren.setViewport(0,0,w,h);pvS.background=f;cam.aspect=w/h;cam.updateProjectionMatrix();if(pvM)pvM.root.visible=true}
-const sofaF=[new THREE.Color('#ffb347'),new THREE.Color('#7cc7ea')];
+/* Splitscreen, Mitmachen: jeder Spieler hat seine eigene Spalte mit Podest in seiner Farbe */
+const sofaM=[null,null,null,null],sofaF=[['#ff8f7d','#d3281c'],['#5cc6ff','#0f63c9'],['#ffe27a','#e59a00'],['#93e58a','#1f9443']];
+function sofaBild(now,dt){const f=pvS.background,W=VW(),h=VH(),n=sofa.sitz.length,raster=document.body.classList.contains('hoch'),sp=raster?Math.min(2,n):n,ze=Math.ceil(n/sp),w=W/sp,H=h/ze;ren.setScissorTest(true);cam.up.set(0,1,0);cam.fov=n>2&&!raster?44:34;cam.aspect=w/H;cam.position.set(0,2.6,9.5);cam.lookAt(0,n>2?-.9:-.1,0);cam.updateProjectionMatrix();OB.U.uT.value=now/1000;if(pvM)pvM.root.visible=false;
+ for(let i=0;i<n;i++){const m=sofaM[i],X=i%sp*w,Y=h-(Math.floor(i/sp)+1)*H;ren.setViewport(X,Y,w,H);ren.setScissor(X,Y,w,H);pvS.background=menue.tapete(THREE,...sofaF[i],w/H);if(m){m.root.visible=true;m.root.rotation.y=now/1400+i*2;const s=sofa.sitz[i];mimik(m.ge,s.ok?'froh':['','','wild'][Math.floor(now/1700+i)%3],Math.sin(now/900+i),dt);wehen(m.sl,now/1000,13,0);m.g.position.y=s.ok?Math.abs(Math.sin(now/160))*.25:0}ren.render(pvS,cam);if(m)m.root.visible=false}
+ ren.setScissorTest(false);ren.setViewport(0,0,W,h);pvS.background=f;cam.aspect=W/h;cam.updateProjectionMatrix();if(pvM)pvM.root.visible=true}
 /* Bilder für die Auswahl: jede Figur und jedes Fahrzeug wird einmal klein gezeichnet, eines pro Bild, damit nichts ruckelt */
-const bildDa={},bildL=[];let bS;
+const bildDa={},bildL=[],SW0=new THREE.Color(0),WS0=new THREE.Color(0xffffff);let bS;
 // art: leer für den Kopf der Figur, sonst fz, rd oder gl für das Teil
 function bildAn(el,ch,wagen){const k=(wagen||'f')+(wagen?ch[wagen]+ch.k1+ch.k2:JSON.stringify({...ch,n:0,...ohne}));el._k=k;if(bildDa[k])el.src=bildDa[k];else{el.removeAttribute('src');bildL.push([el,k,ch,wagen])}}
 function bildMalen(){let j;do j=bildL.shift();while(j&&(!j[0].isConnected||j[0]._k!==j[1]));if(!j)return;const[el,k,ch,wagen]=j;if(!bildDa[k]){
   if(!bS){bS=new THREE.Scene();bS.add(new THREE.HemisphereLight(0xffffff,0xffc890,2.3));const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(3,6,5);bS.add(l)}
   const n=Math.min(200,ren.domElement.width,ren.domElement.height),hn=wagen?Math.round(n*.56):n,q=n/pxr,qh=hn/pxr,teil=wagen==='rd'||wagen==='gl',m=teil?null:wagen?kartModel({...ch,rd:'normal'},true):kopfModell(ch),o=teil?new THREE.Mesh(wagen==='rd'?radGeo(ch):gleiterGeo(ch),kMat):wagen?m.root:m.hd,a=cam.aspect;if(m){m.ge.bz=2;mimik(m.ge,'',0,.2);if(wagen)m.hd.visible=m.sl.visible=m.ar.visible=false}
   const[dr,ch0,cz,cy]=wagen==='rd'?[.95,.22,1.62,0]:wagen==='gl'?[.5,3.7,7.6,2.3]:wagen?[.75,1.9,5.1,.66]:[.35,.25,3.9,.12];
-  bS.background=new THREE.Color(wagen==='gl'?'#5cb8ea':wagen==='rd'?'#b8e04a':wagen?'#7cc7ea':ch.k1).lerp(new THREE.Color('#fff8e6'),wagen?.2:.45);bS.add(o);o.rotation.y=dr;cam.up.set(0,1,0);cam.fov=26;cam.aspect=n/hn;cam.position.set(0,ch0,cz);cam.lookAt(0,cy,0);cam.updateProjectionMatrix();
-  ren.setScissorTest(true);ren.setViewport(0,0,q,qh);ren.setScissor(0,0,q,qh);ren.render(bS,cam);const c=document.createElement('canvas');c.width=n;c.height=hn;c.getContext('2d').drawImage(ren.domElement,0,ren.domElement.height-hn,n,hn,0,0,n,hn);bildDa[k]=c.toDataURL('image/jpeg',.88);
+  bS.add(o);o.rotation.y=dr;cam.up.set(0,1,0);cam.fov=26;cam.aspect=n/hn;cam.position.set(0,ch0,cz);cam.lookAt(0,cy,0);cam.updateProjectionMatrix();
+  ren.setScissorTest(true);ren.setViewport(0,0,q,qh);ren.setScissor(0,0,q,qh);const c=document.createElement('canvas');c.width=n;c.height=hn;const x=c.getContext('2d',{willReadFrequently:true}),foto=b=>{bS.background=b;ren.render(bS,cam);x.drawImage(ren.domElement,0,ren.domElement.height-hn,n,hn,0,0,n,hn);return x.getImageData(0,0,n,hn)},A=foto(SW0),D=A.data,E=foto(WS0).data; // auf Schwarz und auf Weiss, der Unterschied ergibt die Deckung
+  for(let i=0;i<D.length;i+=4){const a=255-Math.max(0,E[i+1]-D[i+1]);D[i+3]=a;if(a)for(let j=0;j<3;j++)D[i+j]=Math.min(255,D[i+j]*255/a)}x.putImageData(A,0,0);bildDa[k]=c.toDataURL();
   ren.setScissorTest(false);ren.setViewport(0,0,VW(),VH());cam.aspect=a;cam.updateProjectionMatrix();bS.remove(o);o.traverse(x=>x.isMesh&&!Object.values(G).includes(x.geometry)&&x.geometry!==SCHILD&&x.geometry.dispose())}
  el.src=bildDa[k]}
 const bildKnopf=(name,ch,wagen,an,waehl)=>{const b=document.createElement('button'),im=document.createElement('img'),t=document.createElement('span');im.alt='';im.draggable=false;t.textContent=name;b.append(im,t);b.className='bk'+(an?' on':'');bildAn(im,ch,wagen);b.dataset.fx='ui_toggle';b._waehl=()=>{if(b.classList.contains('on'))return;for(const x of b.parentNode.children)x.classList.toggle('on',x===b);waehl()};b.onclick=b._waehl;return b};
 /* Der Weg zum Rennen: Tempo, Figur, Fahrzeug, dann Cup oder Strecke. pfad sagt, wohin es geht: cup, solo, lobby oder menu */
 let pfad='menu';
-function openGang(p){pfad=p;$('gList').replaceChildren(...TEMPO.map((t,i)=>{const b=document.createElement('button');b.className='gang'+(+$('cls').value===t.v?' on':'');b.innerHTML=tacho(i,t.f)+`<b>${t.n}</b><span>${t.t}</span>`;b.onclick=()=>{$('cls').value=t.v;$('cls').dispatchEvent(new Event('change'));if(sofa.an)cupwahl(false);else openChars(p)};return b}));show('gang')}
+function openGang(p){pfad=p;$('gList').replaceChildren(...TEMPO.map((t,i)=>{const b=menue.mk({w:'t'+i,t:t.n,i:t.t,s:tacho(i,t.f),schau:()=>{if(race?.mode==='attract')race.cls=t.v},f:()=>{$('cls').value=t.v;$('cls').dispatchEvent(new Event('change'));if(sofa.an)weiter();else openChars(p)}});b.classList.toggle('on',+$('cls').value===t.v);return b}));show('gang')}
+const weiter=()=>pfad==='cup'?cupwahl(false):streckenwahl(false);
 function openChars(p){pfad=p;ed=myChar();$('cTabs').firstElementChild.onclick();$('cok').textContent=p==='menu'?'Weiter zum Fahrzeug':'Weiter';show('chars');fillChar();$('cList')._p=null;charList()}
 function charList(){const a=allChars();seiten($('cList'),a,20,a.findIndex(c=>gleich(c,ed)),c=>bildKnopf(c.n,cleanChar(c),false,gleich(c,ed),()=>{ed=cleanChar({...c,...teile(ed)});fillChar()}))}
 function fillChar(){$('cn').value=ed.n;$('cs').value=ed.sp;$('ch').value=ed.hat;for(const k of['c1','c2','k1','k2'])$(k).value=ed[k];steckbrief();preview()}
-const steckbrief=()=>{const c=CHARS.find(x=>gleich(x,ed));$('cw').innerHTML=`<b>${esc(ed.n)}</b> ${esc(c?c.t||SPRUCH[c.n]||'':'Selber gestaltet.')}<small>Alle Figuren fahren genau gleich.</small>`};
+const steckbrief=()=>{if(cur==='chars')menue.text(esc(ed.n));const c=CHARS.find(x=>gleich(x,ed));$('cw').innerHTML=`<b>${esc(ed.n)}</b> ${esc(c?c.t||SPRUCH[c.n]||'':'Selber gestaltet.')}<small>Alle Figuren fahren genau gleich.</small>`};
 const TEILE=[['fz','Auto',WAGEN],['rd','Räder',RAEDER],['gl','Gleiter',GLEITER]];
 const werteHtml=c=>balken(c).map((v,i)=>`<div><span>${WERTE[i]}</span><i style="--w:${Math.round(v*100)}%"></i></div>`).join('');
 /* Drei Walzen für Auto, Räder und Gleiter. pos läuft weich zum gewählten Teil und geht am Ende wieder vorne weiter.
    Finger und Maus ziehen, Mausrad, Pfeile, Controller: hoch und runter dreht, links und rechts wechselt die Walze */
 let walzen=null,wAn=0;
 function openWagen(){if(!walzen)walzenBau();show('wagen');$('wok').textContent=pfad==='menu'?'Übernehmen':'Weiter';wAn=0;for(const w of walzen){w.pos=w.ziel=w.K.indexOf(ed[w.k]);w.bild();w.lage()}wagenText();preview()}
-function wagenText(){const[k,,T]=TEILE[wAn],t=T[ed[k]];$('ww').textContent=t.t;$('wWerte').innerHTML=werteHtml(ed);walzen.forEach((w,i)=>{w.el.classList.toggle('on',i===wAn);w.nm.textContent=w.T[ed[w.k]].n})}
+function wagenText(){const[k,,T]=TEILE[wAn],t=T[ed[k]];$('ww').textContent=t.t;menue.text(t.n);$('wWerte').innerHTML=werteHtml(ed);walzen.forEach((w,i)=>{w.el.classList.toggle('on',i===wAn);w.nm.textContent=w.T[ed[w.k]].n})}
 function walzenBau(){walzen=TEILE.map(([k,name,T],nr)=>{const K=Object.keys(T),n=K.length,el=document.createElement('div'),ro=document.createElement('button'),w={k,K,el,ro,pos:0,ziel:0};el.className='walze';ro.className='rolle';ro.dataset.fx='ui_toggle';ro.setAttribute('aria-label',name+' wählen');
   const nm=document.createElement('em'),pf=g=>{const b=document.createElement('button');b.className='wpf';b.tabIndex=-1;b.dataset.fx='ui_toggle';b.innerHTML=Symbol64('weiter');if(g<0)b.classList.add('auf');b.setAttribute('aria-label',name+(g<0?' zurück':' weiter'));b.onclick=()=>w.dreh(g);return b};const h=document.createElement('b');h.textContent=name;
   const S=K.map(id=>{const d=document.createElement('span'),im=document.createElement('img');d.className='wt';im.alt=T[id].n;im.draggable=false;d.append(im);ro.append(d);return d});el.append(h,pf(-1),ro,pf(1),nm);w.nm=nm;w.T=T;
@@ -1554,9 +1560,9 @@ function walzenTakt(dt){for(const w of walzen){if(w.zug||w.pos===w.ziel)continue
 const opts=(el,o)=>el.innerHTML=Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');opts($('cs'),SPEC);opts($('ch'),HATS);opts($('et'),Object.fromEntries(Object.entries(THEMES).filter(([k])=>!WELT[k]?.statt).map(([k,t])=>[k,t.n])));
 for(const[i,k]of[['cn','n'],['cs','sp'],['ch','hat'],['c1','c1'],['c2','c2'],['k1','k1'],['k2','k2']])$(i).oninput=()=>{ed=cleanChar({...ed,[k]:$(i).value});steckbrief();if(k!=='n')preview()};tabs('cTabs',t=>{if(t==='c-wahl'&&cur==='chars')charList()});
 $('cnew').onclick=()=>{store.set('chars',[...myChars(),ed].slice(-24));charList()};$('cdel').onclick=()=>{store.set('chars',myChars().filter(c=>!gleich(c,ed)));charList()};
-const heim=()=>pfad==='lobby'&&net.role?lobby():pfad==='cup'||pfad==='solo'?openGang(pfad):show('menu');
-$('cok').onclick=()=>{store.set('me',ed);openWagen()};$('cback').onclick=heim;$('gback').onclick=()=>sofa.an?sofa.oeffnen():show('menu');$('wback').onclick=()=>openChars(pfad);
-$('wok').onclick=()=>{store.set('me',ed);if(pfad==='lobby'&&net.role){const me=net.players.find(p=>p.id===net.id);if(net.role==='host'){if(me)me.ch=ed;pushLobby()}else netSend({m:'hi',i:myInfo()});lobby()}else if(pfad==='cup')cupwahl(false);else if(pfad==='solo')streckenwahl(false);else show('menu')};
+const heim=()=>pfad==='lobby'&&net.role?lobby():pfad==='menu'||pfad==='lobby'?show('menu'):openGang(pfad);
+$('cok').onclick=()=>{store.set('me',ed);openWagen()};$('cback').onclick=heim;$('gback').onclick=()=>menue.modus(sofa.an?'mehr':'einzel');$('mback').onclick=()=>sofa.an?sofa.oeffnen():show('menu');$('wback').onclick=()=>openChars(pfad);
+$('wok').onclick=()=>{store.set('me',ed);if(pfad==='lobby'&&net.role){const me=net.players.find(p=>p.id===net.id);if(net.role==='host'){if(me)me.ch=ed;pushLobby()}else netSend({m:'hi',i:myInfo()});lobby()}else if(pfad==='menu')show('menu');else weiter()};
 
 /* ================= CUPS =================
    gp ist der laufende Cup: c Cup, nr Rennen ab 0, grid Startfeld, pkt Punkte je Fahrer, ich eigene Fahrer, stand: Zwischenstand wird gezeigt.
@@ -1564,17 +1570,17 @@ $('wok').onclick=()=>{store.set('me',ed);if(pfad==='lobby'&&net.role){const me=n
 let gp=null,cuSel=0,cuRaum=false;
 const cupTitel=(c,nr)=>`${c.n}, Rennen ${nr+1} von 4`,strecke=id=>TRACKS.find(t=>t.id===id);
 function raumCup(){const q=net.set?.cup,c=q&&CUPS.find(c=>c.id===q.id);if(!c)return'';if(q.nr<4)return cupTitel(c,q.nr);const L=net.players.filter(p=>!p.watch).sort((a,b)=>b.pts-a.pts),b=L.filter(p=>p.pts===L[0].pts);return`${c.n} fertig: ${b.map(p=>p.name).join(' und ')} ${b.length>1?'gewinnen':'gewinnt'} mit ${L[0].pts} Punkten!`}
-function cupwahl(raum){cuRaum=raum;const M=store.get('pokale',{});$('cuEin').hidden=raum||!sofa.an;$('cuGo').lastElementChild.textContent=raum?'Cup nehmen':'Cup starten';
- const info=()=>{const c=CUPS[cuSel],T=TEMPO.find(t=>t.v===+$('cls').value);$('cuInfo').innerHTML=`<b>${c.n}${raum?'':', '+T.n}</b><span>${c.t.map(id=>esc(strecke(id).name)).join(', ')}</span>`};
- $('cuList').replaceChildren(...CUPS.map((c,i)=>{const b=document.createElement('button'),m=M[c.id+'_'+ +$('cls').value];b.className='cup'+(i===cuSel?' on':'');b.style.setProperty('--band',c.f);b.innerHTML=`<span class="vier">${c.t.map(id=>`<img src="vorschau/${id}.jpg?v=${VBILD}" alt="" draggable="false">`).join('')}</span><i class="zei">${zeichen(c)}</i><span class="cn"><b>${c.n}</b>${m&&!raum?`<i class="med m${m}" title="${m}. Platz">${m}</i>`:''}</span>`;
-  b._waehl=()=>{cuSel=i;for(const x of $('cuList').children)x.classList.toggle('on',x===b);info()};b.dataset.fx='ui_toggle';b.onclick=b._waehl;return b}));info();show('cups')}
-$('cuback').onclick=()=>cuRaum?streckenwahl(true):sofa.an?openGang('cup'):openWagen();$('cuEin').onclick=()=>streckenwahl(false);$('sCup').onclick=()=>cupwahl(true);
+function cupwahl(raum){cuRaum=raum;const M=store.get('pokale',{});$('cuGo').lastElementChild.textContent=raum?'Cup nehmen':'Cup starten';
+ const info=()=>{const c=CUPS[cuSel],T=TEMPO.find(t=>t.v===+$('cls').value);menue.text(c.n+(raum?'':` <small>${T.n}</small>`));$('cuVier').innerHTML=c.t.map(id=>`<figure><img src="vorschau/${id}.jpg?v=${VBILD}" alt="" draggable="false"><figcaption>${esc(strecke(id).name)}</figcaption></figure>`).join('')};
+ $('cuList').replaceChildren(...CUPS.map((c,i)=>{const b=document.createElement('button'),m=M[c.id+'_'+ +$('cls').value];b.className='cup'+(i===cuSel?' on':'');b.setAttribute('aria-label',c.n);b.innerHTML=`<i class="zei">${zeichen(c)}</i>${m&&!raum?`<b class="med m${m}" title="${m}. Platz">${m}</b>`:''}`;
+  b._waehl=()=>{cuSel=i;for(const x of $('cuList').children)x.classList.toggle('on',x===b);info()};b.dataset.fx='ui_toggle';b.onclick=()=>b.classList.contains('on')&&!padOn?$('cuGo').click():b._waehl();return b}));show('cups');info()}
+$('cuback').onclick=()=>cuRaum?streckenwahl(true):sofa.an?openGang(pfad):openWagen();$('sCup').onclick=()=>cupwahl(true);
 $('cuGo').onclick=()=>{const c=CUPS[cuSel];if(cuRaum){net.set.cup={id:c.id,nr:0};net.set.tr=TRACKS.findIndex(t=>t.id===c.t[0]);return lobby()}
- let grid,ich;if(sofa.an){grid=sofa.feld();ich=['p0','p1']}else{goWide();const m=myChar();grid=[...bots(11,[m.n]),{id:'me',name:m.n,ch:m,bot:false}];ich=['me']}
+ let grid,ich;if(sofa.an){grid=sofa.feld();ich=sofa.sitz.map(s=>'p'+s.i)}else{goWide();const m=myChar();grid=[...bots(11,[m.n]),{id:'me',name:m.n,ch:m,bot:false}];ich=['me']}
  for(const g of grid)if(g.bot)g.skill=rnd(1,.93); // wer stark ist, bleibt es den ganzen Cup
  gp={c,nr:0,cls:+$('cls').value,grid,ich,pkt:{},stand:false};cupRennen()};
 function cupRennen(){gp.stand=false;const cfg={vor:true,track:cleanTrack(strecke(gp.c.t[gp.nr])),laps:3,cls:gp.cls,grid:gp.grid,cup:cupTitel(gp.c,gp.nr)};if(sofa.an){$('solo')._zuletzt=false;sofa.fahren(cfg)}else laden(cfg,'solo')}
-const FARBE=['#ff7417','#2589c8'];
+const FARBE=SPIELER;
 // Gesamtstand, bei Gleichstand liegt vorne, wer das letzte Rennen besser beendet hat
 const cupRang=()=>gp.grid.map((g,i)=>({g,i,p:gp.pkt[g.id]||0})).sort((a,b)=>b.p-a.p||a.i-b.i);
 function cupWeiter(order){if(gp.stand){gp.nr++;return cupRennen()}
@@ -1648,7 +1654,7 @@ function warnung(r,k,t){const n=r.tr.n;let m=1e9,q=null;if(!k.fin&&k.spin<=0)for
  const e=$('gefahr');e.hidden=!q;if(!q){r.al=0;return}const x=clamp(1-m/(q.k==='s'?45:q.k==='r'?90:150));if(e._k!==q.k){e._k=q.k;e.firstChild.innerHTML=ITEMS[q.k].i}e.style.setProperty('--g',x.toFixed(2));const lat=clamp((q.lat-k.lat)/9,-1,1);e.style.transform=`translateX(calc(-50% + ${(lat*90*(1-x*.6)).toFixed(0)}px))`;
  if(!r.al){r.al=1;r.alT=0;snd.duck(.5)}if(t>=r.alT||r.alT>t+1){r.alT=t+lerp(.46,.085,x);fx('alarm',lerp(.75,1.7,x),lerp(.9,1.5,x));e.classList.toggle('an');if(x>.4)rumble(.15+.3*x,.3*x,60)}}
 function hud(){{const b=$('blitz');if(race.blitz){race.blitz=0;b.classList.remove('an');void b.offsetWidth;b.classList.add('an')}}const r=race,k=r.me,t=raceT(),f=k||r.focus||r.karts[0];const set=(i,v)=>{const e=$(i);if(e.textContent!==v){e.textContent=v;if(i==='msg'&&v){e.classList.remove('auf');void e.offsetWidth;e.classList.add('auf')}}};
- set('lap','Runde '+(r.lapN=clamp(Math.floor(f.dist/r.tr.n)+1,1,r.laps))+' / '+r.laps);set('time',fmt(clamp(k?.fin||t,0,1e5)));if(k&&r.hc!==k.coins){const e=$('coins');if(!e.firstChild)e.innerHTML=Symbol64('raeppler')+'<b></b>';e.lastChild.textContent=k.coins+' / 10';e.className='schild'+(k.coins>=10?' max':'');if(r.hc!=null){void e.offsetWidth;e.classList.add(k.coins>r.hc?'up':'down')}r.hc=k.coins}$('coins').hidden=!k;if(k){if(r.rk!==k.rank&&t-(r.rkT??-9)>.22){const up=r.rk&&k.rank<r.rk;$('rn1').textContent=k.rank;const e=$('rank');e.className='big p'+Math.min(k.rank,4);if(r.rk){void e.offsetWidth;e.classList.add(up?'gain':'loss');if(t>1.5&&!k.fin)fx(up?'rankup':'rankdown')}r.rk=k.rank;r.rkT=t}set('rn2','von '+r.karts.length)}
+ set('lap',(r.lapN=clamp(Math.floor(f.dist/r.tr.n)+1,1,r.laps))+' / '+r.laps);set('time',fmt(clamp(k?.fin||t,0,1e5)));if(k&&r.hc!==k.coins){const e=$('coins');if(!e.firstChild)e.innerHTML=Symbol64('raeppler')+'<b></b>';e.lastChild.textContent=k.coins+' / 10';e.className='schild'+(k.coins>=10?' max':'');if(r.hc!=null){void e.offsetWidth;e.classList.add(k.coins>r.hc?'up':'down')}r.hc=k.coins}$('coins').hidden=!k;if(k){if(r.rk!==k.rank&&t-(r.rkT??-9)>.22){const up=r.rk&&k.rank<r.rk;$('rn1').textContent=k.rank+'.';const e=$('rank');e.className='big p'+Math.min(k.rank,4);if(r.rk){void e.offsetWidth;e.classList.add(up?'gain':'loss');if(t>1.5&&!k.fin)fx(up?'rankup':'rankdown')}r.rk=k.rank;r.rkT=t}set('rn2','von '+r.karts.length)}
  if(k){const w=k.roll>0?'~'+Math.floor(k.roll*14):'',neu=hudItem==='?',c1=k.item||w,c2=k.item2||(k.item||k.rolln>1?w:'');
   const platz=(id,c)=>{const e=$(id);if(e._c===c&&!neu)return null;e._c=c;const dreh=c.length>1,it=dreh?ITEMS[CODES[+c.slice(1)*7%CODES.length]]:ITEMS[c];e.innerHTML=it?it.i:'';e.classList.remove('dreh','neu');if(it){void e.offsetWidth;e.classList.add(dreh?'dreh':'neu');fx(dreh?'tick':'itemready',.7)}e.classList.toggle('rdy',!!it&&!dreh);e.style.visibility=it?'':'hidden';return it&&!dreh?it:c?null:0};
   const it=platz('item',c1);platz('item2',c2);hudItem='';if(it!==null){$('ti').classList.toggle('rdy',!!it);$('ti').innerHTML=it?it.i:'Item'}else if(neu||w&&!k.item)$('ti').textContent='Item';{const z=k.orb&&k.orb.length>1?k.orb.length:k.n||(k.zt>0?Math.ceil(k.zt)+' s':MENGE[k.item]&&k.item?MENGE[k.item]:'');for(const i of['item','ti']){const e=$(i);e.classList.toggle('halt',k.halt||!!k.orb||k.zt>0);if(e._n!==z){e._n=z;e.dataset.n=z}}}
@@ -1664,15 +1670,17 @@ function hud(){{const b=$('blitz');if(race.blitz){race.blitz=0;b.classList.remov
  if(k?.fin&&!S2&&r.showRes&&t>r.showRes&&cur===null){r.showRes=0;show('res')}if(cur==='res'&&(r.rt=(r.rt||0)+1)%15===1)drawRes();award()}
 
 /* --- Knöpfe --- */
+const roheC=()=>[...(navigator.getGamepads?.()||[])].some(p=>p?.connected);
+menue=S2?{knopf(){},zeig(){},leiste(){},text(){}}:Menue({$,store,cur:()=>cur,show,symbol:Symbol64,pad:()=>padOn,touch:()=>touch.on,tasten:()=>PAD.n,gang:openGang,zurueck:padBack});
 document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=Symbol64(e.dataset.s));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick??=()=>{const c=cur;if(c==='set'){wart=null;show(setFrom)}else show('menu')});
-$('bSolo').onclick=()=>openGang('solo');$('bCup').onclick=()=>openGang('cup');$('sofa').querySelector('[data-back]').onclick=()=>sofa.verlassen();$('sback').onclick=()=>sofa.an?cupwahl(false):$('solo').classList.contains('gruppe')&&net.role?lobby():openWagen();$('lmap').onclick=()=>streckenwahl(true);$('go').onclick=()=>{gp=null;const t=allTracks()[selT]||TRACKS[0];$('solo')._zuletzt=true;if(sofa.an)return sofa.los({track:cleanTrack(t),laps:+$('laps').value,cls:+$('cls').value});goWide();soloStart(t)};$('bSofa').onclick=e=>{if(kannVoll&&e.isTrusted&&!alsApp)vollAn();sofa.oeffnen()};$('bNet').onclick=()=>{show('net');$('nm').value=store.get('name','')||myChar().n};$('bChar').onclick=()=>openChars('menu');$('bEd').onclick=()=>openEd();$('bSet').onclick=()=>openSet('menu');
-$('nm').oninput=()=>store.set('name',$('nm').value);$('mk').onclick=netHost;$('jn').onclick=()=>{goWide();netJoin(false)};$('jw').onclick=()=>netJoin(true);$('cp').onclick=e=>{const u=new URL(location.href);u.hash='';u.searchParams.set('raum',net.code);copy(u.href,e.target)};$('go2').onclick=()=>{goWide();netStart()};$('lch').onclick=()=>openChars('lobby');$('lv').onclick=()=>netLeave('');
+menue.knopf($('bEinzel'),()=>menue.modus('einzel'));$('sofa').querySelector('[data-back]').onclick=()=>sofa.verlassen();$('sback').onclick=()=>sofa.an?openGang(pfad):$('solo').classList.contains('gruppe')&&net.role?lobby():openWagen();$('lmap').onclick=()=>streckenwahl(true);$('go').onclick=()=>{gp=null;const t=allTracks()[selT]||TRACKS[0];$('solo')._zuletzt=true;if(sofa.an)return sofa.los({track:cleanTrack(t),laps:+$('laps').value,cls:+$('cls').value});goWide();soloStart(t)};menue.knopf($('bMehr'),e=>{if(touch.on&&!roheC())return toast('Dafür braucht es Controller, zum Beispiel am PC');if(kannVoll&&e.isTrusted&&!alsApp)vollAn();sofa.oeffnen(menue.zahl)});menue.knopf($('bNet'),()=>{show('net');$('nm').value=store.get('name','')||myChar().n});menue.knopf($('bChar'),()=>openChars('menu'));menue.knopf($('bEd'),()=>openEd());$('bSet').onclick=()=>openSet('menu');
+$('nm').oninput=()=>store.set('name',$('nm').value);menue.knopf($('mk'),netHost);menue.knopf($('jn'),()=>{goWide();netJoin(false)});menue.knopf($('jw'),()=>netJoin(true));$('cp').onclick=e=>{const u=new URL(location.href);u.hash='';u.searchParams.set('raum',net.code);copy(u.href,e.target)};$('go2').onclick=()=>{goWide();netStart()};$('lch').onclick=()=>openChars('lobby');$('lv').onclick=()=>netLeave('');
 $('pbtn').onclick=togglePause;$('pc').onclick=resume;$('pr2').onclick=()=>{if(sofa.lauf)return sofa.nochmals();const c=lastCfg;delete c.t0;laden(c,'solo')};$('pSet').onclick=()=>openSet('pause');$('pq').onclick=quit;
 $('rq').onclick=quit;$('rn').onclick=()=>{if(gp)cupWeiter(sofa.lauf?sofa.order():race.order);else if(sofa.lauf)sofa.nochmals();else if(race.mode==='net')quit();else $('pr2').onclick()};
 // Klang der Oberfläche: gilt für jeden Knopf, data-fx oder die Art des Knopfs bestimmt welcher
 const wach=()=>{if(snd.ac&&snd.ac.state!=='running'&&!document.hidden)snd.ac.resume()};document.addEventListener('visibilitychange',()=>{if(document.hidden)snd.ac?.suspend();else wach()});
-addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!['pc','pbtn','fweg'].includes(b.id))fx(b.dataset.fx||(b.matches('[data-back],#lv,#pq,#rq,#ecb')?'ui_back':b.matches('.wahl,.karte,[data-m],.blatt')?'ui_toggle':'ui_ok'))},true);
+addEventListener('click',e=>{const b=e.target.closest?.('button');if(b&&!['pc','pbtn','fweg','fz'].includes(b.id))fx(b.dataset.fx||(b.matches('[data-back],#lv,#pq,#rq,#ecb')?'ui_back':b.matches('.wahl,.karte,[data-m],.blatt')?'ui_toggle':'ui_ok'))},true);
 addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest?.('button');if(b&&!b.contains(e.relatedTarget)&&cur!==null)fx('ui_move',.6)});
 addEventListener('pointerdown',e=>{snd.init();wach();if(e.pointerType==='touch'&&!touch.on){touch.on=true;document.body.classList.add('touch');show(cur)}});if(matchMedia('(pointer:coarse)').matches){touch.on=true;document.body.classList.add('touch')}
 {let sx=0,sy=0,id=null;const s=$('st'),kn=$('kn');s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);id=e.pointerId;const[x,y]=toLocal(e),t=$('tc');sx=x;sy=y;kn.style.left=x-t.offsetLeft-42+'px';kn.style.bottom=t.offsetTop+t.offsetHeight-y-42+'px'};s.onpointermove=e=>{if(e.pointerId!==id)return;const[x,y]=toLocal(e),d=clamp((x-sx)*sens/62,-1,1);touch.s=Math.abs(d)<.08?0:d;if(!race?.me?.glide)sy=y;const v=clamp((y-sy)/50,-1,1);touch.n=Math.abs(v)<.25?0:v;kn.style.transform=`translate(${d*40}px,${v*40}px)`} // im Gleiter zählt auch hoch und runter, gemessen ab dem Absprung
@@ -1752,12 +1760,14 @@ function tinte(dt){const r=race,k=r.me,o=r.tf||(r.tf={t:9,v:0}),e=$('tinte'),Z=T
 /* --- Hauptschleife --- */
 let last=performance.now(),slow=0,cnt=0,acc=0;
 function advance(dt){if(!race||paused)return;readInput();{const k=race.me;const w=wurf||inp.wurf,zu=inp.back||w<0,vo=w>0;if(inp.item){inp.item=false;if(k&&cur===null&&raceT()>0){if(k.halt)useItem(k,zu,vo);else druck(k,zu,vo);if(!k.halt)wurf=0}}if(touch.h&&!k?.halt)touch.h=false;if(k?.halt&&!inp.itemDn&&!k.fin){useItem(k,zu,vo);wurf=0}if(!k?.halt)wurf=0}if(cur!==null&&race.me){inp.gas=inp.brake=inp.drift=false;inp.steer=inp.nase=0}simulate(dt);race.karts.forEach(k=>look(k,dt));stimmung(dt)}
-function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;pollPad();const dt=clamp(raw,.001,.1);if(document.hidden)return;musik();
+function frame(now){if(!manual)requestAnimationFrame(frame);const raw=(now-last)/1000;last=now;pollPad();const dt=clamp(raw,.001,.1);if(document.hidden)return;musik();if(cam.view&&cur!=='gang')cam.clearViewOffset();
  if(cur==='sieger'&&sz){siegerBild(now,dt);return}
- if((cur==='chars'||cur==='wagen')&&pvS&&pvM){bildMalen();if(cur==='wagen')walzenTakt(dt);else if(pvM.gl.visible)pvM.gl.visible=false;pvM.root.rotation.y=now/1400;OB.U.uT.value=now/1000;{const z=['','froh','wild','','froh','schreck'][Math.floor(now/1700)%6];mimik(pvM.ge,z,Math.sin(now/900),dt);wehen(pvM.sl,now/1000,13,0)}cam.up.set(0,1,0);const w=innerWidth>innerHeight&&innerWidth>560;cam.aspect=VW()/VH();cam.fov=w?34:50;const fl=cur==='wagen'?pvM.go||0:0;cam.position.set(0,2.6,9.5+(w?0:fl*2.2));cam.lookAt(w?(innerWidth<900?-2.6:-1.5):0,(w?.9:-1.5)+(w?0:fl*.25),0);cam.updateProjectionMatrix();ren.render(pvS,cam);return}
+ if((cur==='chars'||cur==='wagen')&&pvS&&pvM){bildMalen();if(cur==='wagen')walzenTakt(dt);else if(pvM.gl.visible)pvM.gl.visible=false;pvM.root.rotation.y=now/1400;OB.U.uT.value=now/1000;{const z=['','froh','wild','','froh','schreck'][Math.floor(now/1700)%6];mimik(pvM.ge,z,Math.sin(now/900),dt);wehen(pvM.sl,now/1000,13,0)}cam.up.set(0,1,0);pvS.background=menue.tapete(THREE,'#46cdf5','#0a86d2',VW()/VH());const w=innerWidth>innerHeight&&innerWidth>560;cam.aspect=VW()/VH();cam.fov=w?34:50;const fl=cur==='wagen'?pvM.go||0:0;cam.position.set(0,2.6,9.5+(w?0:fl*2.2));cam.lookAt(w?(innerWidth<900?-2.6:-1.5):0,(w?cur==='wagen'?1.45:.9:-1.5)+(w?0:fl*.25),0);cam.updateProjectionMatrix();ren.render(pvS,cam);return}
  if(cur==='sofa'&&pvS){sofaBild(now,dt);return}
  if(cur==='laden')return; // Der Ladebildschirm zeichnet selber
  if(cur==='ed'||cur==='ecode'){if(cur==='ed'&&E.w!==innerWidth+'x'+innerHeight){E.w=innerWidth+'x'+innerHeight;edDraw()}return}
+ if(race?.mode==='attract'&&menue?.verdeckt())return;
+ if(cur==='gang'){const h=document.body.classList.contains('hoch');cam.setViewOffset(VW(),VH(),h?0:-VW()*.25,h?VH()*.24:VH()*.03,VW(),VH())}
  draw(dt);
  // Auflösung automatisch senken, wenn es ruckelt
  acc+=raw;if(++cnt===90){const a=acc/90;cnt=0;acc=0;if(a>.0205&&a<.5&&stufe<4)setStufe(stufe+1)}}
@@ -1770,16 +1780,16 @@ function lichter(){const k=race.focus||race.me||race.karts[0],l=k.drift&&!k.air?
  OB.licht(1,tmpC.copy(k.pos).addScaledVector(k.fwd,8.5).addScaledVector(k.up,1.6),cam,11,'#ffeec2',race.w.th.night?.75:race.w.th.schein||0)}
 setInterval(()=>{if(document.hidden&&race?.mode==='net'&&net.role){const n=performance.now(),dt=clamp((n-last)/1000,.001,1.2);last=n;advance(dt);award()}},50);
 window.__rr={_schau(art){const F=i=>CHARS[(i*3+1)%CHARS.length],K=T=>Object.keys(T),L=art==='wagen'?K(WAGEN).flatMap((fz,i)=>[{...F(i),fz},{...F(i),fz,hinten:1}]):art==='rad'?K(RAEDER).flatMap((rd,i)=>['kiste','kaefer','toeffli'].map(fz=>({...F(i),rd,fz}))):art==='gleiter'?K(GLEITER).flatMap((gl,i)=>[{...F(i),gl},{...F(i),gl,hinten:1}]):CHARS,n=art==='figur'?5:6,z=Math.ceil(L.length/n),w=VW()/n,h=VH()/z,gl=art==='gleiter';pvBau();if(pvM)pvS.remove(pvM.root);ren.setScissorTest(true);
- L.forEach((c,i)=>{const m=kartModel(c);m.gl.visible=gl;m.ge.bz=2;mimik(m.ge,i%2?'froh':'',0,.2);pvS.add(m.root);m.root.rotation.y=c.hinten?2.6:.55;cam.up.set(0,1,0);cam.fov=26;cam.aspect=w/h;gl?cam.position.set(0,3,11):art==='figur'?cam.position.set(0,1.9,4.2):cam.position.set(0,2.2,7.2);cam.lookAt(0,gl?1.7:art==='figur'?1.45:.85,0);cam.updateProjectionMatrix();const X=i%n*w,Y=VH()-(Math.floor(i/n)+1)*h;ren.setViewport(X,Y,w,h);ren.setScissor(X,Y,w,h);ren.render(pvS,cam);pvS.remove(m.root)});ren.setScissorTest(false);return ren.domElement.toDataURL('image/jpeg',.85)},_stufe:setStufe,_frame:frame,_mimik(m,z){mimik(m.ge,z,0,.05);m.ge.bz=1;wehen(m.sl,2,18,0)},PAD,recv,FO,gameEvent,cleanTrack,lobby,pollPad,snd,musik,openSet,get cur(){return cur},get race(){return race},get sofa(){return sofa},net,THREE,cam,simulate,raceT,begin,laden,imFlug,FLUG,VORLAUF,soloStart,TRACKS,Track,cleanTrack,Kart,botInput,draw,show,cupwahl,openGang,openChars,openWagen,cupWeiter,siegerehrung,get gp(){return gp},set gp(v){gp=v},CHARS,WAGEN,RAEDER,GLEITER,CUPS,bots,werte,get walzen(){return walzen},get ed(){return ed},get P(){return P},frameOnce:draw,stop(){manual=true},inp,keys,ren};
+ L.forEach((c,i)=>{const m=kartModel(c);m.gl.visible=gl;m.ge.bz=2;mimik(m.ge,i%2?'froh':'',0,.2);pvS.add(m.root);m.root.rotation.y=c.hinten?2.6:.55;cam.up.set(0,1,0);cam.fov=26;cam.aspect=w/h;gl?cam.position.set(0,3,11):art==='figur'?cam.position.set(0,1.9,4.2):cam.position.set(0,2.2,7.2);cam.lookAt(0,gl?1.7:art==='figur'?1.45:.85,0);cam.updateProjectionMatrix();const X=i%n*w,Y=VH()-(Math.floor(i/n)+1)*h;ren.setViewport(X,Y,w,h);ren.setScissor(X,Y,w,h);ren.render(pvS,cam);pvS.remove(m.root)});ren.setScissorTest(false);return ren.domElement.toDataURL('image/jpeg',.85)},_stufe:setStufe,_frame:frame,_mimik(m,z){mimik(m.ge,z,0,.05);m.ge.bz=1;wehen(m.sl,2,18,0)},PAD,recv,FO,gameEvent,cleanTrack,lobby,pollPad,snd,musik,openSet,get cur(){return cur},get race(){return race},get sofa(){return sofa},get menue(){return menue},net,THREE,cam,simulate,raceT,begin,laden,imFlug,FLUG,VORLAUF,soloStart,TRACKS,Track,cleanTrack,Kart,botInput,draw,show,cupwahl,openGang,openChars,openWagen,cupWeiter,siegerehrung,get gp(){return gp},set gp(v){gp=v},CHARS,WAGEN,RAEDER,GLEITER,CUPS,bots,werte,get walzen(){return walzen},get ed(){return ed},get P(){return P},frameOnce:draw,stop(){manual=true},inp,keys,ren};
 /* Splitscreen, siehe sofa.js. Die Hauptseite führt, die Rahmen melden sich bei ihr */
 if(S2){document.body.classList.add('halb');touch.on=false;document.body.classList.remove('touch');show(null);net.role='sofa';net.id='p'+NB;net.off=(performance.timeOrigin-parent.performance.timeOrigin)/1000;
  addEventListener('storage',()=>{for(const k of['vm','vs','mAn','sAn'])snd[k]=store.get(k,snd[k]);snd.vol();sens=clamp(+store.get('sens',1)||1,.5,1.7)});snd.init();
  S2.melde(NB,{race:()=>race,recv,ev:s=>gameEvent(JSON.parse(s)),aus(){manual=true;paused=1;snd.aus();if(race)race.w.dispose();race=null;ren.dispose();ren.forceContextLoss()},
-  async start(s){const c=JSON.parse(s);c.track=cleanTrack(c.track);paused=0;PAD.w=[true,true];begin(c,'net');show('laden');const r=race;await aufwaermen(r,()=>{},()=>race===r)},
+  async start(s){const c=JSON.parse(s);c.track=cleanTrack(c.track);paused=0;PAD.w=[true,true];begin(c,'net');show('laden');const r=race;if(S2.sitz.length>2)setStufe(2);await aufwaermen(r,()=>{},()=>race===r)},
   t0(t,weg){race.t0=t;race.cd=9;if(weg){race.weg=true;race.snap=true}else race.sf=0;last=performance.now();cnt=acc=0;if(cur==='laden')show(null)},
   halt(an,d=0){if(an){paused=clock();for(const k in keys)keys[k]=false}else{race.t0+=d;paused=0;PAD.w=[true,true]}}})}
 else sofa=Sofa({$,clock,esc,fmt,mod,snd,fx,store,allChars,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
- modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,werteHtml,bereich:pvBau,waehlen:()=>openGang('cup'),strecken:()=>$('solo')._zuletzt?streckenwahl(false):cupwahl(false),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
+ modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
  leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rq').hidden=false},neu:attract,menu(){if(!race)attract();show('menu')}});
 if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
 requestAnimationFrame(frame);
