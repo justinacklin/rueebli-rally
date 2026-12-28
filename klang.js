@@ -1,5 +1,6 @@
 /* Ton von Rüebli Rally. Lieder mit Gemini aufgenommen liegen in lieder/ (Liste in lieder/liste.js). Fehlt eine Aufnahme oder lädt sie nicht,
-   erzeugt der Browser das Lied aus noten.js. Effekte (effekte.js) entstehen immer im Browser.
+   erzeugt der Browser das Lied aus noten.js. Geräusche liegen als echte Aufnahmen in sfx/ (Liste in sfx/liste.js),
+   Melodien und Pieptöne aus effekte.js entstehen im Browser. Fehlt eine Aufnahme, springt auch dort das Rezept aus effekte.js ein.
    Es klingt immer nur ein Lied. Vor jedem Wechsel wird das alte ausgeblendet. */
 window.Klang=(()=>{
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=n=>{const o=n.match(/-?\d+$/)[0];let s=SEMI[n[0]]+(+o+1)*12;for(const c of n.slice(1,-o.length))s+=c==='#'?1:-1;return s},hz=n=>440*Math.pow(2,(n-69)/12);
@@ -60,12 +61,16 @@ let fanfare=null; // gilt für alle Strecken, darum nur einmal laden
 async function aufnahme(a,n){const auf=n.startsWith('auf_');if(auf){if(fanfare)return fanfare;n='fanfare'}const L=window.LIEDER?.[n];if(!L)return null;const ab=new AbortController(),t=setTimeout(()=>ab.abort(),12000);
  try{const r=await fetch('lieder/'+n+'.mp3?v='+L[2],{signal:ab.signal});if(!r.ok)throw Error(r.status);const b=await a.decodeAudioData(await r.arrayBuffer());if(auf)fanfare=b;else b.schleife=[L[0],L[0]+L[1]];return b}catch(e){console.warn('Aufnahme fehlt, Lied wird berechnet:',n,e);return null}finally{clearTimeout(t)}}
 
-return store=>({ac:null,geteilt:null,
+/* ---------- Geräusche laden ----------
+   MP3 hat vorne je nach Browser etwas Stille, darum beginnt jede Aufnahme erst beim ersten hörbaren Ton (an) */
+async function geraeusche(a,T){for(const[n,[z]]of Object.entries(window.SFX||{}))for(let i=0;i<z;i++)fetch('sfx/'+n+(z>1?i+1:'')+'.mp3?v='+SFXV).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>a.decodeAudioData(b)).then(b=>{const x=b.getChannelData(0);let j=0;while(j<x.length&&Math.abs(x[j])<.004)j++;b.an=Math.max(0,j/b.sampleRate-.002);(T[n]||=[]).push(b)}).catch(e=>console.warn('Geräusch fehlt:',n,e))}
+
+return store=>({ac:null,geteilt:null,sfx:{},
  // Splitscreen: beide Rahmen spielen über den Tonausgang und die Lieder der Hauptseite, je etwas nach links und rechts
- teile(snd,pan){this.geteilt={snd,pan};this.bufs=snd.bufs;this.jobs=snd.jobs},
- aus(){if(!this.ac)return;try{this.cur?.s.stop();for(const o of[this.el,...this.eo.map(x=>x[0]),this.lt.s,this.lg.s,this.lw.s])o.stop();this.out.disconnect();this.pan?.disconnect()}catch{}this.ac=null},vm:store.get('vm',.7),vs:store.get('vs',.85),mAn:store.get('mAn',store.get('vm',.7)>0),sAn:store.get('sAn',store.get('vs',.85)>0),bufs:{},jobs:{},want:null,cur:null,last:{},
+ teile(snd,pan){this.geteilt={snd,pan};this.bufs=snd.bufs;this.sfx=snd.sfx;this.jobs=snd.jobs},
+ aus(){if(!this.ac)return;try{this.cur?.s.stop();for(const o of[this.el,...this.eo.map(x=>x[0]),this.lt.s,this.lg.s,this.lw.s,...Object.values(this.kl||{}).map(x=>x.s)])o.stop();this.out.disconnect();this.pan?.disconnect()}catch{}this.ac=this.kl=null},vm:store.get('vm',.7),vs:store.get('vs',.85),mAn:store.get('mAn',store.get('vm',.7)>0),sAn:store.get('sAn',store.get('vs',.85)>0),bufs:{},jobs:{},want:null,cur:null,last:{},letzt:{},
  init(){if(this.ac)return;try{const g=this.geteilt;if(g&&!g.snd.ac)return;const a=this.ac=g?g.snd.ac:new(window.AudioContext||webkitAudioContext)();this.out=a.createDynamicsCompressor();this.out.threshold.value=-10;this.out.ratio.value=5;if(g){const p=this.pan=a.createStereoPanner();p.pan.value=g.pan;this.out.connect(p).connect(a.destination)}else this.out.connect(a.destination);
-  this.m=a.createGain();this.mu=a.createGain();this.du=a.createGain();this.m.connect(this.out);this.mu.connect(this.du).connect(this.out);this.nb=rausch(a,2);this.vol();
+  this.m=a.createGain();this.mu=a.createGain();this.du=a.createGain();this.m.connect(this.out);this.mu.connect(this.du).connect(this.out);this.nb=rausch(a,2);this.vol();if(!g)geraeusche(a,this.sfx);
   const lp=(ty,f,q)=>{const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;s.loop=true;x.type=ty;x.frequency.value=f;x.Q.value=q;g.gain.value=0;s.connect(x).connect(g).connect(this.m);s.start();return{x,g,s}};
   // Motor: zwei Zylinder plus Knattern, dazu Schleifen für Reifen, Wiese und Fahrtwind
   this.ef=a.createBiquadFilter();this.ef.type='lowpass';this.ef.Q.value=2;this.eg=a.createGain();this.eg.gain.value=0;this.es=a.createGain();this.es.gain.value=.75;this.el=a.createOscillator();const lg=a.createGain();lg.gain.value=.25;this.el.type='square';this.el.connect(lg).connect(this.es.gain);this.el.start();
@@ -74,21 +79,29 @@ return store=>({ac:null,geteilt:null,
  vol(){if(!this.ac)return;const t=this.ac.currentTime;this.m.gain.setTargetAtTime(this.sAn?this.vs:0,t,.02);this.mu.gain.setTargetAtTime(this.mAn?this.vm*.8:0,t,.02)},
  set(k,v){this[k]=v;store.set(k,v);this.vol()},
  // Einen Effekt spielen. g Lautstärke, r Tonhöhe
- play(n,g=1,r=1){const a=this.ac,E=window.EFFEKTE[n];if(!a||!E||a.state!=='running'||!this.sAn||this.vs<=0)return;const now=a.currentTime;if(now-(this.last[n]??-9)<.035)return;this.last[n]=now;
+ play(n,g=1,r=1){const a=this.ac,E=window.EFFEKTE[n],B=this.sfx[n];if(!a||!E&&!B||a.state!=='running'||!this.sAn||this.vs<=0)return;const now=a.currentTime;if(now-(this.last[n]??-9)<.035)return;this.last[n]=now;
+  // Echte Aufnahme: von mehreren nie zweimal dieselbe, dazu jedes Mal eine Spur höher oder tiefer
+  if(B){const L=window.SFX[n],i=B.length>1?(this.letzt[n]=((this.letzt[n]??-1)+1+Math.floor(Math.random()*(B.length-1)))%B.length):0,s=a.createBufferSource(),v=a.createGain();s.buffer=B[i];s.playbackRate.value=r*(1+(Math.random()-.5)*(L[2]??.06));v.gain.value=g*L[1];s.connect(v).connect(this.m);s.start(now,B[i].an);return}
   for(const s of E){const t=now+s.t,v=a.createGain(),A=Math.min(s.a||.003,s.d*.5);v.gain.setValueAtTime(.0001,t);v.gain.linearRampToValueAtTime(s.g*g,t+A);v.gain.exponentialRampToValueAtTime(.0006,t+s.d);v.connect(this.m);let o;
    if(s.w==='noise'){o=a.createBufferSource();o.buffer=this.nb;o.loop=true}else{o=a.createOscillator();o.type=s.w;o.frequency.setValueAtTime(s.f[0]*r,t);o.frequency.exponentialRampToValueAtTime(s.f[1]*r,t+s.d);if(s.v){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=s.v[0];lg.gain.value=s.v[1];l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+s.d)}}
    if(s.ft){const f=a.createBiquadFilter();f.type=s.ft;f.Q.value=s.q||1;f.frequency.setValueAtTime(s.ff[0],t);f.frequency.exponentialRampToValueAtTime(s.ff[1],t+s.d);o.connect(f).connect(v)}else o.connect(v);
    s.w==='noise'?o.start(t,Math.random()):o.start(t);o.stop(t+s.d+.02)}},
  duck(d=1.6){if(!this.ac)return;const g=this.du.gain,t=this.ac.currentTime;g.cancelScheduledValues(t);g.setTargetAtTime(.28,t,.04);g.setTargetAtTime(1,t+d,.25)},
  // Motor: Drehzahl folgt dem Gas. Beim Fahren vier Gänge, im Countdown heult er im Stand auf
- loops(k,on,gas,stand){if(!this.ac)return;const a=this.ac,t=a.currentTime,S=(p,v,c=.06)=>p.setTargetAtTime(v,t,c),v=on?Math.abs(k.v):0,air=on&&k.air,bo=on&&k.boostT>0;
+ loops(k,on,gas,stand){if(!this.ac)return;this.laufe();const K=this.kl||{};const a=this.ac,t=a.currentTime,S=(p,v,c=.06)=>p.setTargetAtTime(v,t,c),v=on?Math.abs(k.v):0,air=on&&k.air,bo=on&&k.boostT>0;
   let u;if(stand)u=gas?.92+Math.sin(t*47)*.05:.12;else{const x=Math.min(3.99,v/31*4),g=Math.floor(x);u=v>31?.9+(v-31)*.012:.26+g*.09+(x-g)*(.62-g*.09);if(!gas)u*=.72;if(air&&gas)u=Math.min(1.15,u+.22);if(bo)u+=.12;if(v<2)u=gas?.6:.1}
-  if(gas&&!this.og&&on){this.stoss=t;const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='bandpass';x.frequency.setValueAtTime(320,t);x.frequency.exponentialRampToValueAtTime(1500,t+.16);x.Q.value=1.6;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.32,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.24);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.26)}
+  if(gas&&!this.og&&on){this.stoss=t;if(!K.motor){const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='bandpass';x.frequency.setValueAtTime(320,t);x.frequency.exponentialRampToValueAtTime(1500,t+.16);x.Q.value=1.6;g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(.32,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.24);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.26)}}
   if(!gas&&this.og&&on&&(stand||v>12))for(const d of[.05,.13])this.knall(t+d);this.og=gas;
-  const st=Math.max(0,1-(t-(this.stoss??-9))/.35),f=42+u*118,la=gas?1:0;for(const[o,m]of this.eo)S(o.frequency,f*m,stand?.09:.045);S(this.el.frequency,f/4,.05);S(this.ef.frequency,220+u*900+la*620+st*900,.05);S(this.ef.Q,2+la*2.5);S(this.eg.gain,on?.045+la*.05+st*.05+(bo?.02:0):0,.05);
-  const sl=on&&!air?Math.max(k.drift?.55:0,Math.min(1,Math.max(0,Math.abs(k.slip)-.15)*3)):0;S(this.lt.g.gain,sl*.13,.04);S(this.lt.x.frequency,1250+v*18+Math.abs(k?.slip||0)*500);S(this.lg.g.gain,on&&k.off?Math.min(1,v/14)*.34:0);S(this.lw.g.gain,on?(k.glide?.3:k.wind>0?.24:k.boostT>0?.12:v>24?.03:0):0,.12);S(this.lw.x.frequency,k?.glide?900-(k.pitch||0)*450:650+v*12,.1)},
+  const st=Math.max(0,1-(t-(this.stoss??-9))/.35),f=42+u*118,la=gas?1:0;for(const[o,m]of this.eo)S(o.frequency,f*m,stand?.09:.045);S(this.el.frequency,f/4,.05);S(this.ef.frequency,220+u*900+la*620+st*900,.05);S(this.ef.Q,2+la*2.5);const eg=on?.045+la*.05+st*.05+(bo?.02:0):0;S(this.eg.gain,K.motor?0:eg,.05);
+  if(K.motor){const M=K.motor;S(M.s.playbackRate,.5+u*1.05,stand?.09:.045);S(M.x.frequency,700+u*2600+la*2600+st*2500,.06);S(M.g.gain,eg*2.1,.05)}
+  const sl=on&&!air?Math.max(k.drift?.55:0,Math.min(1,Math.max(0,Math.abs(k.slip)-.15)*3)):0;S(this.lt.g.gain,K.reifen?0:sl*.13,.04);S(this.lt.x.frequency,1250+v*18+Math.abs(k?.slip||0)*500);const wi=on&&k.off?Math.min(1,v/14)*.34:0,fw=on?(k.glide?.3:k.wind>0?.24:k.boostT>0?.12:v>24?.03:0):0;S(this.lg.g.gain,K.wiese?0:wi);S(this.lw.g.gain,K.wind?0:fw,.12);
+  if(K.reifen){S(K.reifen.g.gain,sl*.1,.05);S(K.reifen.s.playbackRate,.88+v*.006+Math.abs(k?.slip||0)*.15)}if(K.wiese){S(K.wiese.g.gain,wi*.42);S(K.wiese.s.playbackRate,.75+Math.min(1,v/31)*.45)}if(K.wind){S(K.wind.g.gain,fw,.12);S(K.wind.s.playbackRate,.8+v*.012-(k?.glide?(k.pitch||0)*.3:0),.1)}
+  S(this.lw.x.frequency,k?.glide?900-(k.pitch||0)*450:650+v*12,.1)},
+ // Schleifen aus echten Aufnahmen starten, sobald sie geladen sind. Sie ersetzen dann die berechneten
+ laufe(){const a=this.ac,K=this.kl||={};for(const n of['motor','reifen','wiese','wind']){const b=this.sfx['lauf_'+n]?.[0];if(K[n]||!b)continue;const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=b;s.loop=true;s.loopStart=b.an+.08;s.loopEnd=s.loopStart+window.SFX['lauf_'+n][3];x.type='lowpass';x.frequency.value=16000;g.gain.value=0;s.connect(x).connect(g).connect(this.m);s.start(0,s.loopStart);K[n]={s,x,g}}},
  // Fehlzündung beim Gaswegnehmen
- knall(t){const a=this.ac,s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='lowpass';x.frequency.value=700;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.07)},
+ knall(t){const B=this.sfx.knall;if(B){const s=this.ac.createBufferSource(),v=this.ac.createGain(),b=B[Math.floor(Math.random()*B.length)];s.buffer=b;s.playbackRate.value=.9+Math.random()*.25;v.gain.value=window.SFX.knall[1];s.connect(v).connect(this.m);s.start(t,b.an);return}
+  const a=this.ac,s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;x.type='lowpass';x.frequency.value=700;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);s.connect(x).connect(g).connect(this.m);s.start(t,Math.random());s.stop(t+.07)},
  // Ein Lied im Voraus berechnen, damit es am Start sofort da ist. Eines nach dem andern, das schont schwache Geräte
  // eilig: kommt als Nächstes dran, sonst wartet das gewählte Lied auf alle, die man vorher in der Auswahl angetippt hat
  vor(n,eilig){const a=this.ac,J=this.jobs;if(!n||!a||this.bufs[n]||J.jetzt===n)return;const L=J.L||=[],i=L.indexOf(n);if(i>=0){if(!eilig||!i)return;L.splice(i,1)}eilig?L.unshift(n):L.push(n);if(J.jetzt)return;

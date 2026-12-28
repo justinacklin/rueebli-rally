@@ -12,7 +12,7 @@ Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Str
 
 `cups.js` enthält Cups, Punkte und Tempi, `wagen.js` die Fahrzeuge und die neueren Figuren.
 
-Ton: `lieder/` enthält die mit Gemini aufgenommenen Lieder als MP3 (Liste und Schleifenlängen in `lieder/liste.js`). Fehlt eine Aufnahme, erzeugt `klang.js` das Lied aus den Noten in `noten.js`. `effekte.js` enthält die Rezepte der Soundeffekte. `symbole.js` enthält die gezeichneten Symbole. Lieder, Effekte und Symbole entstanden mit Gemini. Nach einer Änderung an einer dieser Dateien die Zahl hinter `?v=` in `index.html` erhöhen.
+Ton: `lieder/` enthält die mit Gemini aufgenommenen Lieder als MP3 (Liste und Schleifenlängen in `lieder/liste.js`). Fehlt eine Aufnahme, erzeugt `klang.js` das Lied aus den Noten in `noten.js`. `sfx/` enthält echte, gemeinfreie Aufnahmen für Motor, Reifen, Aufprall, Boost und Items (Lautstärken in `sfx/liste.js`, Herkunft in `sfx/QUELLEN.md`). `effekte.js` enthält die Rezepte für Melodien und Pieptöne und springt ein, wenn eine Aufnahme fehlt. `symbole.js` enthält die gezeichneten Symbole. Lieder, Effekte und Symbole entstanden mit Gemini. Nach einer Änderung an einer dieser Dateien die Zahl hinter `?v=` in `index.html` erhöhen.
 
 Eigener Server: `index.html?server=meinserver.ch:9000` und `?broker=wss://meinserver.ch:8084/mqtt`
 
