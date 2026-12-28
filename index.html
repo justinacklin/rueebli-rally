@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=131"></head><body>
+<link rel="stylesheet" href="stil.css?v=132"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -128,7 +128,7 @@
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
-<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=7"></script><script src="lieder/liste.js?v=8"></script><script src="sfx/liste.js?v=3"></script><script src="klang.js?v=11"></script>
+<script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=8"></script><script src="lieder/liste.js?v=8"></script><script src="sfx/liste.js?v=3"></script><script src="klang.js?v=11"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=5';
@@ -147,8 +147,8 @@ import eis2 from'./welten/eis2.js?v=4';
 import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=3';
-import{Sofa,SPIELER}from'./sofa.js?v=6';import{Menue}from'./menue.js?v=2';
-import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=1';
+import{Sofa,SPIELER}from'./sofa.js?v=6';import{Menue}from'./menue.js?v=3';
+import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=2';
 import{Geist}from'./geist.js?v=1';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
@@ -1471,8 +1471,8 @@ const VORRAT=()=>{const m=(g,x)=>new THREE.Mesh(g,x),L=Object.values(PG).map(g=>
 /* Lädt eine Strecke hinter dem Ladebildschirm und startet dann das Rennen. ladeNr bricht ab, wenn inzwischen etwas anderes beginnt */
 let ladeNr=0;
 async function ladebild(cfg){const e=$('laden'),bar=e.querySelector('.lbalken i'),w=x=>bar.style.transform=`scaleX(${x})`,note=e.querySelector('.note'),im=e.querySelector('img');
- im.src=`vorschau/${bildVon(cfg.track)}.jpg?v=${VBILD}`;e.querySelector('h2').textContent=cfg.track.name;note.textContent=LTIPP[Math.floor(Math.random()*LTIPP.length)];bar.style.transition='none';w(0);show('laden');musik();
- await Promise.race([im.decode().catch(()=>{}),new Promise(ok=>setTimeout(ok,400))]);bar.style.transition='';w(.35);await VS.bild();await VS.bild();return w}
+ const gb=grossBild(cfg.track);im.style.visibility='hidden';e.querySelector('h2').textContent=cfg.track.name;note.textContent=LTIPP[Math.floor(Math.random()*LTIPP.length)];bar.style.transition='none';w(0);show('laden');musik();
+ const zeigen=()=>{im.src=gb.src;im.style.visibility=''};await Promise.race([gb.decode().then(zeigen,()=>{}),new Promise(ok=>setTimeout(ok,1500))]);bar.style.transition='';w(.35);await VS.bild();await VS.bild();return w}
 // Fanfare und Lied fertig rechnen lassen, aber nicht ewig
 async function tonDa(cfg,gilt){const l=songOf(cfg),L=[cfg.vor&&'auf_'+l,l].filter(Boolean),t=performance.now();if(!snd.ac||!snd.mAn)return;[...L].reverse().forEach(n=>snd.vor(n,true));while(gilt()&&performance.now()-t<15000&&L.some(n=>!snd.bufs[n]))await new Promise(ok=>setTimeout(ok,50))}
 // Alles auf die Grafikkarte laden, danach ein paar echte Bilder: Flug und Start, dabei entstehen auch Schatten und Leuchten
@@ -1504,8 +1504,10 @@ function gleitAlt(el){el._gl?.();const karten=()=>[...el.children].filter(x=>!x.
 function seiten(el,L,per,on,make,nach){const n=Math.ceil(L.length/per)||1;el._p=clamp(el._p??Math.floor(Math.max(0,on)/per),0,n-1);const pg=(d,s)=>{const b=document.createElement('button');b.className='rund blatt'+(d<0?' vor':'');b.innerHTML=Symbol64(s);b.setAttribute('aria-label',d<0?'Vorherige':'Weitere');b.onclick=()=>{const alt=gleitAlt(el);el._p=mod(el._p+d,n);seiten(el,L,per,on,make,nach);nach?.();alt(d)};return b};
  const a=L.slice(el._p*per,el._p*per+per).map((x,i)=>make(x,el._p*per+i));el.replaceChildren(...(n>1?[pg(-1,'weiter'),...a,pg(1,'weiter')]:a))}
 const shapes={};function shape(t){const k=JSON.stringify(t.pts);if(!shapes[k]){const C=new Track(t).C,xs=C.map(p=>p.x),zs=C.map(p=>p.z),x=Math.min(...xs),y=Math.min(...zs),w=Math.max(...xs)-x,h=Math.max(...zs)-y,s=100/Math.max(w/1.7,h),d='M'+C.filter((_,i)=>i%5===0).map(p=>((p.x-x-w/2)*s).toFixed(1)+' '+((p.z-y-h/2)*s).toFixed(1)).join('L')+'Z';shapes[k]=`<svg viewBox="-96 -60 192 120" fill="none" stroke-linejoin="round"><path d="${d}" stroke="#1c1917" stroke-width="15"/><path d="${d}" stroke="#fff8e6" stroke-width="7"/><circle r="7" fill="#ff7417" stroke="#1c1917" stroke-width="4"><animateMotion dur="7s" repeatCount="indefinite" path="${d}"/></circle></svg>`}return shapes[k]}
-const bildVor={},VBILD=2,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
+const bildVor={},VBILD=3,BAND={haus:'#1f7a6c',chilbi:'#d93829',land:'#b8e04a',eis:'#2589c8',nacht:'#ffc629',fluss:'#1fb8a8',orbit:'#7a5cff'};
 const bildVon=t=>(TRACKS.find(x=>x.id===t.id)||TRACKS.find(x=>x.theme===t.theme||WELT[x.theme]?.thema_alt===t.theme)||TRACKS[0]).id;
+// Grosses Bild für den Ladebildschirm, wird schon beim Wählen geholt
+const gross={},grossBild=t=>{const n=bildVon(t);return gross[n]||=Object.assign(new Image(),{src:`vorschau/gross/${n}.webp?v=${VBILD}`})};
 const karteHtml=(t,z)=>`<img src="vorschau/${bildVon(t)}.jpg?v=${VBILD}" alt="" draggable="false">${shape(t)}<span class="titel" style="--band:${BAND[t.theme]||WELT[t.theme]?.band||'#b8e04a'}"><b>${esc(t.name)}</b><small>${z}</small></span>`;
 /* Vier Strecken pro Seite, oben die Zeichen der Cups zum Blättern. Eigene Strecken zeigen das Bild ihrer Landschaft und den Umriss gross */
 function trackCards(el,get,set){for(const t of TRACKS)if(!bildVor[t.id])(bildVor[t.id]=new Image()).src=`vorschau/${t.id}.jpg?v=${VBILD}`; // vorher laden, damit beim Blättern keine Karte leer ist
@@ -1605,7 +1607,7 @@ let gp=null,cuSel=0,cuRaum=false;
 const cupTitel=(c,nr)=>`${c.n}, Rennen ${nr+1} von 4`,strecke=id=>TRACKS.find(t=>t.id===id);
 function raumCup(){const q=net.set?.cup,c=q&&CUPS.find(c=>c.id===q.id);if(!c)return'';if(q.nr<4)return cupTitel(c,q.nr);const L=net.players.filter(p=>!p.watch).sort((a,b)=>b.pts-a.pts),b=L.filter(p=>p.pts===L[0].pts);return`${c.n} fertig: ${b.map(p=>p.name).join(' und ')} ${b.length>1?'gewinnen':'gewinnt'} mit ${L[0].pts} Punkten!`}
 function cupwahl(raum){cuRaum=raum;const M=store.get('pokale',{});$('cuGo').lastElementChild.textContent=raum?'Cup nehmen':'Cup starten';
- const info=()=>{const c=CUPS[cuSel],T=TEMPO.find(t=>t.v===+$('cls').value);menue.text(c.n+(raum?'':` <small>${T.n}</small>`));$('cuVier').innerHTML=c.t.map(id=>`<figure><img src="vorschau/${id}.jpg?v=${VBILD}" alt="" draggable="false"><figcaption>${esc(strecke(id).name)}</figcaption></figure>`).join('')};
+ const info=()=>{const c=CUPS[cuSel];grossBild(strecke(c.t[0]));const T=TEMPO.find(t=>t.v===+$('cls').value);menue.text(c.n+(raum?'':` <small>${T.n}</small>`));$('cuVier').innerHTML=c.t.map(id=>`<figure><img src="vorschau/${id}.jpg?v=${VBILD}" alt="" draggable="false"><figcaption>${esc(strecke(id).name)}</figcaption></figure>`).join('')};
  $('cuList').replaceChildren(...CUPS.map((c,i)=>{const b=document.createElement('button'),m=M[c.id+'_'+ +$('cls').value];b.className='cup'+(i===cuSel?' on':'');b.setAttribute('aria-label',c.n);b.innerHTML=`<i class="zei">${zeichen(c)}</i>${m&&!raum?`<b class="med m${m}" title="${m}. Platz">${m}</b>`:''}`;
   b._waehl=()=>{cuSel=i;for(const x of $('cuList').children)x.classList.toggle('on',x===b);info()};b.dataset.fx='ui_toggle';b.onclick=()=>b.classList.contains('on')&&!padOn?$('cuGo').click():b._waehl();return b}));show('cups');info()}
 $('cuback').onclick=()=>cuRaum?streckenwahl(true):sofa.an?openGang(pfad):openWagen();$('sCup').onclick=()=>cupwahl(true);
