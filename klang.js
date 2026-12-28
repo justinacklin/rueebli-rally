@@ -1,4 +1,5 @@
-/* Ton von Rüebli Rally. Es gibt keine Audiodateien: Lieder (noten.js) und Effekte (effekte.js) werden im Browser selber erzeugt.
+/* Ton von Rüebli Rally. Lieder mit Gemini aufgenommen liegen in lieder/ (Liste in lieder/liste.js). Fehlt eine Aufnahme oder lädt sie nicht,
+   erzeugt der Browser das Lied aus noten.js. Effekte (effekte.js) entstehen immer im Browser.
    Es klingt immer nur ein Lied. Vor jedem Wechsel wird das alte ausgeblendet. */
 window.Klang=(()=>{
 const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11},midi=n=>{const o=n.match(/-?\d+$/)[0];let s=SEMI[n[0]]+(+o+1)*12;for(const c of n.slice(1,-o.length))s+=c==='#'?1:-1;return s},hz=n=>440*Math.pow(2,(n-69)/12);
@@ -53,6 +54,12 @@ async function lied(S){
  // Alle Lieder gleich laut
  let e=0;for(let i=0;i<n;i+=7)e+=d[0][i]*d[0][i]+d[1][i]*d[1][i];const g=Math.min(4,.15/Math.sqrt(e/(n/7*2)+1e-9));return{d:d.map(x=>x.map(v=>Math.tanh(v*g))),n}}
 
+/* ---------- Aufnahme laden ----------
+   Die Datei hat vorne und hinten je RAND Sekunden Zugabe aus der Schleife, darum hört man an der Naht nichts. Länge der Schleife in LIEDER */
+const RAND=.1;
+async function aufnahme(a,n){const L=window.LIEDER?.[n];if(!L)return null;const ab=new AbortController(),t=setTimeout(()=>ab.abort(),12000);
+ try{const r=await fetch('lieder/'+n+'.mp3?v='+L[1],{signal:ab.signal});if(!r.ok)throw Error(r.status);const b=await a.decodeAudioData(await r.arrayBuffer());b.schleife=[RAND,RAND+L[0]];return b}catch(e){console.warn('Aufnahme fehlt, Lied wird berechnet:',n,e);return null}finally{clearTimeout(t)}}
+
 return store=>({ac:null,geteilt:null,
  // Splitscreen: beide Rahmen spielen über den Tonausgang und die Lieder der Hauptseite, je etwas nach links und rechts
  teile(snd,pan){this.geteilt={snd,pan};this.bufs=snd.bufs;this.jobs=snd.jobs},
@@ -85,12 +92,14 @@ return store=>({ac:null,geteilt:null,
  // Ein Lied im Voraus berechnen, damit es am Start sofort da ist. Eines nach dem andern, das schont schwache Geräte
  // eilig: kommt als Nächstes dran, sonst wartet das gewählte Lied auf alle, die man vorher in der Auswahl angetippt hat
  vor(n,eilig){const a=this.ac,J=this.jobs;if(!n||!a||this.bufs[n]||J.jetzt===n)return;const L=J.L||=[],i=L.indexOf(n);if(i>=0){if(!eilig||!i)return;L.splice(i,1)}eilig?L.unshift(n):L.push(n);if(J.jetzt)return;
-  (async()=>{while(L.length){const n=J.jetzt=L.shift();try{const r=await lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n)),b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i));this.bufs[n]=b}catch(e){console.error(e)}}J.jetzt=null})()},
+  (async()=>{while(L.length){const n=J.jetzt=L.shift();try{let b=await aufnahme(a,n);if(!b){const r=await lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n));b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i))}this.raeumen();this.bufs[n]=b}catch(e){console.error(e)}}J.jetzt=null})()},
+ // Aufnahmen brauchen viel Speicher: höchstens drei behalten, nie die laufende oder verlangte
+ raeumen(){const B=this.bufs,K=Object.keys(B).filter(n=>B[n].schleife&&n!==this.want&&n!==this.cur?.n&&n!=='menu');while(K.length>2)delete B[K.shift()]},
  // Wird in jedem Bild aufgerufen: sorgt dafür, dass genau ein Lied läuft
  // ab: einmal abspielen, bei dieser Sekunde. Negativ heisst erst in so vielen Sekunden. Kleine Verspätung zählt nicht, das Lied beginnt trotzdem vorne
  lied(n,rate=1,ab){this.want=n;const a=this.ac;if(!a)return;
   this.vor(n,true);
   const c=this.cur,t=a.currentTime;if(c&&c.n!==n){c.g.gain.setTargetAtTime(0,t,.07);c.s.stop(t+.4);this.free=t+.42;this.cur=null}
   if(this.cur){if(this.cur.r!==rate){this.cur.r=rate;this.cur.s.playbackRate.setTargetAtTime(rate,t,.25)}return}
-  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain();s.buffer=this.bufs[n];s.loop=ab===undefined;s.playbackRate.value=rate;s.connect(g).connect(this.mu);s.start(ab<0?t-ab:0,ab>.6?ab:0);this.cur={n,s,g,r:rate}},
+  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain();s.buffer=this.bufs[n];s.loop=ab===undefined;const sl=s.buffer.schleife;if(sl){s.loopStart=sl[0];s.loopEnd=sl[1]}s.playbackRate.value=rate;s.connect(g).connect(this.mu);s.start(ab<0?t-ab:0,ab>.6?ab:sl?sl[0]:0);this.cur={n,s,g,r:rate}},
  render:lied})})();

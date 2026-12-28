@@ -8,7 +8,7 @@ Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Str
 
 `index.html` ist das Spiel, `haus.js` baut das Rüebli Warenhaus, `stil.css` die Oberfläche. Die Strecken liegen als einzelne Dateien in `welten/` (Werkzeugkasten `kit.js`, Reihenfolge in `alle.js`), ihre Bilder für die Auswahl in `vorschau/`. `netz.js` ist der Umweg für Geräte, die sich nicht direkt verbinden können.
 
-Ton ohne Audiodateien: `noten.js` enthält die Lieder, `effekte.js` die Rezepte der Soundeffekte, `klang.js` erzeugt daraus den Klang. `symbole.js` enthält die gezeichneten Symbole. Lieder, Effekte und Symbole entstanden mit Gemini. Nach einer Änderung an einer dieser Dateien die Zahl hinter `?v=` in `index.html` erhöhen.
+Ton: `lieder/` enthält die mit Gemini aufgenommenen Lieder als MP3 (Liste und Schleifenlängen in `lieder/liste.js`). Fehlt eine Aufnahme, erzeugt `klang.js` das Lied aus den Noten in `noten.js`. `effekte.js` enthält die Rezepte der Soundeffekte. `symbole.js` enthält die gezeichneten Symbole. Lieder, Effekte und Symbole entstanden mit Gemini. Nach einer Änderung an einer dieser Dateien die Zahl hinter `?v=` in `index.html` erhöhen.
 
 Eigener Server: `index.html?server=meinserver.ch:9000` und `?broker=wss://meinserver.ch:8084/mqtt`
 
