@@ -1,33 +1,36 @@
 /* Oberflächen, Himmel, Wasser und Leuchten. Alles wird beim Start gerechnet, es werden keine Bilder geladen.
+   Die Muster der Materialien stehen in muster.js.
    Ein einziger Shader für die ganze Welt: Jede Ecke trägt im Attribut mt eine Nummer aus ART, die Werte dazu stehen in TAB.
    So bleiben viele Materialien in einem Zeichenaufruf und es braucht keine Verzweigung pro Bildpunkt. */
+import{musterTextur,STEIL}from'./muster.js?v=1';
 export const ART={matt:0,lack:1,metall:2,holz:3,stoff:4,gummi:5,fell:6,fels:7,laub:8,haut:9,asphalt:10,sand:11,eis:12,nass:13,gras:14,schnee:15,putz:16,glas:17,bande:18,berg:19};
-//  Muster: Korn, Maserung, Flecken, Kratzer | Massstab pro Meter, Stärke, Relief, Wind oder Pfützen | Glanz, Schärfe, Spiegelung, Metall (negativ = weicher Schimmer am Rand)
+//  Körnung im Grossen, Fugen, frei | Massstab pro Meter, Stärke, Relief, Wind oder Pfützen | Glanz, Schärfe, Spiegelung, Metall (negativ = weicher Schimmer am Rand)
 const TAB=[
- [.4,0,.6,0, .35,.16,.01,0, .12,20,.03,0],
- [.1,0,.25,.65, .55,.2,.0,0, 1.1,150,.5,0],
- [.15,.5,0,.35, 1.1,.3,.004,0, 1.2,70,.75,1],
- [.1,.75,.15,0, .42,.62,.02,0, .16,24,.05,0],
- [.9,0,.1,0, 2.6,.32,.005,0, .03,8,0,-.55],
- [.7,0,.3,0, 1.3,.35,.014,0, .22,18,.05,0],
- [.6,.3,.1,0, 2.3,.24,.004,0, .05,10,0,-.7],
- [.4,0,.6,0, .16,.75,.16,0, .12,16,.02,0],
- [.35,0,.65,0, .42,.95,.12,1, .12,14,.02,-.25],
- [.35,.25,.4,0, .7,.22,.006,0, .5,46,.12,-.2],
- [.75,0,.25,0, .33,.5,.013,.55, .13,20,.03,0],
- [.55,0,.45,0, .3,.5,.016,.12, .05,10,.01,0],
- [.1,0,.5,.4, .2,.34,.005,0, .5,90,.5,0],
- [.7,0,.3,0, .33,.5,.008,1, .16,40,.24,0],
- [.55,0,.45,0, .23,.62,.05,0, .05,10,0,-.12],
- [.5,0,.5,0, .16,.13,.05,0, .35,40,.08,-.1],
- [.5,0,.5,0, .3,.28,.02,0, .08,12,.01,0],
- [0,0,0,0, 1,0,0,0, 1.8,220,.6,0],
- [.2,0,.45,.35, .3,.34,.004,0, .7,80,.28,0],
- [.15,0,.85,0, .006,.55,0,0, .05,10,0,0]];
+ [.5,0,0, .35,.5,.006,0, .12,20,.03,0],
+ [.15,0,0, .55,.12,.0004,0, 1.2,160,.52,0],
+ [.2,0,0, .8,.4,.001,0, 1.2,70,.75,1],
+ [.35,0,0, .42,1.0,.014,0, .2,28,.06,0],
+ [.1,0,0, 1.6,.62,.0075,0, .03,8,0,-.55],
+ [.2,0,0, 1.0,.5,.004,0, .24,20,.06,0],
+ [.15,0,0, .95,.8,.011,0, .06,12,0,-.75],
+ [.6,0,0, .15,1.25,.42,0, .14,18,.03,0],
+ [.4,0,0, .34,1.25,.07,1, .16,16,.03,-.25],
+ [.15,0,0, .7,.34,.0025,0, .5,46,.12,-.2],
+ [.8,0,0, .3,.85,.008,.55, .14,22,.04,0],
+ [.6,0,0, .22,.95,.05,.12, .06,10,.01,0],
+ [.4,0,0, .16,.75,.02,0, .6,100,.5,0],
+ [.6,0,0, .3,.75,.006,1, .18,40,.26,0],
+ [.75,0,0, .2,1.15,.06,0, .06,12,0,-.16],
+ [.45,0,0, .11,.42,.16,0, .35,40,.08,-.1],
+ [.5,0,0, .27,.6,.02,0, .08,12,.01,0],
+ [0,0,0, 1,0,0,0, 1.8,220,.6,0],
+ [.45,1,0, .3,.62,.004,0, .7,80,.26,0],
+ [.3,0,0, .011,1.1,6,0, .05,10,0,0]].map((t,i)=>[1/1,...t].map((x,k)=>k?x:STEIL[i]));
 
-export function Stoffe(THREE,ren){
- /* ---------- Muster: 256 mal 256, vier Kanäle, kachelbar ---------- */
- const N=256,D=new Uint8Array(N*N*4);{let s=90210;const z=()=>(s=s*16807%2147483647)/2147483647;
+/* fein: Bildpunkte pro Muster, 1024 am PC, 512 auf dem Handy und im geteilten Bild */
+export function Stoffe(THREE,ren,fein=1024){
+ /* ---------- Grobes Rauschen für Himmel, Wasser und Flecken: vier Kanäle, kachelbar ---------- */
+ const N=512,D=new Uint8Array(N*N*4);{let s=90210;const z=()=>(s=s*16807%2147483647)/2147483647;
   const gitter=(gx,gy)=>{const a=new Float32Array(gx*gy).map(z);return(x,y)=>{const u=x/N*gx,v=y/N*gy,i=Math.floor(u),j=Math.floor(v),f=u-i,g=v-j,a0=f*f*(3-2*f),b0=g*g*(3-2*g),A=(p,q)=>a[(q%gy)*gx+p%gx];return(A(i,j)*(1-a0)+A(i+1,j)*a0)*(1-b0)+(A(i,j+1)*(1-a0)+A(i+1,j+1)*a0)*b0}};
   const mix=l=>{const f=l.map(([x,y,g])=>[gitter(x,y),g]),o=new Float32Array(N*N);let a=9,b=-9;for(let y=0;y<N;y++)for(let x=0;x<N;x++){let v=0;for(const[q,g]of f)v+=q(x,y)*g;o[y*N+x]=v;a=Math.min(a,v);b=Math.max(b,v)}return o.map(v=>(v-a)/(b-a))};
   const korn=mix([[128,128,1],[64,64,.8],[256,256,.7]]),holz=mix([[64,2,1],[128,4,.6],[20,3,.9],[8,2,.6]]),fleck=mix([[4,4,1],[8,8,.7],[16,16,.5],[32,32,.35],[64,64,.25]]);
@@ -36,7 +39,7 @@ export function Stoffe(THREE,ren){
  const tex=new THREE.DataTexture(D,N,N,THREE.RGBAFormat);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.magFilter=THREE.LinearFilter;tex.minFilter=THREE.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.anisotropy=Math.min(4,ren.capabilities.getMaxAnisotropy());tex.needsUpdate=true;
 
  /* ---------- Gemeinsame Werte ---------- */
- const C=c=>new THREE.Color(c),U={uM:{value:tex},uT:{value:0},uFein:{value:1},uNass:{value:0},uOben:{value:C('#3f9ede')},uRand:{value:C('#d9f1f5')},uBoden:{value:C('#79b63f')},uSonne:{value:C('#fff2d4')},uStadt:{value:0},
+ const C=c=>new THREE.Color(c),U={uM:{value:tex},uA:{value:musterTextur(THREE,ren,fein)},uT:{value:0},uFein:{value:1},uNass:{value:0},uOben:{value:C('#3f9ede')},uRand:{value:C('#d9f1f5')},uBoden:{value:C('#79b63f')},uSonne:{value:C('#fff2d4')},uStadt:{value:0},
   uTab:{value:[0,1,2].flatMap(k=>TAB.map(t=>new THREE.Vector4(...t.slice(k*4,k*4+4))))},uLP:{value:[new THREE.Vector4(0,0,0,0),new THREE.Vector4(0,0,0,0)]},uLC:{value:[C(0),C(0)]}};
  const UMG=`uniform vec3 uOben,uRand,uBoden,uSonne;uniform float uStadt;
 vec3 umgebung(vec3 r){vec3 c=mix(uRand,uOben,smoothstep(.02,.7,r.y));c+=uSonne*.35*smoothstep(.3,.42,r.y)*smoothstep(.62,.5,r.y);c=mix(uBoden*.45,c,smoothstep(-.12,.06,r.y));
@@ -44,29 +47,42 @@ vec3 umgebung(vec3 r){vec3 c=mix(uRand,uOben,smoothstep(.02,.7,r.y));c+=uSonne*.
 
  /* ---------- Der Shader ---------- */
  const umbau=(sh,art)=>{Object.assign(sh.uniforms,U);const L=TAB.length,W=art==='wasser',S=art==='strasse';
-  sh.vertexShader=`attribute float mt;${S?'attribute vec3 rp;varying vec3 vR;':''}uniform float uT;uniform vec4 uTab[${L*3}];varying vec3 vO,vOn;varying vec4 vA,vB,vC;\n`+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
- int mi=int(mt+.5);vA=uTab[mi];vB=uTab[mi+${L}];vC=uTab[mi+${L*2}];vO=position;vOn=normal;${S?'vR=rp;':''}
+  sh.vertexShader=`attribute float mt;flat varying int vI;${S?'attribute vec3 rp;varying vec3 vR;':''}uniform float uT;uniform vec4 uTab[${L*3}];varying vec3 vO,vOn;varying vec4 vA,vB,vC;\n`+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ int mi=int(mt+.5);vI=mi;vA=uTab[mi];vB=uTab[mi+${L}];vC=uTab[mi+${L*2}];vO=position;vOn=normal;${S?'vR=rp;':''}
  ${S||W?'':`if(mi==${ART.laub}){float ph=0.;
  #ifdef USE_INSTANCING
   ph=instanceMatrix[3].x*.4+instanceMatrix[3].z*.3;
  #endif
   float w=max(0.,position.y)*.022;transformed.x+=(sin(uT*1.7+ph+position.y*.4)+.4*sin(uT*5.1+ph*2.+position.x*2.))*w;transformed.z+=cos(uT*1.3+ph)*w*.7;}`}`);
-  sh.fragmentShader=`uniform sampler2D uM;uniform float uT,uFein,uNass;uniform vec4 uLP[2];uniform vec3 uLC[2];varying vec3 vO,vOn;varying vec4 vA,vB,vC;${S?'varying vec3 vR;':''}float relief,nass,muster,naht=1.;\n${UMG}\n`+sh.fragmentShader
+  sh.fragmentShader=`precision highp sampler2DArray;uniform sampler2DArray uA;flat varying int vI;uniform sampler2D uM;uniform float uT,uFein,uNass;uniform vec4 uLP[2];uniform vec3 uLC[2];varying vec3 vO,vOn;varying vec4 vA,vB,vC;${S?'varying vec3 vR;':''}float nass,muster;vec2 dh;\n${UMG}\n`+sh.fragmentShader
   .replace('#include <color_fragment>',`#include <color_fragment>
- relief=0.;nass=0.;muster=.5;
- ${W?'':S?`{vec2 q=vR.xy*vB.x;vec4 t=texture2D(uM,q);muster=dot(t,vA);vec4 g=texture2D(uM,vR.xy*vec2(.021,.013)+.37);
-  float l=abs(vR.x)/max(1.,vR.z),fahr=smoothstep(.34,.0,abs(l-.36));
-  diffuseColor.rgb*=1.+(muster-.5)*vB.y*1.5;diffuseColor.rgb*=1.+(g.b-.5)*.42*step(.01,vB.y);diffuseColor.rgb*=1.-fahr*.13*vB.w;
-  float riss=smoothstep(.035,.0,abs(g.b-.52))*smoothstep(.55,.8,t.b)*vB.w;diffuseColor.rgb*=1.-riss*.35;
-  nass=smoothstep(.60,.70,g.b+uNass*.28-.06*t.r)*min(1.,uNass*3.)*vB.w;diffuseColor.rgb*=1.-nass*.42;relief=(muster-.7*riss)*vB.z*(1.-nass);}`
- :`{vec3 n=abs(vOn),p=vO*vB.x,dx=dFdx(p),dy=dFdy(p);vec4 t=n.y>n.x&&n.y>n.z?textureGrad(uM,p.xz,dx.xz,dy.xz):n.x>n.z?textureGrad(uM,p.zy,dx.zy,dy.zy):textureGrad(uM,p.xy,dx.xy,dy.xy);
-  muster=dot(t,vA);diffuseColor.rgb*=1.+(muster-.5)*vB.y*1.7;float h1=max(n.x,max(n.y,n.z)),h2=n.x+n.y+n.z-h1-min(n.x,min(n.y,n.z));naht=smoothstep(.0,.14,h1-h2);relief=muster*vB.z;}`}`)
+ nass=0.;muster=.5;dh=vec2(0.);
+ ${W?'':S?`{vec2 q=vR.xy*vB.x,dx=dFdx(q),dy=dFdy(q);vec4 t=textureGrad(uA,vec3(q,float(vI)),dx,dy);muster=t.b;vec4 g=texture2D(uM,vR.xy*vec2(.021,.013)+.37),g2=texture2D(uM,vR.xy*vec2(.11,.07));float weit=length(vViewPosition);
+  float l=abs(vR.x)/max(1.,vR.z),fahr=smoothstep(.34,.0,abs(l-.36)),belag=step(.3,vB.w);
+  // Aufgemalte Linien sind heller als der Belag und in den Vertiefungen abgerieben
+  float farbe=belag*smoothstep(.42,.62,min(diffuseColor.r,min(diffuseColor.g,diffuseColor.b)))*step(l,.93);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.11,.11,.12),farbe*smoothstep(.40,.27,t.a*.7+g2.b*.55-.1)*.7);
+  diffuseColor.rgb*=1.+(muster-.5)*vB.y*1.7*(1.-farbe*.5);diffuseColor.rgb*=1.+((g.b-.5)*.5+(g2.b-.5)*.22)*vA.y*step(.01,vB.y);diffuseColor.rgb*=1.-fahr*.14*vB.w;
+  float riss=smoothstep(.03,.0,abs(g.b-.52+(t.a-.5)*.03))*smoothstep(.5,.72,g2.r*.5+g2.b*.5)*vB.w;diffuseColor.rgb*=1.-riss*.45;
+  // Fugen: Randsteine und Platten, ein Meter lang am Rand, vier in der Bahn
+  float rand=step(vR.z-1.02,abs(vR.x)),ft=rand>.5?1.:4.,fy=abs(fract(vR.y/ft+.5)-.5)*ft,fw=max(fwidth(vR.y),.004),fuge=vA.z*smoothstep(.035+fw,.012,fy)*smoothstep(.5,.1,fw);diffuseColor.rgb*=1.-fuge*.55;
+  // Gummiabrieb auf den Randsteinen
+  diffuseColor.rgb*=1.-vA.z*rand*smoothstep(.5,.85,g2.r*.6+g2.b*.5)*.3;
+  nass=smoothstep(.60,.70,g.b+uNass*.28+(.45-t.a)*.09)*min(1.,uNass*3.)*vB.w;diffuseColor.rgb*=1.-nass*.42;vec2 gr=(t.rg-.5)*2.*vA.x;dh=vec2(dot(gr,dx),dot(gr,dy))*vB.z*(1.-nass);}`
+ :`if(vB.y>0.){vec3 n=abs(vOn),p=vO*vB.x,dx=dFdx(p),dy=dFdy(p);float L=float(vI),K=vA.x;
+  // Von der Seite projiziert, an den Übergängen zwei Richtungen gemischt
+  n/=max(n.x,max(n.y,n.z));vec3 w=clamp((n-.72)*3.6,0.,1.);if(uFein<.5)w=step(vec3(.9999),n);w/=w.x+w.y+w.z;vec4 t=vec4(0.);
+  if(w.y>.01){vec4 a=textureGrad(uA,vec3(p.xz,L),dx.xz,dy.xz);vec2 g=a.rg*2.-1.;t+=a*w.y;dh+=vec2(dot(g,dx.xz),dot(g,dy.xz))*w.y;}
+  if(w.x>.01){vec4 a=textureGrad(uA,vec3(p.zy,L),dx.zy,dy.zy);vec2 g=a.rg*2.-1.;t+=a*w.x;dh+=vec2(dot(g,dx.zy),dot(g,dy.zy))*w.x;}
+  if(w.z>.01){vec4 a=textureGrad(uA,vec3(p.xy,L),dx.xy,dy.xy);vec2 g=a.rg*2.-1.;t+=a*w.z;dh+=vec2(dot(g,dx.xy),dot(g,dy.xy))*w.z;}
+  dh*=K*vB.z;muster=t.b;diffuseColor.rgb*=1.+(muster-.5)*vB.y*1.7;
+  // Grosse Flecken, damit sich das Muster nicht sichtbar wiederholt
+  if(uFein>.5&&vA.y>.3){vec2 q=(n.y>.7?p.xz:n.x>.7?p.zy:p.xy);float f=texture2D(uM,q*.13+.21).b;diffuseColor.rgb*=1.+(f-.5)*vA.y*.75;}}`}`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  float weit=length(vViewPosition);
  ${W?`{float f=1./(1.+weit*.012);vec2 q=vO.xz;vec4 a=texture2D(uM,q*.035+uT*vec2(.011,.017)),b=texture2D(uM,q*.081-uT*vec2(.021,.012)),c=texture2D(uM,q*.24+uT*vec2(.03,-.04));
   vec3 wn=normalize(vec3((a.b-.5)*.5+(b.b-.5)*.42+(c.b-.5)*.22*f,1.6,(a.r-.5)*.1+(b.g-.5)*.2+(a.b*b.b-.25)*.9));normal=normalize((viewMatrix*vec4(wn,0.)).xyz);
   muster=a.b*b.b;diffuseColor.rgb*=.72+muster*1.1;float schaum=smoothstep(.40,.47,muster+c.b*.09)*smoothstep(.62,.45,muster);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.86,.97,1.),schaum*.4*f);}`
- :`if(uFein>.5&&weit<70.&&vB.z>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;vec3 gr=sign(det)*(dFdx(relief)*r1+dFdy(relief)*r2)*smoothstep(70.,20.,weit)*naht;normal=normalize(abs(det)*normal-gr);}`}`)
+ :`if(uFein>.5&&weit<90.&&vB.z>0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float det=dot(sx,r1)*faceDirection;vec3 gr=sign(det)*(dh.x*r1+dh.y*r2)*smoothstep(90.,30.,weit);normal=normalize(abs(det)*normal-gr);}`}`)
   .replace('#include <lights_phong_fragment>',`#include <lights_phong_fragment>
  float glanz=mix(1.,.45+muster*1.1,.7);material.specularShininess=mix(vC.y,180.,nass);material.specularColor=mix(vec3(vC.x*glanz*.35),diffuseColor.rgb*vC.x,clamp(vC.w,0.,1.));material.specularColor=mix(material.specularColor,vec3(.35-.27*uStadt),nass);`)
   .replace('#include <opaque_fragment>',`{vec3 sicht=normalize(vViewPosition),nw=inverseTransformDirection(normal,viewMatrix),rw=inverseTransformDirection(reflect(-sicht,normal),viewMatrix);float fr=pow(1.-clamp(dot(sicht,normal),0.,1.),${W?'4.':'3.'});

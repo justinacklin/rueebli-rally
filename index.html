@@ -128,7 +128,7 @@
 <script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=6"></script><script src="lieder/liste.js?v=7"></script><script src="sfx/liste.js?v=1"></script><script src="klang.js?v=10"></script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
-import{Stoffe,ART}from'./stoffe.js?v=2';
+import{Stoffe,ART}from'./stoffe.js?v=3';
 import{Haus}from'./haus.js?v=1';
 import{Kit}from'./welten/kit.js?v=3';
 import Vorspann,{FLUG,STEH,VORLAUF}from'./vorspann.js?v=1';
@@ -469,7 +469,7 @@ function botInput(k,tr,dt,time){
 /* ================= GRAFIK ================= */
 const ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
-const OB=Stoffe(THREE,ren),{stoff}=OB; // Oberflächen, Himmel und Leuchten: stoffe.js
+const OB=Stoffe(THREE,ren,S2||matchMedia('(pointer:coarse)').matches||ren.capabilities.maxTextureSize<8192?512:1024),{stoff}=OB; // Oberflächen, Himmel und Leuchten: stoffe.js
 const cam=new THREE.PerspectiveCamera(68,1,.1,1400);
 let pxr=Math.min(devicePixelRatio||1,1.75);
 /* Qualität: 0 alles, 1 ohne Leuchten, 2 und 3 weniger Bildpunkte und kleinere Schatten, 4 ohne Schatten und Relief. Ruckelt es, geht es automatisch eine Stufe tiefer */
@@ -1733,7 +1733,7 @@ function lichter(){const k=race.focus||race.me||race.karts[0],l=k.drift&&!k.air?
  OB.licht(0,tmpC.copy(k.pos).addScaledVector(k.fwd,-1.7).addScaledVector(k.up,.7),cam,b?8:6,b?LC[k.bl||2]:LC[l],b?1.5+Math.random()*.4:l?1+Math.random()*.6:0);
  OB.licht(1,tmpC.copy(k.pos).addScaledVector(k.fwd,8.5).addScaledVector(k.up,1.6),cam,11,'#ffeec2',race.w.th.night?.75:race.w.th.schein||0)}
 setInterval(()=>{if(document.hidden&&race?.mode==='net'&&net.role){const n=performance.now(),dt=clamp((n-last)/1000,.001,1.2);last=n;advance(dt);award()}},50);
-window.__rr={_schau(art){const F=i=>CHARS[(i*3+1)%CHARS.length],K=T=>Object.keys(T),L=art==='wagen'?K(WAGEN).flatMap((fz,i)=>[{...F(i),fz},{...F(i),fz,hinten:1}]):art==='rad'?K(RAEDER).flatMap((rd,i)=>['kiste','kaefer','toeffli'].map(fz=>({...F(i),rd,fz}))):art==='gleiter'?K(GLEITER).flatMap((gl,i)=>[{...F(i),gl},{...F(i),gl,hinten:1}]):CHARS,n=art==='figur'?5:6,z=Math.ceil(L.length/n),w=VW()/n,h=VH()/z,p=pvM,gl=art==='gleiter';pvS.remove(p.root);ren.setScissorTest(true);
+window.__rr={_schau(art){const F=i=>CHARS[(i*3+1)%CHARS.length],K=T=>Object.keys(T),L=art==='wagen'?K(WAGEN).flatMap((fz,i)=>[{...F(i),fz},{...F(i),fz,hinten:1}]):art==='rad'?K(RAEDER).flatMap((rd,i)=>['kiste','kaefer','toeffli'].map(fz=>({...F(i),rd,fz}))):art==='gleiter'?K(GLEITER).flatMap((gl,i)=>[{...F(i),gl},{...F(i),gl,hinten:1}]):CHARS,n=art==='figur'?5:6,z=Math.ceil(L.length/n),w=VW()/n,h=VH()/z,gl=art==='gleiter';pvBau();if(pvM)pvS.remove(pvM.root);ren.setScissorTest(true);
  L.forEach((c,i)=>{const m=kartModel(c);m.gl.visible=gl;m.ge.bz=2;mimik(m.ge,i%2?'froh':'',0,.2);pvS.add(m.root);m.root.rotation.y=c.hinten?2.6:.55;cam.up.set(0,1,0);cam.fov=26;cam.aspect=w/h;gl?cam.position.set(0,3,11):art==='figur'?cam.position.set(0,1.9,4.2):cam.position.set(0,2.2,7.2);cam.lookAt(0,gl?1.7:art==='figur'?1.45:.85,0);cam.updateProjectionMatrix();const X=i%n*w,Y=VH()-(Math.floor(i/n)+1)*h;ren.setViewport(X,Y,w,h);ren.setScissor(X,Y,w,h);ren.render(pvS,cam);pvS.remove(m.root)});ren.setScissorTest(false);return ren.domElement.toDataURL('image/jpeg',.85)},_stufe:setStufe,_frame:frame,_mimik(m,z){mimik(m.ge,z,0,.05);m.ge.bz=1;wehen(m.sl,2,18,0)},PAD,recv,FO,gameEvent,cleanTrack,lobby,pollPad,snd,musik,openSet,get cur(){return cur},get race(){return race},get sofa(){return sofa},net,THREE,cam,simulate,raceT,begin,laden,imFlug,FLUG,VORLAUF,soloStart,TRACKS,Track,cleanTrack,Kart,botInput,draw,show,cupwahl,openGang,openChars,openWagen,cupWeiter,siegerehrung,get gp(){return gp},set gp(v){gp=v},CHARS,WAGEN,RAEDER,GLEITER,CUPS,bots,werte,get walzen(){return walzen},get ed(){return ed},get P(){return P},frameOnce:draw,stop(){manual=true},inp,keys,ren};
 /* Splitscreen, siehe sofa.js. Die Hauptseite führt, die Rahmen melden sich bei ihr */
 if(S2){document.body.classList.add('halb');touch.on=false;document.body.classList.remove('touch');show(null);net.role='sofa';net.id='p'+NB;net.off=(performance.timeOrigin-parent.performance.timeOrigin)/1000;
