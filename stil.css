@@ -172,7 +172,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:20px;background:var(--crem
 /* ---------- Strecken Editor ---------- */
 #ed{background:#2c7a4b;padding:0;overflow:hidden}#ed canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 #ed .bar{position:absolute;left:calc(10px + var(--sl));right:calc(10px + var(--sr));top:calc(10px + var(--st));display:flex;gap:7px;flex-wrap:wrap;pointer-events:none}#ed .bar *{pointer-events:auto}
-#ed .bar button,#ed .bar select,#ed .bar input{min-height:40px;font-size:14px;padding:3px 11px;width:auto;box-shadow:0 5px 13px var(--sch)}#ed .bar button.on{background:var(--kraut)}#ed .bar .p{font-size:14px}#ed .bar select,#ed .bar input{max-width:150px;box-shadow:none}
+#ed .bar button,#ed .bar select,#ed .bar input{min-height:40px;font-size:14px;padding:3px 11px;width:auto;box-shadow:0 5px 13px var(--sch)}#ed .bar button:disabled{opacity:1;color:#8b939e}#ed #el{max-width:170px}#ed .bar button.on{background:var(--kraut)}#ed .bar .p{font-size:14px}#ed .bar select,#ed .bar input{max-width:150px;box-shadow:none}
 #ed .side{position:absolute;left:calc(10px + var(--sl));bottom:calc(14px + var(--sb));width:min(300px,calc(100% - 20px));gap:4px;font-size:14px}#ed .side label{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px}#ed .side .hak{grid-template-columns:auto 1fr}#pd{width:100%;min-height:36px;margin-top:4px}
 
 /* ---------- Handy quer: alles muss ohne Scrollen auf 340 Pixel Höhe passen ---------- */

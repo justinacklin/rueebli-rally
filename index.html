@@ -92,10 +92,10 @@
 <div class="scr" id="sieger" hidden><div class="tafel"><div class="kopf"><i id="sgZ"></i><h2 id="sgT"></h2></div><div class="note" id="sgN"></div><div id="sgL"></div><div class="reihe"><button id="sgM">Menü</button><button class="p" id="sgW">Nächster Cup</button></div></div></div>
 
 <div class="scr" id="ed" hidden><canvas id="ec"></canvas>
- <div class="bar"><button data-back>Zurück</button><input type="text" id="en" maxlength="22" aria-label="Streckenname"><select id="et" aria-label="Landschaft"></select>
+ <div class="bar"><button data-back>Zurück</button><select id="el" aria-label="Eigene Strecken"></select><input type="text" id="en" maxlength="22" aria-label="Streckenname"><select id="et" aria-label="Landschaft"></select>
  <button data-m="p" class="on">Punkte</button><button data-m="b">Turbo</button><button data-m="j">Schanze</button><button data-m="g">Loch</button><button data-m="f">Gleiter</button><button data-m="i">Kisten</button><button data-m="c">Räppler</button><button data-m="x">Löschen</button>
- <button id="es">Speichern</button><button id="ex">Code</button><button class="p" id="etest">Probefahren</button></div>
- <div class="side tafel"><div class="note" id="eh"></div><div id="ep"><label>Höhe<input type="range" id="py" min="0" max="45"></label><label>Breite<input type="range" id="pw" min="6" max="15" step=".5"></label><label>Neigung<input type="range" id="pr" min="-60" max="60" step="5"></label><label class="hak"><input type="checkbox" id="pf"> Rand offen, man kann runterfallen</label><button class="wahl" id="pd">Punkt löschen</button></div></div>
+ <button id="eu" disabled>Rückgängig</button><button id="es">Speichern</button><button id="ex">Code</button><button class="p" id="etest">Probefahren</button></div>
+ <div class="side tafel"><div class="note" id="eh"></div><div id="ep"><label>Höhe<input type="range" id="py" min="0" max="45"></label><label>Breite<input type="range" id="pw" min="6" max="15" step=".5"></label><label>Neigung<input type="range" id="pr" min="-60" max="60" step="5"></label><label class="hak"><input type="checkbox" id="pf"> Rand offen, man kann runterfallen</label><button class="wahl" id="pd">Punkt löschen</button></div><button class="wahl" id="edel" hidden>Ganze Strecke löschen</button></div>
 </div>
 <div class="scr" id="ecode" hidden><div class="tafel"><h2>Streckencode</h2><div class="note">Kopiere den Code für Freunde oder füge einen fremden Code ein.</div><textarea id="et2" rows="4"></textarea><div class="reihe"><button id="ecc">Kopieren</button><button id="eci">Code laden</button><button id="ecb">Schliessen</button></div><div class="note" id="ecs"></div></div></div>
 
@@ -1654,11 +1654,23 @@ tabs('sTabs',()=>{wart=null;drawKeys()});
 function copy(s,b){const t=b.textContent,done=m=>{b.textContent=m;setTimeout(()=>b.textContent=t,1600)};navigator.clipboard?.writeText(s).then(()=>done('Kopiert'),()=>done('Ging nicht'))}
 
 /* --- Strecken Editor --- */
-const E={d:null,m:'p',sel:0,z:1,ox:0,oy:0,tr:null,un:0};const ec=$('ec'),ex=ec.getContext('2d');
-function openEd(d){if(d||!E.d)E.d=JSON.parse(JSON.stringify(d||myTracks()[0]||{id:'t'+Date.now(),name:'Meine Strecke',theme:'land',pts:[[0,2,70,10,0,0],[0,2,-60,10,0,0],[60,6,-130,10,15,0],[140,8,-80,10,15,0],[110,5,0,9,-10,0],[180,3,60,10,15,0],[130,2,140,10,15,0],[40,2,140,10,12,0]],obj:[['i',.1,0],['b',.3,0],['c',.5,2],['j',.92,0]]}));show('ed');$('en').value=E.d.name;$('et').value=E.d.theme;E.sel=0;edFit();edUp()}
-function edFit(){let a=1e9,b=-1e9,c=1e9,e=-1e9;for(const p of E.d.pts){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[2]);e=Math.max(e,p[2])}E.z=Math.min(innerWidth/(b-a+90),innerHeight/(e-c+90));E.ox=innerWidth/2-(a+b)/2*E.z;E.oy=innerHeight/2-(c+e)/2*E.z}
+const E={d:null,m:'p',sel:0,z:1,ox:0,oy:0,tr:null,un:[]};const ec=$('ec'),ex=ec.getContext('2d');
+const neuT=()=>({id:'t'+Date.now(),name:'Meine Strecke',theme:'land',pts:[[0,2,70,10,0,0],[0,2,-60,10,0,0],[60,6,-130,10,15,0],[140,8,-80,10,15,0],[110,5,0,9,-10,0],[180,3,60,10,15,0],[130,2,140,10,15,0],[40,2,140,10,12,0]],obj:[['i',.1,0],['b',.3,0],['c',.5,2],['j',.92,0]]});
+// Auswahl der eigenen Strecken. Wer wechselt, verliert nichts: Geändertes wird vorher gesichert
+function edListe(){const a=myTracks(),da=a.some(t=>t.id===E.d.id),L=da?a:[...a,E.d];$('el').replaceChildren(...L.map(t=>new Option(t.id===E.d.id?E.d.name:t.name,t.id)),new Option('+ Neue Strecke','+'));$('el').value=E.d.id;$('edel').hidden=!da;$('edel').textContent='Ganze Strecke löschen';E.weg=0}
+const edStand=()=>JSON.stringify([E.d.pts,E.d.obj]),edNeu=()=>edStand()+E.d.name+E.d.theme;
+// Rückgängig: ein Schritt ist eine ganze Bewegung, nicht jedes Bild davon
+function edMerk(){clearTimeout(E.mt);const j=edStand();if(j!==E.alt){E.un.push(E.alt);if(E.un.length>60)E.un.shift();E.alt=j}$('eu').disabled=!E.un.length}
+function edZurueck(){edMerk();if(!E.un.length)return;E.alt=E.un.pop();[E.d.pts,E.d.obj]=JSON.parse(E.alt);E.sel=Math.min(E.sel,E.d.pts.length-1);edUp();edMerk()}
+$('eu').onclick=edZurueck;addEventListener('keydown',e=>{if(cur==='ed'&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&document.activeElement!==$('en')){e.preventDefault();edZurueck()}});
+$('el').onchange=()=>{const v=$('el').value;if(edNeu()!==E.da)saveT();const n=myTracks().length+1;openEd(v==='+'?{...neuT(),name:n>1?'Meine Strecke '+n:'Meine Strecke'}:myTracks().find(t=>t.id===v))};
+$('edel').onclick=()=>{if(!E.weg){E.weg=1;$('edel').textContent='Wirklich löschen? Nochmals tippen';return}store.set('tracks',myTracks().filter(t=>t.id!==E.d.id));selT=0;E.d=null;openEd()};
+function openEd(d){if(d||!E.d){E.d=JSON.parse(JSON.stringify(d||myTracks()[0]||neuT()));E.un=[];E.alt=edStand();E.da=edNeu();$('eu').disabled=true}show('ed');edListe();$('en').value=E.d.name;$('et').value=E.d.theme;E.sel=0;edUp();edFit();edDraw()}
+function edFit(){let a=1e9,b=-1e9,c=1e9,e=-1e9;for(const p of E.d.pts){a=Math.min(a,p[0]);b=Math.max(b,p[0]);c=Math.min(c,p[2]);e=Math.max(e,p[2])}// nur der freie Platz zählt: unter der Leiste, neben oder über der Tafel
+ const l=$('ed').querySelector('.bar').getBoundingClientRect(),q=$('ed').querySelector('.side').getBoundingClientRect(),hoch=innerHeight>innerWidth,x0=hoch?0:q.right,y0=l.bottom,W=innerWidth-x0,H=(hoch?q.top:innerHeight)-y0;
+ E.z=Math.min(W/(b-a+50),H/(e-c+50));E.ox=x0+W/2-(a+b)/2*E.z;E.oy=y0+H/2-(c+e)/2*E.z}
 const wx=x=>x*E.z+E.ox,wy=z=>z*E.z+E.oy;
-function edUp(){try{E.tr=new Track(cleanTrack(E.d))}catch{E.tr=null}const p=E.d.pts[E.sel];$('ep').hidden=E.m!=='p'||!p;if(p){$('py').value=p[1];$('pw').value=p[3];$('pr').value=p[4];$('pf').checked=!!p[5];for(const i of['py','pw','pr'])fill($(i))}edDraw()}
+function edUp(){try{E.tr=new Track(cleanTrack(E.d))}catch{E.tr=null}const p=E.d.pts[E.sel];$('ep').hidden=E.m!=='p'||!p;if(p){$('py').value=p[1];$('pw').value=p[3];$('pr').value=p[4];$('pf').checked=!!p[5];for(const i of['py','pw','pr'])fill($(i))}clearTimeout(E.mt);if(!ptr.size)E.mt=setTimeout(edMerk,350);edDraw()}
 function edDraw(){if(cur!=='ed')return;const d=Math.min(2,devicePixelRatio||1);ec.width=innerWidth*d;ec.height=innerHeight*d;ex.setTransform(d,0,0,d,0,0);ex.clearRect(0,0,innerWidth,innerHeight);ex.strokeStyle='#ffffff22';for(let g=-1000;g<=1000;g+=50){ex.beginPath();ex.moveTo(wx(g),0);ex.lineTo(wx(g),innerHeight);ex.moveTo(0,wy(g));ex.lineTo(innerWidth,wy(g));ex.stroke()}
  const t=E.tr;let bad=0;if(t){ex.lineCap='round';for(const pass of[0,1])for(let i=0;i<t.n;i++){const a=t.C[i],b=t.C[(i+1)%t.n],tight=Math.abs(t.K[i])>1/17;if(tight&&pass)bad++;ex.strokeStyle=t.gap[i]?'#00000055':pass?(tight?'#ff3b30':`hsl(222 9% ${38+a.y*.9}%)`):'#fff8e6';ex.lineWidth=(t.W[i]*2+(pass?0:3))*E.z;ex.beginPath();ex.moveTo(wx(a.x),wy(a.z));ex.lineTo(wx(b.x),wy(b.z));ex.stroke()}
   for(const o of E.d.obj){const f=t.frame(o[1]*t.n,F),c={b:'#5dffcf',j:'#ff7417',g:'#ff3b30',f:'#7df0ff',i:'#ffd23d',c:'#ffc62e'}[o[0]],x=wx(f.c.x+f.B.x*o[2]),y=wy(f.c.z+f.B.z*o[2]);ex.fillStyle=c;ex.strokeStyle='#16281d';ex.lineWidth=2;ex.beginPath();ex.arc(x,y,9,0,7);ex.fill();ex.stroke();ex.fillStyle='#16281d';ex.font='800 12px Barlow,sans-serif';ex.textAlign='center';ex.fillText({b:'T',j:'S',g:'L',f:'F',i:'K',c:'R'}[o[0]],x,y+4)}
@@ -1672,12 +1684,12 @@ ec.onpointerdown=e=>{ec.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.cl
  else{if(E.m==='x'){let b=20,h=-1;D.obj.forEach((o,i)=>{const f=E.tr.frame(o[1]*E.tr.n,F),d=Math.hypot(wx(f.c.x+f.B.x*o[2])-x,wy(f.c.z+f.B.z*o[2])-y);if(d<b){b=d;h=i}});if(h>=0){D.obj.splice(h,1);edUp()}else drag={pan:1};return}
   const[i,d]=E.tr.nearest(X,Z);if(d<E.tr.W[i]+3){const f=E.tr.frame(i,F),l=(X-f.c.x)*f.B.x+(Z-f.c.z)*f.B.z;D.obj.push([E.m,i/E.tr.n,'bc'.includes(E.m)?+l.toFixed(1):0]);edUp()}else drag={pan:1}}};
 ec.onpointermove=e=>{const o=ptr.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];if(ptr.size===2){const[a,b]=[...ptr.values()],d0=Math.hypot(a[0]-b[0],a[1]-b[1]);ptr.set(e.pointerId,[e.clientX,e.clientY]);const[c,g]=[...ptr.values()],d1=Math.hypot(c[0]-g[0],c[1]-g[1]);edZoom(d1/Math.max(1,d0),(c[0]+g[0])/2,(c[1]+g[1])/2);return}ptr.set(e.pointerId,[e.clientX,e.clientY]);if(drag?.pan){E.ox+=dx;E.oy+=dy;edDraw()}else if(drag){const p=E.d.pts[drag.p];p[0]=Math.round((e.clientX-E.ox)/E.z);p[2]=Math.round((e.clientY-E.oy)/E.z);edUp()}};
-ec.onpointerup=ec.onpointercancel=e=>{ptr.delete(e.pointerId);drag=null};
+ec.onpointerup=ec.onpointercancel=e=>{ptr.delete(e.pointerId);drag=null;if(!ptr.size)edMerk()};
 const edZoom=(f,x,y)=>{const z=clamp(E.z*f,.15,8);E.ox=x-(x-E.ox)*z/E.z;E.oy=y-(y-E.oy)*z/E.z;E.z=z;edDraw()};ec.addEventListener('wheel',e=>{e.preventDefault();edZoom(e.deltaY<0?1.12:.89,e.clientX,e.clientY)},{passive:false});
 document.querySelectorAll('#ed [data-m]').forEach(b=>b.onclick=()=>{E.m=b.dataset.m;document.querySelectorAll('#ed [data-m]').forEach(x=>x.classList.toggle('on',x===b));edUp()});
 for(const[i,k]of[['py',1],['pw',3],['pr',4]])$(i).oninput=()=>{E.d.pts[E.sel][k]=+$(i).value;edUp()};$('pf').onchange=()=>{E.d.pts[E.sel][5]=$('pf').checked?1:0;edUp()};$('pd').onclick=()=>{if(E.d.pts.length>4){E.d.pts.splice(E.sel,1);E.sel=0;edUp()}};
-$('en').oninput=()=>E.d.name=$('en').value;$('et').onchange=()=>E.d.theme=$('et').value;
-const saveT=()=>{const a=myTracks(),i=a.findIndex(t=>t.id===E.d.id);i<0?a.push(E.d):a[i]=E.d;store.set('tracks',a.map(cleanTrack))};
+$('en').oninput=()=>{E.d.name=$('en').value;edListe()};$('et').onchange=()=>E.d.theme=$('et').value;
+const saveT=()=>{const a=myTracks(),i=a.findIndex(t=>t.id===E.d.id);i<0?a.push(E.d):a[i]=E.d;store.set('tracks',a.map(cleanTrack));E.da=edNeu();edListe()};
 $('es').onclick=e=>{saveT();const b=e.target;b.textContent='Gesichert';setTimeout(()=>b.textContent='Speichern',1500)};$('etest').onclick=()=>{saveT();soloStart(E.d,true)};
 $('ex').onclick=()=>{show('ecode');$('ecs').textContent='';$('et2').value=btoa(unescape(encodeURIComponent(JSON.stringify(cleanTrack(E.d)))))};$('ecb').onclick=()=>openEd();$('ecc').onclick=e=>copy($('et2').value,e.target);
 $('eci').onclick=()=>{try{const t=cleanTrack(JSON.parse(decodeURIComponent(escape(atob($('et2').value.trim())))));t.id='t'+Date.now();openEd(t)}catch{$('ecs').textContent='Dieser Code ist leider ungültig.'}};
