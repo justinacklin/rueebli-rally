@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=133"></head><body>
+<link rel="stylesheet" href="stil.css?v=134"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -76,7 +76,7 @@
 
 <div class="scr" id="chars" hidden><div class="tafel">
  <div class="kopf"><button class="rund" id="cback" data-back aria-label="Zurück ohne Übernehmen"><i data-s="zurueck"></i></button><div class="reiter" id="cTabs"><button class="wahl on" data-t="c-wahl">Figur wählen</button><button class="wahl" data-t="c-bau">Selber gestalten</button></div></div>
- <div id="c-wahl" style="display:grid;gap:12px"><div id="cList" class="bilder"></div><div class="steck" id="cw"></div></div>
+ <div id="c-wahl" style="display:grid;gap:12px"><div id="cList" class="bilder"></div><div class="unten"><div class="steck" id="cw"></div><button id="cAlt"></button></div></div>
  <div id="c-bau" style="display:grid;gap:9px" hidden>
   <div class="g2"><label class="feld">Name<input type="text" id="cn" maxlength="14"></label><label class="feld">Wesen<select id="cs"></select></label><label class="feld">Kopfbedeckung<select id="ch"></select></label></div>
   <div class="farben"><label class="feld">Fell<input type="color" id="c1"></label><label class="feld">Akzent<input type="color" id="c2"></label><label class="feld">Kart<input type="color" id="k1"></label><label class="feld">Streifen<input type="color" id="k2"></label></div>
@@ -132,8 +132,8 @@
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
 import{Stoffe,ART}from'./stoffe.js?v=6';
-import{DATEN,HELDEN}from'./helden.js?v=1';
-import Figuren from'./figuren.js?v=3';
+import{DATEN,HELDEN}from'./helden.js?v=2';
+import Figuren from'./figuren.js?v=4';
 import{randDeko}from'./rand.js?v=2';
 import{Haus}from'./haus.js?v=3';
 import{Baender}from'./baender.js?v=1';
@@ -148,8 +148,8 @@ import chilbi2 from'./welten/chilbi2.js?v=6';
 import eis2 from'./welten/eis2.js?v=4';
 import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
-import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=4';
-import{Sofa,SPIELER}from'./sofa.js?v=6';import{Menue}from'./menue.js?v=4';
+import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=5';
+import{Sofa,SPIELER}from'./sofa.js?v=7';import{Menue}from'./menue.js?v=4';
 import{CUPS,PUNKTE,TEMPO,zeichen,tacho}from'./cups.js?v=3';
 import{Geist}from'./geist.js?v=1';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
@@ -1461,9 +1461,11 @@ function titelStart(ziel){const t0=performance.now();titelZu=ziel;titelWill=fals
 function titelWeiter(){if(cur!=='titel')return;snd.init();wach();titelWill=true;if($('titel').classList.contains('bereit'))show(titelZu)}
 $('titel').querySelector('button').onclick=titelWeiter;
 const myTracks=()=>store.get('tracks',[]).flatMap(t=>{try{return[cleanTrack(t)]}catch{return[]}}),allTracks=()=>[...TRACKS,...myTracks()];
-const myChars=()=>store.get('chars',[]).map(cleanChar),allChars=()=>[...CHARS,...myChars()];
+// Die neuen Figuren stehen in helden.js, alle andern sind die alten Charaktere
+const neuC=CHARS.filter(c=>DATEN[c.sp]),altC=CHARS.filter(c=>!DATEN[c.sp]),istAlt=c=>altC.some(x=>x.n===c?.n);let alteDa=false;
+const myChars=()=>store.get('chars',[]).map(cleanChar),allChars=alt=>alt?altC:[...neuC,...myChars()];
 const myChar=()=>cleanChar(store.get('me',CHARS[0]));
-function bots(n,skip){const mix=a=>a.filter(c=>!skip.includes(c.n)).sort(()=>Math.random()-.5),a=mix(CHARS),los=T=>{const k=Object.keys(T);return k[Math.floor(Math.random()*k.length)]};return Array.from({length:n},(_,i)=>{const c={...a[i%a.length],fz:los(WAGEN),rd:los(RAEDER),gl:los(GLEITER)};return{id:'b'+i,name:c.n,ch:c,bot:true}})}
+function bots(n,skip){const mix=a=>a.filter(c=>!skip.includes(c.n)).sort(()=>Math.random()-.5),a=mix(neuC),los=T=>{const k=Object.keys(T);return k[Math.floor(Math.random()*k.length)]};return Array.from({length:n},(_,i)=>{const c={...a[i%a.length],fz:los(WAGEN),rd:los(RAEDER),gl:los(GLEITER)};return{id:'b'+i,name:c.n,ch:c,bot:true}})}
 function attract(){ladeNr++;$('flug').hidden=true;document.body.classList.remove('flug');const T=attract.n?TRACKS[Math.floor(Math.random()*TRACKS.length)]:TRACKS.find(t=>t.id==='orbit');attract.n=1;startRace({track:cleanTrack(T),laps:99,cls:1,t0:clock()-1,grid:bots(12,[])},'attract');const r=race;for(let i=0;i<220;i++){simulate(1/30);r.karts.forEach(k=>k.ev.length=0)}$('hud').hidden=true;$('tc').hidden=true;layout()}
 let lastCfg=null,selT=0;
 function begin(cfg,mode){for(const k of['s','d','b','i','h'])touch[k]=k==='s'?0:false;lastCfg=cfg;paused=0;startRace(cfg,mode);show(null);$('msg').textContent='';$('sub').textContent=ROT?'Handy quer halten':cfg.watch?'Fondue TV, live':cfg.track.name;$('rank').hidden=$('item').hidden=$('item2').hidden=!race.me;$('start').hidden=true;hudItem='?';drawMapBase();snd.vor(songOf(cfg));snd.vor('pause');snd.vor('ziel')}
@@ -1570,8 +1572,8 @@ const bildKnopf=(name,ch,wagen,an,waehl)=>{const b=document.createElement('butto
 let pfad='menu';
 function openGang(p){pfad=p;$('gList').replaceChildren(...TEMPO.map((t,i)=>{const b=menue.mk({w:'t'+i,t:t.n,i:t.t,s:tacho(i),schau:()=>{if(race?.mode==='attract')race.cls=t.v},f:()=>{$('cls').value=t.v;$('cls').dispatchEvent(new Event('change'));if(sofa.an)weiter();else openChars(p)}});b.classList.toggle('on',+$('cls').value===t.v);return b}));show('gang')}
 const weiter=()=>pfad==='cup'?cupwahl(false):streckenwahl(false);
-function openChars(p){pfad=p;ed=myChar();$('cTabs').firstElementChild.onclick();$('cok').textContent=p==='menu'?'Weiter zum Fahrzeug':'Weiter';show('chars');fillChar();$('cList')._p=null;charList()}
-function charList(){const a=allChars();seiten($('cList'),a,a.length>20?18:20,a.findIndex(c=>gleich(c,ed)),c=>bildKnopf(c.n,cleanChar(c),false,gleich(c,ed),()=>{ed=cleanChar({...c,...teile(ed)});fillChar()}))}
+function openChars(p){pfad=p;ed=myChar();alteDa=istAlt(ed);$('cTabs').firstElementChild.onclick();$('cok').textContent=p==='menu'?'Weiter zum Fahrzeug':'Weiter';show('chars');fillChar();$('cList')._p=null;charList()}
+function charList(){const a=allChars(alteDa);$('cAlt').textContent=alteDa?'Neue Charaktere':'Alte Charaktere';seiten($('cList'),a,a.length>24?22:24,a.findIndex(c=>gleich(c,ed)),c=>bildKnopf(c.n,cleanChar(c),false,gleich(c,ed),()=>{ed=cleanChar({...c,...teile(ed)});fillChar()}))}
 function fillChar(){$('cn').value=ed.n;$('cs').value=ed.sp;$('ch').value=ed.hat;for(const k of['c1','c2','k1','k2'])$(k).value=ed[k];steckbrief();preview()}
 const steckbrief=()=>{if(cur==='chars')menue.text(esc(ed.n));const c=CHARS.find(x=>gleich(x,ed));$('cw').innerHTML=`<b>${esc(ed.n)}</b> ${esc(c?c.t||SPRUCH[c.n]||'':'Selber gestaltet.')}<small>Alle Figuren fahren genau gleich.</small>`};
 const TEILE=[['fz','Auto',WAGEN],['rd','Räder',RAEDER],['gl','Gleiter',GLEITER]];
@@ -1601,7 +1603,7 @@ function walzenTakt(dt){for(const w of walzen){if(w.zug||w.pos===w.ziel)continue
  const m=pvM;if(m){m.go=lerp(m.go??(wAn===2?1:0),wAn===2?1:0,damp(10,dt));m.gl.visible=m.go>.03;m.gl.scale.set(Math.max(.01,m.go),1,1)}}
 const opts=(el,o)=>el.innerHTML=Object.entries(o).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');opts($('cs'),SPEC);opts($('ch'),HATS);opts($('et'),Object.fromEntries(Object.entries(THEMES).filter(([k])=>!WELT[k]?.statt).map(([k,t])=>[k,t.n])));
 for(const[i,k]of[['cn','n'],['cs','sp'],['ch','hat'],['c1','c1'],['c2','c2'],['k1','k1'],['k2','k2']])$(i).oninput=()=>{ed=cleanChar({...ed,[k]:$(i).value});steckbrief();if(k!=='n')preview()};tabs('cTabs',t=>{if(t==='c-wahl'&&cur==='chars')charList()});
-$('cnew').onclick=()=>{store.set('chars',[...myChars(),ed].slice(-24));charList()};$('cdel').onclick=()=>{store.set('chars',myChars().filter(c=>!gleich(c,ed)));charList()};
+$('cAlt').onclick=()=>{alteDa=!alteDa;$('cList')._p=null;charList()};$('cnew').onclick=()=>{store.set('chars',[...myChars(),ed].slice(-24));alteDa=false;charList()};$('cdel').onclick=()=>{store.set('chars',myChars().filter(c=>!gleich(c,ed)));charList()};
 const heim=()=>pfad==='lobby'&&net.role?lobby():pfad==='menu'||pfad==='lobby'?show('menu'):openGang(pfad);
 $('cok').onclick=()=>{store.set('me',ed);openWagen()};$('cback').onclick=heim;$('gback').onclick=()=>menue.modus(sofa.an?'mehr':'einzel');$('mback').onclick=()=>sofa.an?sofa.oeffnen():show('menu');$('wback').onclick=()=>openChars(pfad);
 $('wok').onclick=()=>{store.set('me',ed);if(pfad==='lobby'&&net.role){const me=net.players.find(p=>p.id===net.id);if(net.role==='host'){if(me)me.ch=ed;pushLobby()}else netSend({m:'hi',i:myInfo()});lobby()}else if(pfad==='menu')show('menu');else weiter()};
@@ -1845,7 +1847,7 @@ if(S2){document.body.classList.add('halb');touch.on=false;document.body.classLis
   async start(s){const c=JSON.parse(s);c.track=cleanTrack(c.track);paused=0;PAD.w=[true,true];begin(c,'net');show('laden');const r=race;if(S2.sitz.length>2)setStufe(2);await aufwaermen(r,()=>{},()=>race===r)},
   t0(t,weg){race.t0=t;race.cd=9;if(weg){race.weg=true;race.snap=true}else race.sf=0;last=performance.now();cnt=acc=0;if(cur==='laden')show(null)},
   halt(an,d=0){if(an){paused=clock();for(const k in keys)keys[k]=false}else{race.t0+=d;paused=0;PAD.w=[true,true]}}})}
-else sofa=Sofa({$,clock,esc,fmt,mod,snd,fx,store,allChars,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
+else sofa=Sofa({$,clock,esc,fmt,mod,snd,fx,store,allChars,istAlt,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
  modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
  leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rq').hidden=$('rn').disabled=false},neu:attract,menu(){if(!race)attract();show('menu')}});
 if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');

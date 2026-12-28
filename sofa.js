@@ -33,23 +33,25 @@ const tasten=p=>{const i=p?.id||'';return/quer/.test(i)?['Unten','Rechts','SL','
 
 /* ---------- Sitze ---------- */
 const store=D.store,sitz=[],neuerSitz=i=>({i,q:null,ok:false,teil:0,f:null,api:null,ch:null,was:null,x:0}),START=[null,{fz:'toeffli',rd:'normal',gl:'segel'},{fz:'kaefer',rd:'rot',gl:'schirm'},{fz:'kiste',rd:'normal',gl:'segel'}];sitz.push(neuerSitz(0),neuerSitz(1));let phase='aus',lauf=false,pausiert=0,ohneC=false,cfg=null,ende=0,lauf_nr=0,wl=null,rTick=0,flug=0;
-const figuren=()=>D.allChars().map(D.cleanChar);
+const figuren=alt=>D.allChars(alt).map(D.cleanChar);
 const nurTeile=c=>({fz:c.fz,rd:c.rd,gl:c.gl}),gemerkt=s=>store.get('sofateile'+s.i,START[s.i]||nurTeile(D.myChar()));
 function wagen(s,g){const[k,,T]=D.TEILE[s.teil-1],W=Object.keys(T);s.ch={...s.ch,[k]:W[mod(W.indexOf(s.ch[k])+g,W.length)]};store.set('sofateile'+s.i,nurTeile(s.ch));D.modell(s.i,s.ch,s.teil===3)}
 // Beim Fahrzeug: hoch und runter dreht das Teil, links und rechts wechselt zwischen Auto, Rädern und Gleiter
 function stick(s,x,y){if(!s.teil){if(x)figur(s,x);else return}else if(y)wagen(s,y);else{const t=s.teil+x;if(t<1||t>3)return;s.teil=t;D.modell(s.i,s.ch,t===3)}fx('ui_move');male()}
 const dreh=(s,g)=>s.teil?wagen(s,g):figur(s,g);
 const vergeben=s=>sitz.filter(o=>o!==s&&o.q).map(o=>o.ch?.n);
-function figur(s,g){const A=figuren(),fremd=vergeben(s);let i=A.findIndex(c=>c.n===s.ch?.n);if(i<0)i=g?0:-1;for(let k=0;k<A.length;k++){i=mod(i+(g||1),A.length);if(!fremd.includes(A[i].n))break}s.ch={...A[i],...(s.ch?nurTeile(s.ch):gemerkt(s))};store.set('sofafigur'+s.i,s.ch.n);D.modell(s.i,s.ch)}
-function setzen(s,q){s.q=q;s.ok=false;s.teil=0;s.was=null;s.x=0;const w=store.get('sofafigur'+s.i,s.i?'':D.myChar().n);s.ch=figuren().find(c=>c.n===w&&!vergeben(s).includes(w))||null;if(s.ch)s.ch=D.cleanChar({...s.ch,...gemerkt(s)});else figur(s,1);D.modell(s.i,s.ch);fx('join');male()}
+// Knopf oben (Y, Dreieck, X) oder Taste C: zwischen neuen und alten Charakteren wechseln
+function alte(s){if(s.ok||s.teil||!s.ch)return;s.alt=!s.alt;figur(s,1);fx('ui_move');male()}
+function figur(s,g){const A=figuren(s.alt),fremd=vergeben(s);let i=A.findIndex(c=>c.n===s.ch?.n);if(i<0)i=g?0:-1;for(let k=0;k<A.length;k++){i=mod(i+(g||1),A.length);if(!fremd.includes(A[i].n))break}s.ch={...A[i],...(s.ch?nurTeile(s.ch):gemerkt(s))};store.set('sofafigur'+s.i,s.ch.n);D.modell(s.i,s.ch)}
+function setzen(s,q){s.q=q;s.ok=false;s.teil=0;s.was=null;s.x=0;const w=store.get('sofafigur'+s.i,s.i?'':D.myChar().n);s.alt=D.istAlt({n:w});s.ch=figuren(s.alt).find(c=>c.n===w&&!vergeben(s).includes(w))||null;if(s.ch)s.ch=D.cleanChar({...s.ch,...gemerkt(s)});else figur(s,1);D.modell(s.i,s.ch);fx('join');male()}
 function weg(s){s.q=null;s.ok=false;D.modell(s.i,null);fx('ui_back');male()}
 const kb=t=>`<kbd>${t}</kbd>`;
 function male(){for(const s of sitz){const e=$('sofa'+s.i),n='Spieler '+(s.i+1);e.classList.toggle('ok',s.ok);e.style.setProperty('--sp',FARBE[s.i]);
   if(!s.q){e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><h2>Mitmachen</h2><p>${kb('A')} oder ${kb('✕')} am Controller</p><p>Switch: ${kb('B')}, Paar ${kb('L')}${kb('R')}, einzeln ${kb('SL')}${kb('SR')}</p>${sitz.some(o=>o.q?.t==='K')?'':`<p>Tastatur: ${kb('Enter')}</p>`}</div>`;continue}
   const K=s.q.t==='K',T=K?['Enter','Esc']:tasten(lies(s.q));
   const TT=D.TEILE[s.teil-1];e.classList.toggle('dreht',!!s.teil);
-  e.innerHTML=`<b class="sn">${n}</b><div class="tafel">${s.teil?`<div class="st">${D.TEILE.map((t,i)=>`<button data-t="${i+1}" class="${i===s.teil-1?'on':''}">${t[1]}</button>`).join('')}</div>`:''}<div class="sf"><button class="rund" data-g="-1" aria-label="Vorherige Wahl">${Symbol64('weiter')}</button><h2>${esc(s.teil?TT[2][s.ch[TT[0]]].n:s.ch.n)}</h2><button class="rund" data-g="1" aria-label="Nächste Wahl">${Symbol64('weiter')}</button></div>${s.teil?`<div class="werte">${D.werteHtml(s.ch)}</div>`:''}<p>${s.ok?'Bereit!':kb(T[0])+(s.teil===3?' bereit':s.teil?' weiter':' weiter zum Fahrzeug')} &nbsp; ${kb(T[1])} ${s.ok?'doch nicht':s.teil?'zurück':'aussteigen'}</p></div>`;
-  for(const b of e.querySelectorAll('[data-g]'))b.onclick=()=>{if(!s.ok){dreh(s,+b.dataset.g);male()}};for(const b of e.querySelectorAll('[data-t]'))b.onclick=()=>{if(!s.ok)stick(s,+b.dataset.t-s.teil,0)}}}
+  e.innerHTML=`<b class="sn">${n}</b><div class="tafel">${s.teil?`<div class="st">${D.TEILE.map((t,i)=>`<button data-t="${i+1}" class="${i===s.teil-1?'on':''}">${t[1]}</button>`).join('')}</div>`:''}<div class="sf"><button class="rund" data-g="-1" aria-label="Vorherige Wahl">${Symbol64('weiter')}</button><h2>${esc(s.teil?TT[2][s.ch[TT[0]]].n:s.ch.n)}</h2><button class="rund" data-g="1" aria-label="Nächste Wahl">${Symbol64('weiter')}</button></div>${s.teil?`<div class="werte">${D.werteHtml(s.ch)}</div>`:s.ok?'':`<button data-alt>${kb(K?'C':T[5])} ${s.alt?'Neue':'Alte'} Charaktere</button>`}<p>${s.ok?'Bereit!':kb(T[0])+(s.teil===3?' bereit':s.teil?' weiter':' weiter zum Fahrzeug')} &nbsp; ${kb(T[1])} ${s.ok?'doch nicht':s.teil?'zurück':'aussteigen'}</p></div>`;
+  for(const b of e.querySelectorAll('[data-g]'))b.onclick=()=>{if(!s.ok){dreh(s,+b.dataset.g);male()}};for(const b of e.querySelectorAll('[data-alt]'))b.onclick=()=>alte(s);for(const b of e.querySelectorAll('[data-t]'))b.onclick=()=>{if(!s.ok)stick(s,+b.dataset.t-s.teil,0)}}}
 const wer=a=>a.map(s=>'Spieler '+(s.i+1)).join(', ').replace(/, ([^,]*)$/,' und $1');
 function bereit(s){if(s.teil<3){s.teil++;D.modell(s.i,s.ch,s.teil===3);fx('ui_ok');return male()}s.ok=true;fx('ui_ok');male();if(sitz.every(s=>s.ok))setTimeout(()=>{if(phase==='sitze'&&sitz.every(s=>s.ok))strecke()},350)}
 const zurueck=s=>{if(s.ok){s.ok=false;fx('ui_back');male()}else if(s.teil){s.teil--;D.modell(s.i,s.ch,false);fx('ui_back');male()}else weg(s)};
@@ -93,7 +95,7 @@ function viertelBild(r){const t=performance.now();if(!vi||t-vT<120)return;vT=t;c
 function takt(){if(phase==='aus')return;
  if(phase==='sitze'){for(const q of neue()){const s=sitz.find(s=>!s.q);if(s)setzen(s,q)}
   for(const s of sitz){if(!s.q||s.q.t==='K')continue;const p=lies(s.q);if(!p){weg(s);continue}const n=p.buttons.map((_,i)=>B(p,i)),hit=i=>s.was&&n[i]&&!s.was[i],ax=p.axes[0]||0,ay=p.axes[1]||0,quer=Math.abs(ax)>=Math.abs(ay),x=n[14]?-1:n[15]?1:quer&&Math.abs(ax)>.55?Math.sign(ax):0,y=n[12]?-1:n[13]?1:!quer&&Math.abs(ay)>.55?Math.sign(ay):0,ri=x||y*2;
-   if(ri&&ri!==s.x&&!s.ok)stick(s,x,y);s.x=ri;if(hit(1))zurueck(s);else if(hit(0)&&!s.ok)bereit(s);s.was=n}return}
+   if(ri&&ri!==s.x&&!s.ok)stick(s,x,y);s.x=ri;if(hit(1))zurueck(s);else if(hit(3))alte(s);else if(hit(0)&&!s.ok)bereit(s);s.was=n}return}
  if(phase!=='rennen')return;
  // Controller weg: anhalten. Der gleiche kommt von selbst zurück, sonst übernimmt der nächste, der sich meldet
  const ohne=()=>sitz.filter(s=>s.q.t!=='K'&&!lies(s.q)),w=ohne();if(w.length){for(const q of neue()){const s=ohne()[0];if(s)s.q=q}const x=ohne(),t=x.length?'Controller weg: '+wer(x)+'. Verbinde ihn wieder oder drück am neuen den unteren Knopf.':'Controller ist wieder da.';if(!pausiert)pause(t);else if($('pn').textContent!==t)$('pn').textContent=t}else{alt={};if(ohneC&&pausiert)$('pn').textContent='Controller ist wieder da.'}ohneC=w.length>0;
@@ -106,6 +108,7 @@ function taste(e,ab){const s=sitz.find(s=>s.q?.t==='K');
  if(phase==='rennen'&&!pausiert&&s?.api&&!ende){const W=s.f.contentWindow;W.dispatchEvent(new W.KeyboardEvent(ab?'keydown':'keyup',{code:e.code,key:e.key,repeat:e.repeat}));return false}
  if(phase!=='sitze'||!ab||D.cur()!=='sofa')return false;if(e.repeat)return true;const c=e.code;
  if(c==='Enter'||c==='NumpadEnter'){if(!s){const f=sitz.find(s=>!s.q);if(f)setzen(f,{t:'K'})}else if(!s.ok)bereit(s);return true}
+ if(c==='KeyC'&&s){alte(s);return true}
  if(c==='Escape'){if(s)zurueck(s);else verlassen();return true}
  const g=c==='ArrowLeft'||c==='KeyA'?-1:c==='ArrowRight'||c==='KeyD'?1:0;const h=c==='ArrowUp'||c==='KeyW'?-1:c==='ArrowDown'||c==='KeyS'?1:0;if((g||h)&&s&&!s.ok)stick(s,g,g?0:h);return!!g||!!h||/^Arrow|Space/.test(c)}
 const verlassen=()=>{schliessen();D.menu()};

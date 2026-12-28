@@ -440,3 +440,8 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-7px;b
 .low #pause .tafel{width:min(400px,100%);gap:6px}.low #pause .drei{gap:6px}.low #pause h2{margin-bottom:0}.low #pause h2 img{width:190px}.low #pause#pause :is(.p,.drei button){min-height:42px;font-size:18px;grid-template-columns:40px 1fr}.low #pause#pause .p{min-height:46px;font-size:20px}.low #pause button>i{width:40px;height:34px}.low #pause button>i svg{width:34px;height:34px}.low #pause .wahl{min-height:40px;font-size:15px}.low #pause .wahl>i svg{width:28px;height:28px}
 /* Titel im Resultat wie das Logo */
 #res .kopf h2{font:italic 900 34px/1.05 "Exo 2",sans-serif;color:#fff!important;-webkit-text-stroke:.2em #1c3585;paint-order:stroke fill;text-shadow:none;filter:drop-shadow(0 3px 0 #ff9d00) drop-shadow(0 4px 5px #0a142880)}.low #res .kopf h2{font-size:24px}
+
+/* Knopf für die alten Charaktere */
+#cList{grid-template-columns:repeat(6,minmax(0,1fr))}.low #cList{grid-template-columns:repeat(8,minmax(0,1fr))}
+#c-wahl .unten{display:flex;align-items:center;gap:10px}#c-wahl .steck{flex:1;min-width:0}#cAlt{flex:none;font-size:13.5px;padding:7px 13px;min-height:0}.low #cAlt{font-size:12px;padding:4px 9px}
+.sofas [data-alt]{font-size:13px;padding:5px 12px;min-height:0;margin:2px auto 6px}
