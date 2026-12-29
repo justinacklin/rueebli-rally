@@ -223,7 +223,7 @@ function cleanTrack(d){ // fremde Daten: nur Zahlen in erlaubten Grenzen
  const num=(v,a,b,z=0)=>isFinite(+v)?clamp(+v,a,b):z;
  if(!Array.isArray(d?.pts)||d.pts.length<4)throw Error('Code ungültig');
  return{id:String(d.id||'x').slice(0,24),name:String(d.name||'Strecke').slice(0,22),theme:THEMES[d.theme]?d.theme:'land',
-  pts:d.pts.slice(0,90).map(p=>[num(p[0],-900,900),num(p[1],0,60),num(p[2],-900,900),num(p[3],6,15,9),num(p[4],-720,720),p[5]?1:0]),
+  pts:d.pts.slice(0,90).map(p=>[num(p[0],-900,900),num(p[1],0,90),num(p[2],-900,900),num(p[3],6,15,9),num(p[4],-720,720),p[5]?1:0]),
   obj:(Array.isArray(d.obj)?d.obj:[]).slice(0,80).filter(o=>'bjgicfkrhwqadlmsvtzxy'.includes(o[0])&&String(o[0]).length===1).map(o=>[o[0],num(o[1],0,.9999),num(o[2],-12,12),...(o[0]==='f'&&o[3]?[num(o[3],40,130,FLY)]:'lvx'.includes(o[0])?[num(o[3],10,160,60),num(o[4],-1,2,1)]:[])])}}
 
 const ABK={haus:{a:[0,-34],b:[119,-64],sg:1,w:5.5,br:.42},fluss:{a:[-10,-8],b:[3,77],sg:-1,w:6},orbit:{a:[312,186],b:[147,180],sg:-1,w:5,br:.7}};
@@ -786,7 +786,8 @@ function buildFluss({tr,fl,sc,height,scatter,rand,dreh,hemi,sun,th,imWasser}){
 const SW=40,NASS={haus:0,fluss:.55,chilbi:.25,land:.5,eis:0,nacht:1,orbit:0},shX=V(),shY=V(),shP=V();shX.crossVectors(V(0,1,0),OB.SONNE).normalize();shY.crossVectors(OB.SONNE,shX);
 function schatten(sun,f){cam.getWorldDirection(shP);const e=SW*2/sun.shadow.mapSize.x;shP.multiplyScalar(17).add(f);const x=shP.dot(shX),y=shP.dot(shY);shP.addScaledVector(shX,Math.round(x/e)*e-x).addScaledVector(shY,Math.round(y/e)*e-y);sun.target.position.copy(shP);sun.position.copy(shP).addScaledVector(OB.SONNE,95)}
 function buildWorld(tr){
- const th=THEMES[tr.d.theme],WL=WELT[tr.d.theme],fl=tr.d.theme==='fluss'?flussDaten(tr):null,sc=new THREE.Scene(),rand=seeded(4711+tr.n);sc.fog=new THREE.Fog(th.fog,...(WL?.nebel||[120,th.night?520:680]));
+ const th=THEMES[tr.d.theme],WL=WELT[tr.d.theme],fl=tr.d.theme==='fluss'?flussDaten(tr):null,sc=new THREE.Scene(),rand=seeded(4711+tr.n);WL?.start?.(tr); // Welten mit mehreren Strecken
+ sc.fog=new THREE.Fog(th.fog,...(WL?.nebel||[120,th.night?520:680]));
  const hemi=new THREE.HemisphereLight(th.am,th.ag,th.ai);sc.add(hemi);const sun=new THREE.DirectionalLight(th.sun,th.si);sun.castShadow=true;sun.shadow.mapSize.setScalar(SCHATTEN[stufe]);Object.assign(sun.shadow.camera,{left:-SW,right:SW,top:SW,bottom:-SW,near:1,far:190});sun.shadow.bias=-.0005;sun.shadow.normalBias=.05;OB.landschaft(th,WL?WL.nass||0:NASS[tr.d.theme]);OB.licht(0);OB.licht(1);sc.add(sun,sun.target);
  // Himmel
  const sky=OB.himmel(th),cc=new THREE.Color();sky.renderOrder=9;sc.add(sky);
@@ -809,7 +810,7 @@ function buildWorld(tr){
  const mk=(p,no,c,m)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(no,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));if(p===pos){g.setAttribute('mt',new THREE.Float32BufferAttribute(smt,1));g.setAttribute('rp',new THREE.Float32BufferAttribute(srp,3))}const o=new THREE.Mesh(g,m);o.receiveShadow=true;sc.add(o);return o};
  mk(pos,nor,col,stoff({side:THREE.DoubleSide},'strasse'));if(glow.p.length)mk(glow.p,glow.n,glow.c,stoff({side:THREE.DoubleSide,emissive:th.night?0x44305a:0x221100}));if(neon.p.length)mk(neon.p,neon.n,neon.c,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}));
  // Gelände
- let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const c of tr.C){x0=Math.min(x0,c.x);x1=Math.max(x1,c.x);z0=Math.min(z0,c.z);z1=Math.max(z1,c.z)}const cx=(x0+x1)/2,cz=(z0+z1)/2,sz=Math.max(x1-x0,z1-z0)+620,GN=WL?.fein||(fl?168:104),orb=tr.d.theme==='orbit',hs=tr.d.theme==='haus'?Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,clamp,damp,cam,hemi,sun,th}):null;
+ let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const c of tr.C){x0=Math.min(x0,c.x);x1=Math.max(x1,c.x);z0=Math.min(z0,c.z);z1=Math.max(z1,c.z)}const[cx,cz,sz]=WL?.feld||[(x0+x1)/2,(z0+z1)/2,Math.max(x1-x0,z1-z0)+620],GN=WL?.fein||(fl?168:104),orb=tr.d.theme==='orbit',hs=tr.d.theme==='haus'?Haus({THREE,V,G,Bake,PILZ,vMat,stoff,tr,sc,rand,newF,mod,lerp,clamp,damp,cam,hemi,sun,th}):null;
  const base=(x,z)=>{const dd=Math.max(0,Math.hypot(x-cx,z-cz)-(sz-620)*.62);return WL?WL.boden(x,z,dd):hs?hs.innen(x,z)?.3:Math.min(75,dd*.17):fl?Math.sin(x*.021)*Math.cos(z*.017)*1.6+Math.sin(x*.05+z*.03)*.6+1.6+Math.min(75,dd*.17):tr.d.theme==='nacht'?-5:orb?-9:(Math.sin(x*.021)*Math.cos(z*.017)*3.2+Math.sin(x*.05+z*.03)*1.1)-1.5+Math.min(75,dd*.17)+(tr.d.theme==='eis'?Math.abs(Math.sin(x*.03+1)*Math.sin(z*.026))*13:0)};
  const height=(x,z)=>{if(orb)return -9;if(WL?.flach!=null)return WL.flach;if(hs?.innen(x,z))return .3;let h=base(x,z),low=1e9,bl=0;for(let i=0;i<n;i+=3){const c=tr.C[i],d=Math.hypot(c.x-x,c.z-z),r=tr.W[i]+tr.S[i]+(tr.gap[i]?17:7);if(d<r+26){const tilt=Math.sqrt(Math.max(0,1-tr.N[i].y**2))*(tr.W[i]+tr.S[i]),y=c.y-1.6-tilt,t=clamp(1-(d-r)/26);if(d<r)low=Math.min(low,y);if(y-h<(WL?.damm??9)||y<h)if(t>bl){bl=t;tmpC.y=y}}}
   if(tr.cut)for(const c of tr.cut.C){const d=Math.hypot(c.x-x,c.z-z),y=c.y-1.1;if(d<12)low=Math.min(low,y);const t=clamp(1-(d-12)/14);if(t>bl){bl=t;tmpC.y=y}}

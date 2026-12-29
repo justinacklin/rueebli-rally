@@ -2,7 +2,7 @@
 
 Kart Rennspiel im Browser für PC, Handy und Fernseher, mit eigenen Figuren, Strecken und Items.
 
-- **Solo:** 27 Strecken, jede mit eigenem Thema, eigenem Lied und eigenen Hindernissen, gegen bis zu 11 Bots.
+- **Solo:** 30 Strecken, jede mit eigenem Thema, eigenem Lied und eigenen Hindernissen, gegen bis zu 11 Bots.
 - **Zeitfahren:** allein gegen die Uhr, mit drei Pilzen und eigenen Bestzeiten.
 - **Splitscreen:** 2 bis 4 Spieler an einem Bildschirm, jeder mit eigenem Controller.
 - **Cups:** 6 Cups mit je vier Rennen, Punkten, Zwischenstand und Siegerehrung, allein, im Splitscreen und im Raum mit Freunden. Vier Tempi.
