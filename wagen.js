@@ -3,7 +3,7 @@
    b ist ein Bake (index.html), G die Grundformen. Boden ist y 0, vorne ist +z, Rad mit Grösse 1 hat Radius .27.
    Der Fahrer sitzt in jedem Fahrzeug gleich: Bauch bei z -.16 und y .72, Lenkrad bei z .4 und y .78. */
 const PI=Math.PI;
-import{DATEN,HELDARTEN}from'./helden.js?v=3';
+import{DATEN,HELDARTEN}from'./helden.js?v=4';
 export const ARTEN={...HELDARTEN,kaese:'Käse',drache:'Drache',igel:'Igel',robo:'Roboter',oma:'Mensch',yeti:'Yeti',schnecke:'Schnecke',pinguin:'Pinguin'};
 export const NEUE=[
  {n:'Raclo',sp:'kaese',c1:'#f8dc92',c2:'#b5532a',k1:'#e2483f',k2:'#fff0b8',hat:'no',t:'Schmilzt nur bei der Siegerehrung.'},

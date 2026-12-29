@@ -2,7 +2,7 @@
    Darüberfahren, Pfeiltasten und Controller wählen, ein Klick bestätigt. Unten läuft immer eine Leiste mit Zurück, Beschreibung und OK.
    Die Bilder in menue/ sind gestellte Szenen aus dem Spiel */
 export function Menue(D){
-const{$,store,cur,pad,touch}=D,hg=$('hg'),ebene=hg.firstElementChild,V=5;
+const{$,store,cur,pad,touch}=D,hg=$('hg'),ebene=hg.firstElementChild,V=6;
 const MUSTER=['gang','cups','solo','set','lobby'],LEISTE=['menu','modus','gang','chars','wagen','cups','solo','sofa','net','lobby','set'];
 const NAME={net:'Online spielen',lobby:'Eigener Raum',set:'Einstellungen',sofa:'Wer fährt mit?'};
 let bild='',wahl={menu:'bEinzel'},art='einzel',zahl=Math.min(4,Math.max(2,+store.get('spieler',2)||2));

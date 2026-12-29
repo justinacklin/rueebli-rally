@@ -1,4 +1,4 @@
-import{DATEN2,HELDEN2,HELDARTEN2,Helden2}from'./helden2.js?v=2';
+import{DATEN2,HELDEN2,HELDARTEN2,Helden2}from'./helden2.js?v=3';
 /* Helden: die neuen Figuren nach den Entwürfen aus Gemini. Eigene Figuren, keine aus anderen Spielen übernehmen.
    Je Art ein Eintrag in DATEN (Lage von Augen und Mund, Mimik, Grösse) und einer in Helden() mit den Formen.
    Augen a: [Höhe, Abstand, Tiefe, Grösse, Hochformat], Mund m: [Höhe, Tiefe, Breite], mk: Wölbung des Munds. k: Grösse des Kopfs, y: Höhe des Kopfs

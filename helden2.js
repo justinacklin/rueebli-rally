@@ -17,7 +17,7 @@ export const DATEN2={
  alphorn:{a:[.12,.095,.255,.08,1.5],m:[-.13,.285,.11],haut:1,auge:'#3a2a20',k:1.2,y:1.4,br:[1,.1,'#5a3218'],mm:.55,schal:0},
  kampfkuh:{a:[.13,.105,.3,.062,1.6],m:[-.25,.4,.13],mk:.09,haut:1,auge:'#2a1810',k:1.32,y:1.6,br:[.95,-.25,'#2a2a2e'],mm:.45,umhang:.5}};
 export const HELDEN2=[
- {n:'Märu',sp:'maeru',c1:'#f3b48e',c2:'#4a2a1a',k1:'#c9652a',k2:'#8fbdec',hat:'no',t:'Kriegt jedes Rohr dicht und jede Kurve sauber.'},
+ {n:'Märu',sp:'maeru',c1:'#f3b48e',c2:'#4a2a1a',k1:'#b07a35',k2:'#a6cbee',hat:'no',t:'Kriegt jedes Rohr dicht und jede Kurve sauber.'},
  {n:'Lüschi',sp:'lueschi',c1:'#f2bd98',c2:'#5a3524',k1:'#1f7f8c',k2:'#f4e8c8',hat:'no',t:'Fährt so schnell, weil er sich fürchtet.'},
  {n:'Diebold',sp:'elster',c1:'#2c313d',c2:'#ffb01c',k1:'#b8286f',k2:'#33508f',hat:'no',t:'Hat ein Auge auf alles, was glänzt.'},
  {n:'Glöggli',sp:'glocke',c1:'#fcd8bc',c2:'#6d9cf2',k1:'#ffc928',k2:'#ffffff',hat:'no',t:'Klein, freundlich und immer pünktlich.'},
@@ -50,16 +50,16 @@ export function Helden2({netz,schlauch,form,dreh,ohr,horn,nase,misch,dunkel,farb
   const at=(v,a,d=.012)=>{const q=v*(prof.length-1),i=min(prof.length-2,floor(q)),t=q-i,r=mi(prof[i][1],prof[i+1][1],t)+d;return[sin(a)*r,mi(prof[i][0],prof[i+1][0],t),-.16+cos(a)*r*.86+max(0,cos(a))*(o.bauch||0)*sin(PI*v)+d*.4]};
   for(const s of[-1,1]){b.add(R([.12,.25,.4,.55,.7,.82].map(v=>at(v,s*.52,.016)),.032,o.traeger,{w:8,n:16,platt:.45,quer:[1,0,0]},'stoff'),null).add(R([.12,.25,.4,.55,.7,.82].map(v=>at(v,PI-s*.4,.016)),.032,o.traeger,{w:8,n:16,platt:.45,quer:[1,0,0]},'stoff'),null);const k=at(.36,s*.52,.035);b.als('metall').add(G.rb,'#d8c070',k[0],k[1],k[2],.07,.055,.02,-.1,s*.4)}
   if(o.brust)b.add(R([-.5,-.25,0,.25,.5].map(a=>at(.43,a,.02)),.042,o.traeger,{w:8,n:14,platt:.4,quer:[0,1,0]},'stoff'),null);
-  if(!grob()){const z=[[.2,.2],[.32,-.22],[.5,.12],[.56,-.25],[.24,1.0],[.42,.85],[.3,-1.1],[.5,-.9],[.6,1.15],[.35,1.5],[.55,-1.45]];for(const[v,a]of z){const[x,y,q]=at(v,a,.012);b.als('plast').add(G.mit,W,x,y,q,.024,.024,.008,0,a).add(G.kug,'#ffd23d',x+sin(a)*.006,y,q+cos(a)*.006,.009,.009,.007)}}
+  if(!grob()){const z=[[.2,.2],[.32,-.22],[.5,.12],[.56,-.25],[.24,1.0],[.42,.85],[.3,-1.1],[.5,-.9],[.6,1.15],[.35,1.5],[.55,-1.45]];for(const[v,a]of z){const[x,y,q]=at(v,a,.012);bluete(b,x,y,q,.05,0,a)}}
   const g=at(o.hose+.02,0,0);b.als('metall').add(G.rb,'#d8c070',0,g[1],g[2]+.02,.1,.075,.025);
   for(const s of[-1,1])b.add(form([[f,0,0,0,.095,.06,.03]],{art:'stoff',w:16,h:10}),null,s*.09,prof[1][0]+.0,-.16+prof[1][1]*.86+.035,1,1,1,-.45,0,s*-.45)};
  return{
  maeru:{
   kopf(b,wp,ch,A){const{c1,c2,k1}=ch;b.add(form([[c1,0,.06,-.01,.31,.31,.3],[c1,.17,-.12,.11,.17,.155,.175],[c1,-.17,-.12,.11,.17,.155,.175],[c1,0,-.25,.13,.2,.12,.18]],{k:.045,dellen:A,flecken:wangen(.225,-.06,.25)}),null);knollen(b,c1,-.03,.4,.105,.088,.1);ohrM(b,c1,.325,-.02,-.02,1.15);
    schnauz(b,c2,[[.01,-.115,.42],[.12,-.135,.41],[.235,-.16,.34],[.33,-.12,.25],[.36,-.03,.21],[.31,.0,.21],[.3,-.045,.215]],.062);haube(b,{r:[.325,.33,.325],c:[0,.06,-.04],stirn:.95,nacken:2.05,p:1,fa:straehne(c2,14)});for(const s of[-1,1])b.add(R([[s*.3,.14,.08],[s*.305,.02,.09],[s*.29,-.09,.11]],t=>.045*(1-t*.6),c2,{w:9,n:8}),null);
-   if(frei(ch)){const F=k1;b.add(netz(64,22,(u,v)=>{if(v===1)return[0,.3,-.07];const a=u*TAU,th=v*1.75,c=max(0,cos(a)),r=1+.16*exp(-pow((v-.72)/.2,2));return[sin(th)*sin(a)*.34*r,.3+.03*cos(a)+cos(th)*.2*(v<.5?1:1+.1*c)+.05*exp(-pow((v-.6)/.25,2))*(1-c),-.07+sin(th)*cos(a)*.345*r]},(P,u)=>[misch(F,dunkel(F,.72),pow(abs(cos(u*TAU*4)),14)*.8),ART.stoff]),null).add(form([[dunkel(F,.85),0,0,0,.24,.03,.13]],{art:'stoff',w:34,h:14}),null,0,.325,.27,1,1,1,-.02).als('stoff').add(G.mit,dunkel(F,.8),0,.515,-.07,.035,.022,.035)}},
+   if(frei(ch)){const F=misch(k1,'#4f3a28',.72);b.add(netz(64,22,(u,v)=>{if(v===1)return[0,.3,-.07];const a=u*TAU,th=v*1.75,c=max(0,cos(a)),r=1+.16*exp(-pow((v-.72)/.2,2));return[sin(th)*sin(a)*.34*r,.3+.03*cos(a)+cos(th)*.2*(v<.5?1:1+.1*c)+.05*exp(-pow((v-.6)/.25,2))*(1-c),-.07+sin(th)*cos(a)*.345*r]},(P,u,v)=>[misch(misch(F,'#c9a67a',.4*pow(abs(cos(u*TAU*8)),8)+.4*pow(abs(cos(v*PI*5)),8)),dunkel(F,.6),pow(abs(cos(u*TAU*4)),14)*.8),ART.stoff]),null).add(form([[dunkel(F,.85),0,0,0,.24,.03,.13]],{art:'stoff',w:34,h:14}),null,0,.325,.27,1,1,1,-.02).als('stoff').add(G.mit,dunkel(F,.8),0,.515,-.07,.035,.022,.035)}},
   rumpf(b,ch){hemd(b,ch.k2,[[1.08,.17],[1.02,.27],[.9,.35],[.74,.37],[.58,.385],[.46,.37],[.36,.3]],{leder:'#7a4a26',traeger:'#5f3517',hose:.72,streif:'#4f86c8',bauch:.06,brust:1})},
-  arm:ch=>({a:ch.k2,m:misch(ch.k2,W,.25),h:ch.c1,bis:.44,breit:.11,dick:1.25}),
+  arm:ch=>({a:ch.k2,m:misch(ch.k2,W,.25),h:ch.c1,bis:.44,breit:.11,dick:1.25,blueten:1}),
   bein:ch=>({f:'#7a4a26',haut:ch.c1,schuh:'#7a4420',dick:1.25})},
  lueschi:{
   kopf(b,wp,ch,A){const{c1,c2,k1}=ch;b.add(form([[c1,0,.1,-.01,.235,.31,.25],[c1,0,-.14,.04,.175,.22,.2],[c1,0,-.32,.07,.105,.12,.13],[c1,.1,-.09,.12,.09,.1,.11],[c1,-.1,-.09,.12,.09,.1,.11]],{k:.04,dellen:A}),null).add(form([[misch(c1,'#ea6a4a',.2),0,.05,-.03,.04,.1,.055],[misch(c1,'#ea6a4a',.4),0,-.09,.04,.062,.085,.075]],{w:26,h:22}),null,0,-.01,.3);ohrM(b,c1,.245,.0,-.02,1.25);b.add(R([[0,-.36,.03],[0,-.55,.0],[0,-.7,-.02]],.085,c1,{w:14,n:6}),null);
@@ -67,7 +67,7 @@ export function Helden2({netz,schlauch,form,dreh,ohr,horn,nase,misch,dunkel,farb
    if(frei(ch)){const F=k1,rip=(u,k)=>[misch(F,dunkel(F,.7),.5-.5*cos(u*TAU*k)),ART.stoff];b.add(netz(72,20,(u,v)=>{if(v===1)return[0,.3,-.04];const a=u*TAU,th=v*1.6,q=1+.015*cos(a*24)*ss(.1,.4,v);return[sin(th)*sin(a)*.275*q,.29+cos(th)*.27,-.04+sin(th)*cos(a)*.285*q]},(P,u)=>rip(u,24)),null).add(ringBand(72,()=>[.27,.3,-.04,.28],.042,(P,u)=>rip(u,24)),null);
     b.add(R([[-.06,.4,-.04],[.05,.56,-.08],[.24,.55,-.14],[.32,.4,-.15],[.35,.26,-.14]],t=>.15*pow(1-t,.9)+.028,(t,a)=>[misch(F,dunkel(F,.7),.5-.5*cos(a*8)),ART.stoff],{w:20,n:22}),null).add(form([[misch(F,W,.12),0,0,0,.062,.062,.062]],{art:'fell',w:16,h:12}),null,.352,.2,-.14)}},
   rumpf(b,ch){hemd(b,ch.k2,[[1.26,.12],[1.19,.2],[1.05,.235],[.85,.225],[.66,.22],[.5,.235],[.4,.2]],{leder:'#6c7078',traeger:'#5a5e66',hose:.72,streif:'#c9a45a'})},
-  arm:ch=>({a:ch.k2,m:misch(ch.k2,W,.3),h:ch.c1,bis:.5,ro:.08,ru:.05,hoch:.14}),
+  arm:ch=>({a:ch.k2,m:misch(ch.k2,W,.3),h:ch.c1,bis:.5,ro:.08,ru:.05,hoch:.14,blueten:1}),
   bein:ch=>({f:'#6c7078',schuh:'#4a4744',dick:.8})},
  elster:{
   kopf(b,wp,ch,A){const{c1,c2}=ch;b.add(form([[c1,0,.06,-.02,.25,.27,.245],[c1,0,-.1,.04,.18,.16,.18],[c1,0,-.02,-.12,.2,.2,.18]],{k:.05,dellen:A}),null).add(R([[0,-.2,.0],[0,-.42,-.02],[0,-.72,-.05]],t=>.1+.03*t*t,c1,{w:16,n:12}),null);
