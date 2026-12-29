@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,700;0,800;0,900;1,800;1,900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="stil.css?v=139"></head><body>
+<link rel="stylesheet" href="stil.css?v=140"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="leist" hidden></div><div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -38,7 +38,7 @@
 <div class="scr" id="gang" hidden><div class="kopf"><button class="rund" id="gback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Tempo wählen</h2></div><div class="links"><div id="gList" class="liste"></div></div></div>
 
 <div class="scr" id="cups" hidden><div class="kopf"><button class="rund" id="cuback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Cup wählen</h2></div>
- <div id="cuList" class="medaillen"></div><div class="vierer" id="cuVier"></div><div class="los"><button class="p" id="cuGo"><i data-s="fahne"></i><span>Cup starten</span></button></div></div>
+ <div id="cuList" class="medaillen"></div><div class="vierer" id="cuVier"></div><div class="los"><button class="p" id="cuGo"><i data-s="fahne"></i><span>Cup starten</span></button><button class="wahl" id="cuKl">Klassiker Cups</button></div></div>
 
 <div class="scr" id="solo" hidden>
  <div class="kopf"><button class="rund" id="sback" data-back aria-label="Zurück"><i data-s="zurueck"></i></button><h2>Strecke wählen</h2><button class="wahl" id="sCup">Ganzer Cup</button></div>
@@ -157,7 +157,7 @@ import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=6';
 import{Titel}from'./titel.js?v=1';
 import{Sofa,SPIELER}from'./sofa.js?v=9';import{Menue}from'./menue.js?v=8';
-import{CUPS,PUNKTE,TEMPO,zeichen,tacho,sterne,pokalBild}from'./cups.js?v=5';import{Sieg}from'./sieg.js?v=1';import{Film}from'./film.js?v=1';
+import{CUPS,KLASSIK,ALLECUPS,PUNKTE,TEMPO,zeichen,tacho,sterne,pokalBild}from'./cups.js?v=6';import{Sieg}from'./sieg.js?v=1';import{Film}from'./film.js?v=1';
 import{Geist}from'./geist.js?v=2';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
@@ -218,7 +218,7 @@ const THEMES={
  nacht:{n:'Nachthafen',top:'#0c1230',bot:'#4a3a78',fog:'#332d62',ground:'#1f2a4d',ground2:'#26365e',sh:'#565c96',road:'#5d6080',line:'#ffd977',kerb:['#1fd6c1','#f3f0ff'],wall:['#ff5fa2','#4a3f86'],sun:'#cdd2ff',si:2.1,ai:2.7,am:'#c3c0f5',ag:'#6a5a90',night:1}};
 for(const w of Object.values(WELT)){const t={id:w.id,name:w.name,theme:w.id,pts:w.pts,obj:w.obj},i=w.statt?TRACKS.findIndex(x=>x.id===w.statt):-1;if(i<0)TRACKS.push(t);else TRACKS[i]=t;THEMES[w.id]=w.thema}
 // Reihenfolge wie in den Cups: jede Viererreihe der Auswahl ist ein Cup
-{const O=CUPS.flatMap(c=>c.t),q=t=>(O.indexOf(t.id)+1)||99;TRACKS.sort((a,b)=>q(a)-q(b))}
+{const O=ALLECUPS.flatMap(c=>c.t),q=t=>(O.indexOf(t.id)+1)||99;TRACKS.sort((a,b)=>q(a)-q(b))}
 function cleanTrack(d){ // fremde Daten: nur Zahlen in erlaubten Grenzen
  const num=(v,a,b,z=0)=>isFinite(+v)?clamp(+v,a,b):z;
  if(!Array.isArray(d?.pts)||d.pts.length<4)throw Error('Code ungültig');
@@ -1460,7 +1460,7 @@ function netSend(m){if(S2)return S2.an_(NB,m);if(net.role==='client')net.host?.o
 function netFast(m){if(S2)return S2.an_(NB,m);if(net.role==='client')fastTo({fast:net.fast},m);else if(net.role==='host')for(const j in net.conns)fastTo(net.conns[j],m)}
 const pushLobby=()=>{netSend({m:'lobby',p:net.players,tn:allTracks()[net.set.tr]?.name,ct:raumCup()});drawLobby()};
 function netStart(){if(net.set.cup?.nr>3)net.set.cup=null;if(net.set.cup?.nr===0)for(const p of net.players)p.pts=0;const T=allTracks()[net.set.tr],pl=net.players.filter(p=>!p.watch),grid=pl.map(p=>({id:p.id,name:p.name,ch:p.ch,bot:false,owner:p.id})),nb=Math.max(0,+$('bots2').value-grid.length);
- grid.push(...bots(nb,pl.map(p=>p.ch.n)).map(b=>({...b,owner:net.id})));grid.sort((a,b)=>Math.random()-.5);const cfg={track:cleanTrack(T),laps:+$('laps2').value,cls:+$('cls2').value,grid,vor:true,cup:net.set.cup?.nr<4?cupTitel(CUPS.find(c=>c.id===net.set.cup.id),net.set.cup.nr):'',nr:net.nr=(net.nr||0)+1,t0:clock()+45};net.aw=false;net.cfg=cfg;net.da=new Set;net.weg=new Set;net.raus=new Set;net.wegn=null;netSend({m:'start',cfg});laden(cfg,'net')}
+ grid.push(...bots(nb,pl.map(p=>p.ch.n)).map(b=>({...b,owner:net.id})));grid.sort((a,b)=>Math.random()-.5);const cfg={track:cleanTrack(T),laps:+$('laps2').value,cls:+$('cls2').value,grid,vor:true,cup:net.set.cup?.nr<4?cupTitel(ALLECUPS.find(c=>c.id===net.set.cup.id),net.set.cup.nr):'',nr:net.nr=(net.nr||0)+1,t0:clock()+45};net.aw=false;net.cfg=cfg;net.da=new Set;net.weg=new Set;net.raus=new Set;net.wegn=null;netSend({m:'start',cfg});laden(cfg,'net')}
 /* Gemeinsamer Vorspann: Der Raumersteller wartet, bis alle geladen haben (höchstens 12 Sekunden länger als er selbst), und schickt dann den Start.
    Übersprungen wird erst, wenn alle Fahrer gedrückt haben */
 function runde(spaet){const c=net.cfg;if(net.role!=='host'||!c||c.nr!==net.nr)return;const L=c.grid.filter(g=>!g.bot&&!net.raus.has(g.owner)&&(g.owner===net.id||net.conns?.[g.owner])).map(g=>g.owner);
@@ -1468,7 +1468,7 @@ function runde(spaet){const c=net.cfg;if(net.role!=='host'||!c||c.nr!==net.nr)re
  if(!race||race.cfg!==c||!imFlug())return;const a=L.filter(i=>net.weg.has(i)).length;net.wegn=[a,L.length];if(!a)return;
  if(a===L.length){const t0=clock()+STEH-.1;netSend({m:'t0',nr:c.nr,t0,weg:1});neuT0(t0,1,c)}else netSend({m:'wegn',nr:c.nr,a,b:L.length})}
 // Punkte, sobald alle im Ziel sind. jetzt: der Raumersteller beendet das Rennen vorher, es zählt der Stand auf der Strecke
-function award(jetzt){if(net.role!=='host'||net.aw||race?.mode!=='net')return;const h=race.karts.filter(k=>k.human&&!k.bot);if(!jetzt&&(!h.length||!h.every(k=>k.fin)))return;net.aw=true;race.order.forEach((k,i)=>{const p=net.players.find(x=>x.id===k.id);if(p&&!k.bot)p.pts+=PUNKTE[i]||0});const c=net.set.cup;if(c&&c.nr<4){c.nr++;if(c.nr<4)net.set.tr=TRACKS.findIndex(t=>t.id===CUPS.find(x=>x.id===c.id).t[c.nr])}pushLobby()}
+function award(jetzt){if(net.role!=='host'||net.aw||race?.mode!=='net')return;const h=race.karts.filter(k=>k.human&&!k.bot);if(!jetzt&&(!h.length||!h.every(k=>k.fin)))return;net.aw=true;race.order.forEach((k,i)=>{const p=net.players.find(x=>x.id===k.id);if(p&&!k.bot)p.pts+=PUNKTE[i]||0});const c=net.set.cup;if(c&&c.nr<4){c.nr++;if(c.nr<4)net.set.tr=TRACKS.findIndex(t=>t.id===ALLECUPS.find(x=>x.id===c.id).t[c.nr])}pushLobby()}
 
 /* ================= OBERFLÄCHE ================= */
 const SCR=['titel','laden','menu','modus','gang','cups','wagen','sieger','sofa','solo','net','lobby','chars','ed','ecode','set','pause','res','film'];let cur='menu',setFrom='menu',paused=0;
@@ -1550,7 +1550,7 @@ const gross={},grossBild=t=>{const n=bildVon(t);return gross[n]||=Object.assign(
 const karteHtml=(t,z)=>`<img src="vorschau/${bildVon(t)}.jpg?v=${VBILD}" alt="" draggable="false">${shape(t)}<span class="titel" style="--band:${BAND[t.theme]||WELT[t.theme]?.band||'#b8e04a'}"><b>${esc(t.name)}</b><small>${z}</small></span>`;
 /* Vier Strecken pro Seite, oben die Zeichen der Cups zum Blättern. Eigene Strecken zeigen das Bild ihrer Landschaft und den Umriss gross */
 function trackCards(el,get,set){for(const t of TRACKS)if(!bildVor[t.id])(bildVor[t.id]=new Image()).src=`vorschau/${t.id}.jpg?v=${VBILD}`; // vorher laden, damit beim Blättern keine Karte leer ist
- const best=store.get('best',{}),A=allTracks(),neu=()=>{const n=Math.ceil(A.length/4);el.classList.toggle('eine',el.querySelectorAll('.karte').length===1);for(const b of el.querySelectorAll('.karte'))b.classList.toggle('on',get()===+b.dataset.i);if(el.id==='tList'&&el._n!==n){el._n=n;$('tPkt').replaceChildren(...Array.from({length:n},(_,i)=>{const b=document.createElement('button'),c=CUPS[i];b.className='cup';b.dataset.fx='ui_toggle';b.setAttribute('aria-label',c?c.n:'Weitere Strecken');b.dataset.i=c?c.n:'Weitere Strecken';b.innerHTML=`<i class="zei">${c?zeichen(c):Symbol64('strecke')}</i>`;b.onclick=()=>{const g=i-el._p;if(!g)return;const alt=gleitAlt(el);el._p=i;el._neu();alt(Math.sign(g))};return b}))}[...$('tPkt').children].forEach((b,i)=>b.classList.toggle('on',i===el._p));const w=A[get()];if(w)menue?.text(esc(w.name))};
+ const best=store.get('best',{}),A=allTracks(),neu=()=>{const n=Math.ceil(A.length/4);el.classList.toggle('eine',el.querySelectorAll('.karte').length===1);for(const b of el.querySelectorAll('.karte'))b.classList.toggle('on',get()===+b.dataset.i);if(el.id==='tList'&&el._n!==n){el._n=n;$('tPkt').replaceChildren(...Array.from({length:n},(_,i)=>{const b=document.createElement('button'),c=[...CUPS,...KLASSIK.filter(offen)][i];b.className='cup';b.dataset.fx='ui_toggle';b.setAttribute('aria-label',c?c.n:'Weitere Strecken');b.dataset.i=c?c.n:'Weitere Strecken';b.innerHTML=`<i class="zei">${c?zeichen(c):Symbol64('strecke')}</i>`;b.onclick=()=>{const g=i-el._p;if(!g)return;const alt=gleitAlt(el);el._p=i;el._neu();alt(Math.sign(g))};return b}))}[...$('tPkt').children].forEach((b,i)=>b.classList.toggle('on',i===el._p));const w=A[get()];if(w)menue?.text(esc(w.name))};
  el._neu=()=>{seiten(el,A,4,get(),bau,neu);neu()};const bau=(t,i)=>{const b=document.createElement('button'),eigen=!TRACKS.some(x=>x.id===t.id);b.className='karte'+(eigen?' eigen':'');b.dataset.i=i;const z=best[(pfad==='zeit'&&!$('solo').classList.contains('gruppe')?'z_':'')+t.id+'_'+$('laps').value+'_'+ +$('cls').value];
   b.innerHTML=karteHtml(t,z?fmt(z):'');
   b.onclick=()=>{set(i);snd.vor(songOf({track:t}),true);neu()};return b};el._neu();
@@ -1655,15 +1655,16 @@ $('wok').onclick=()=>{store.set('me',ed);if(pfad==='lobby'&&net.role){const me=n
 /* ================= CUPS =================
    gp ist der laufende Cup: c Cup, nr Rennen ab 0, grid Startfeld, pkt Punkte je Fahrer, ich eigene Fahrer, stand: Zwischenstand wird gezeigt.
    Gilt allein und im Splitscreen. Im Raum steht der Cup in net.set.cup, dort zählen die Punkte der Lobby */
-let gp=null,cuSel=0,cuRaum=false;
-const cupTitel=(c,nr)=>`${c.n}, Rennen ${nr+1} von 4`,strecke=id=>TRACKS.find(t=>t.id===id);
-function raumCup(){const q=net.set?.cup,c=q&&CUPS.find(c=>c.id===q.id);if(!c)return'';if(q.nr<4)return cupTitel(c,q.nr);const L=net.players.filter(p=>!p.watch).sort((a,b)=>b.pts-a.pts),b=L.filter(p=>p.pts===L[0].pts);return`${c.n} fertig: ${b.map(p=>p.name).join(' und ')} ${b.length>1?'gewinnen':'gewinnt'} mit ${L[0].pts} Punkten!`}
-function cupwahl(raum){cuRaum=raum;const M=store.get('pokale',{}),ST=store.get('sterne',{});$('cuGo').lastElementChild.textContent=raum?'Cup nehmen':'Cup starten';
- const info=()=>{const c=CUPS[cuSel];grossBild(strecke(c.t[0]));const T=TEMPO.find(t=>t.v===+$('cls').value);menue.text(c.n+(raum?'':` <small>${T.n}</small>`));$('cuVier').innerHTML=c.t.map(id=>`<figure><img src="vorschau/${id}.jpg?v=${VBILD}" alt="" draggable="false"><figcaption>${esc(strecke(id).name)}</figcaption></figure>`).join('')};
- $('cuList').replaceChildren(...CUPS.map((c,i)=>{const b=document.createElement('button'),m=M[c.id+'_'+ +$('cls').value];b.className='cup'+(i===cuSel?' on':'');b.setAttribute('aria-label',c.n);b.innerHTML=`<i class="zei">${zeichen(c)}</i>${m&&!raum?`<b class="pok" title="${m}. Platz">${pokalBild(m,ST[c.id+'_'+ +$('cls').value])}</b>`:''}`;
+let gp=null,cuSel=0,cuRaum=false,cuL=CUPS; // cuL: gezeigte Seite, CUPS oder KLASSIK
+const cupTitel=(c,nr)=>`${c.n}, Rennen ${nr+1} von 4`,strecke=id=>TRACKS.find(t=>t.id===id),offen=c=>c.t.every(strecke); // offen: alle vier Strecken sind da
+function raumCup(){const q=net.set?.cup,c=q&&ALLECUPS.find(c=>c.id===q.id);if(!c)return'';if(q.nr<4)return cupTitel(c,q.nr);const L=net.players.filter(p=>!p.watch).sort((a,b)=>b.pts-a.pts),b=L.filter(p=>p.pts===L[0].pts);return`${c.n} fertig: ${b.map(p=>p.name).join(' und ')} ${b.length>1?'gewinnen':'gewinnt'} mit ${L[0].pts} Punkten!`}
+function cupwahl(raum){cuRaum=raum;const M=store.get('pokale',{}),ST=store.get('sterne',{});$('cuKl').textContent=cuL===KLASSIK?'Alle Cups':'Klassiker Cups';$('cups').querySelector('h2').textContent=cuL===KLASSIK?'Klassiker Cups':'Cup wählen';
+ const info=()=>{const c=cuL[cuSel],zu=!offen(c);$('cuGo').disabled=zu;$('cuGo').lastElementChild.textContent=zu?'Kommt bald':raum?'Cup nehmen':'Cup starten';grossBild(strecke(c.t[0]));const T=TEMPO.find(t=>t.v===+$('cls').value);menue.text(c.n+(raum?'':` <small>${T.n}</small>`));$('cuVier').innerHTML=c.t.map(id=>!strecke(id)?'<figure class="leer"><div>?</div><figcaption>Kommt noch</figcaption></figure>':`<figure><img src="vorschau/${id}.jpg?v=${VBILD}" alt="" draggable="false"><figcaption>${esc(strecke(id).name)}</figcaption></figure>`).join('')};
+ $('cuList').replaceChildren(...cuL.map((c,i)=>{const b=document.createElement('button'),m=M[c.id+'_'+ +$('cls').value];b.className='cup'+(i===cuSel?' on':'');b.setAttribute('aria-label',c.n);b.innerHTML=`<i class="zei">${zeichen(c)}</i>${m&&!raum?`<b class="pok" title="${m}. Platz">${pokalBild(m,ST[c.id+'_'+ +$('cls').value])}</b>`:''}`;
   b._waehl=()=>{cuSel=i;for(const x of $('cuList').children)x.classList.toggle('on',x===b);info()};b.dataset.fx='ui_toggle';b.onclick=()=>b.classList.contains('on')&&!padOn?$('cuGo').click():b._waehl();return b}));show('cups');info()}
-$('cuback').onclick=()=>cuRaum?streckenwahl(true):sofa.an?openGang(pfad):openWagen();$('sCup').onclick=()=>cupwahl(true);
-$('cuGo').onclick=()=>{const c=CUPS[cuSel];if(cuRaum){net.set.cup={id:c.id,nr:0};net.set.tr=TRACKS.findIndex(t=>t.id===c.t[0]);return lobby()}
+$('cuKl').onclick=()=>{cuL=cuL===KLASSIK?CUPS:KLASSIK;cuSel=0;cupwahl(cuRaum)};
+$('cuback').onclick=()=>cuL===KLASSIK?$('cuKl').onclick():cuRaum?streckenwahl(true):sofa.an?openGang(pfad):openWagen();$('sCup').onclick=()=>cupwahl(true);
+$('cuGo').onclick=()=>{const c=cuL[cuSel];if(!offen(c))return;if(cuRaum){net.set.cup={id:c.id,nr:0};net.set.tr=TRACKS.findIndex(t=>t.id===c.t[0]);return lobby()}
  let grid,ich;if(sofa.an){grid=sofa.feld();ich=sofa.sitz.map(s=>'p'+s.i)}else{goWide();const m=myChar();grid=[...bots(11,[m.n]),{id:'me',name:m.n,ch:m,bot:false}];ich=['me']}
  for(const g of grid)if(g.bot)g.skill=rnd(1,.93); // wer stark ist, bleibt es den ganzen Cup
  gp={c,nr:0,cls:+$('cls').value,grid,ich,pkt:{},stand:false};cupRennen()};
@@ -1689,7 +1690,7 @@ function siegerehrung(){const L=cupRang(),c=gp.c,ich=gp.ich.map(id=>L.findIndex(
  if(sofa.an)sofa.fertig();const neu=pokalMerke(c.id+'_'+gp.cls,best,st);
  $('sgZ').innerHTML=zeichen(c);$('sgT').textContent=c.n;$('sgS').innerHTML=best<4?pokalBild(best,st):'';$('sgN').textContent=(zwei?ich.map((p,i)=>`Spieler ${i+1}: ${p}. Platz`).join(', ')+'.':best===1?st===3?'Alle vier Rennen gewonnen!':'Du hast den Cup gewonnen!':best<4?`${best}. Platz, der Pokal gehört dir!`:`${best}. Platz. Für einen Pokal brauchst du Platz 3.`)+(best===1&&st<3&&!zwei?` Für den ${['ersten','zweiten','dritten'][st]} Stern ${(n=>n===1?'fehlt 1 Punkt':`fehlen ${n} Punkte`)([54,57,60][st]-L[0].p)}.`:'')+(neu&&best<4?' Neu in deiner Sammlung.':'');$('sgL').innerHTML=cupZeilen(L);
  SG.start({c,best,sterne:st,fotos,L:L.map(({g,p})=>({ch:cleanChar(g.ch),name:g.name,p,ich:gp.ich.includes(g.id)}))});gp=null;show('sieger')}
-const siegerWeg=f=>()=>{if(!SG.fertig)return;SG.ende();attract();f()};$('sgM').onclick=siegerWeg(()=>{if(sofa.an)sofa.verlassen();else show('menu')});$('sgW').onclick=siegerWeg(()=>{cuSel=(cuSel+1)%CUPS.length;cupwahl(false)});
+const siegerWeg=f=>()=>{if(!SG.fertig)return;SG.ende();attract();f()};$('sgM').onclick=siegerWeg(()=>{if(sofa.an)sofa.verlassen();else show('menu')});$('sgW').onclick=siegerWeg(()=>{cuSel=(cuSel+1)%cuL.length;cupwahl(false)});
 
 /* --- Einstellungen --- */
 const fill=i=>i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%');
