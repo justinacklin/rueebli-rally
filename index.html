@@ -144,7 +144,7 @@ import{Haus}from'./haus.js?v=3';
 import{Baender}from'./baender.js?v=1';
 import{Kit}from'./welten/kit.js?v=5';
 import{boxen,schanzen}from'./kisten.js?v=1';
-import{glaetten}from'./glatt.js?v=1';
+import{glaetten}from'./glatt.js?v=1';import{breiten}from'./breite.js?v=1';
 import{raum,raeumen,landungen}from'./bahnfrei.js?v=2';
 import Vorspann,{FLUG,STEH,VORLAUF}from'./vorspann.js?v=3';
 // Liste aller neuen Welten, dort eintragen
@@ -249,6 +249,10 @@ class Track{
   this.S=this.S.map((_,i)=>{let a=0;for(let k=-3;k<=3;k++)a+=this.S[mod(i+k,n)];return a/7});
   const kr=this.T.map((T,i)=>this.T[(i+1)%n].clone().sub(this.T[mod(i-1,n)]).dot(this.B[i])/(2*this.ds));
   this.K=kr.map((_,i)=>{let a=0;for(let k=-3;k<=3;k++)a+=kr[mod(i+k,n)];return a/7});
+  // Breite wechseln lassen: nicht am Start, nicht an Schanzen und Landungen, nicht wo die Abkürzung ansetzt
+  const bf=new Float32Array(n).fill(1);{const zu=(a,b)=>{for(let i=Math.floor(a);i<=b;i++)bf[mod(i,n)]=0};zu(-34/this.ds,16/this.ds);for(const o of d.obj)if('jgfztly'.includes(o[0]))zu(o[1]*n-24/this.ds,o[1]*n+(o[0]==='f'?(o[3]||FLY)+90:o[0]==='g'?GAP+46:o[0]==='l'?(o[3]||60)+10:34)/this.ds);const ak=ABK[d.id];if(ak)for(const p of[ak.a,ak.b]){const i=this.nearest(...p)[0];zu(i-34/this.ds,i+34/this.ds)}
+   const k=Math.round(12/this.ds),r=bf.slice();for(let i=0;i<n;i++){let a=0;for(let j=-k;j<=k;j++)a+=r[mod(i+j,n)];bf[i]=Math.max(0,Math.min(r[i],a/(2*k+1)*2-1))}}
+  breiten(d.id,this.W,null,bf,this.L);this.bf=bf;
   this.frei=new Uint8Array(n);this.ramps=[];this.pads=[];this.boxes=[];this.coins=[];this.kris=[];this.minis=[];this.schnapp=[];this.quer=[];this.quell=[];this.pendel=[];this.baender=[];this.matten=[];this.stampf=[];this.roller=[];this.teller=[];this.klapp=[];this.lawinen=[];this.wirbel=[];this.jg=WELT[d.theme]?.sprung||P.jumpG;
   for(const o of d.obj){const u=o[1]*n,W=this.W[Math.floor(u)%n],fl=o[0]==='f'?o[3]||FLY:GAP;
    if(o[0]==='b')this.pads.push({u,lat:clamp(o[2],-W+2.2,W-2.2)});
@@ -278,7 +282,7 @@ class Track{
    const ak=ABK[this.d.id];if(ak)for(const p of[ak.a,ak.b])if(Math.hypot(this.C[i].x-p[0],this.C[i].z-p[1])<70)m=SH;return Math.max(SH,m)});
   for(const r of this.ramps)for(let k=-8;k<(RAMP+(r.g||r.f?r.l:0))/ds+6;k++)M[mod(Math.floor(r.u)+k,n)]=SH;
   const tief=M.map((_,i)=>{let m=99;for(let k=-7;k<=7;k++)m=Math.min(m,M[mod(i+k,n)]);return m});
-  this.S=this.S.map((x,i)=>{let a=0;for(let k=-7;k<=7;k++)a+=tief[mod(i+k,n)];let offen=0;for(let k=-10;k<=10;k++)offen|=this.open[mod(i+k,n)];if(offen)return x;let z=SH;for(let k=-9;k<=9;k++)z=Math.min(z,eng[mod(i+k,n)]+Math.max(0,Math.abs(k)-3)*.5);return z<SH?Math.min(x,z):Math.max(x,a/15)})}
+  this.S=this.S.map((x,i)=>{let a=0;for(let k=-7;k<=7;k++)a+=tief[mod(i+k,n)];let offen=0;for(let k=-10;k<=10;k++)offen|=this.open[mod(i+k,n)];if(offen)return x;let z=SH;for(let k=-9;k<=9;k++)z=Math.min(z,eng[mod(i+k,n)]+Math.max(0,Math.abs(k)-3)*.5);return z<SH?Math.min(x,z):Math.max(x,a/15)});breiten(this.d.id,this.W.slice(),this.S,this.bf,this.L)}
  /* Abkürzung: ein zweiter Weg mit eigenen Querschnitten. a und b sind Punkte [x,z] auf der Strecke, sg die Seite, w die halbe Breite.
     u auf dem Nebenweg zählt anteilig zur Runde (q), darum stimmen Rang und Rundenzahl auch hier */
  abkuerzung({a,b,sg,w,br=SUMPF}){const ia=this.nearest(...a)[0],ib=this.nearest(...b)[0],f=newF(),e=(i,l)=>{this.frame(i,f);return f.c.clone().addScaledVector(f.B,sg*l)},W=i=>this.W[i]+this.S[i];
