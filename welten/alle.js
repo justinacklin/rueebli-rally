@@ -18,4 +18,5 @@ import flipper from'./flipper.js?v=4';
 import tornado from'./tornado.js?v=3';
 import donner from'./donner.js?v=1';
 import marroni from'./marroni.js?v=3';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,wolken,flipper,weihnacht,tornado,donner,marroni];
+import pulver from'./pulver.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,wolken,flipper,weihnacht,tornado,donner,marroni,pulver];

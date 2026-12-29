@@ -69,7 +69,7 @@ export function randDeko({THREE,G,Bake,ART,stoff,vMat,sMat,tr,sc,WL,th,saum,heig
  {const f={schnee:'#8a9ac0',fels:th.ground2,sand:'#b89a70'}[saum[0]?.art]||'#8d9088',b=new Bake().als('fels').add(G.lo,f,0,.35,0,1,.75,.85,.2,.5).add(G.stein,f,.75,.15,.4,.45,.35,.4,.4,1.7).add(G.stein,f,-.7,.1,.5,.35,.26,.3,1,.3);if(saum[0]?.art==='schnee')b.als('schnee').add(G.mit,'#ffffff',0,.82,0,.7,.26,.6);viele(b.geo(),L.stein,vMat,{fern:170})}
  {const b=new Bake().als('laub').add(G.busch,gr,0,.7,0,1.1,.95,1.05).add(G.busch,g2,.85,.5,.35,.7,.62,.7).add(G.busch,gr,-.7,.45,.4,.75,.6,.7);viele(b.geo(),L.busch,vMat,{fern:160})}
  {const b=new Bake().als('haut').add(G.cyl8,'#fff3dc',0,.4,0,.2,.9,.2).als('lack').add(G.half,'#b8562f',0,.75,0,.62,.5,.62).als('haut').add(G.cyl8,'#e8d8b8',.6,.2,.3,.12,.5,.12).als('lack').add(G.half,'#c96a3a',.6,.4,.3,.36,.3,.36);for(let i=0;i<6;i++)b.add(G.kug,'#fff3dc',Math.cos(i*1.05)*.42,1.08,Math.sin(i*1.05)*.42,.08,.05,.08);viele(b.geo(),L.pilz,vMat,{schatten:false,fern:90})}
- viele(new Bake().als('schnee').add(G.sph,'#ffffff',0,.1,0,1.2,.55,1).add(G.sph,'#eef5ff',.8,.05,.4,.7,.35,.6).geo(),L.haufen,vMat,{schatten:false,fern:150});
+ viele(new Bake().als('schnee').add(G.kug,'#ffffff',0,.1,0,1.2,.55,1).add(G.kug,'#eef5ff',.8,.05,.4,.7,.35,.6).geo(),L.haufen,vMat,{schatten:false,fern:150});
  {const b=new Bake().als('holz').add(G.cyl8,'#5e4634',0,.5,0,.18,1.2,.18);for(let i=0;i<4;i++)b.als('laub').add(G.cone,'#2f6e55',0,1.3+i*.75,0,1.35-i*.28,1.35,1.35-i*.28).als('schnee').add(G.cone,'#ffffff',0,1.62+i*.75,0,1.02-i*.23,.85,1.02-i*.23);viele(b.geo(),L.tanne,vMat)}
 
  let nr=0;return{weit:1,tick(t){// Weit Entferntes ausblenden, reihum geprüft

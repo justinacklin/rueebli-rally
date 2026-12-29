@@ -7,7 +7,7 @@ export const CUPS=[
 {id:'laternen',n:'Laternen Cup',f:'#7a3fc0',t:['hafen2','pixel','flipper','schloss']},
 {id:'raketen',n:'Raketen Cup',f:'#e0457b',t:['wolken','tornado','vulkan','orbit']}];
 // Klassiker Cups: eigene Seite hinter dem Knopf unten rechts. '' ist ein Platz für eine Strecke, die noch kommt. Gesperrt, bis alle vier Strecken da sind (siehe offen() in index.html)
-export const KLASSIK=[{id:'klassik',n:'Klassiker Cup',f:'#c8452e',t:['donner','marroni','','']}];
+export const KLASSIK=[{id:'klassik',n:'Klassiker Cup',f:'#c8452e',t:['donner','marroni','pulver','']}];
 export const ALLECUPS=[...CUPS,...KLASSIK];
 export const PUNKTE=[15,12,10,9,8,7,6,5,4,3,2,1];
 // Sterne wie beim Vorbild: 60 Punkte (alle vier Rennen gewonnen) drei, ab 57 zwei, ab 54 einer. Nur zum goldenen Pokal
