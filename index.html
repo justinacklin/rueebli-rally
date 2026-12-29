@@ -144,7 +144,7 @@ import{Haus}from'./haus.js?v=3';
 import{Baender}from'./baender.js?v=1';
 import{Kit}from'./welten/kit.js?v=5';
 import{boxen,schanzen}from'./kisten.js?v=1';
-import{glaetten}from'./glatt.js?v=1';import{breiten}from'./breite.js?v=1';
+import{glaetten}from'./glatt.js?v=1';import{breiten}from'./breite.js?v=2';
 import{raum,raeumen,landungen}from'./bahnfrei.js?v=2';
 import Vorspann,{FLUG,STEH,VORLAUF}from'./vorspann.js?v=3';
 // Liste aller neuen Welten, dort eintragen
@@ -1007,7 +1007,8 @@ const VS=Vorspann({THREE,ren,cam});
 let race=null,sofa=null;const net={role:null,off:0};
 const clock=()=>performance.now()/1000+net.off;
 const wrapD=(a,n)=>{a=mod(a,n);return a>n/2?a-n:a};
-const bestId=r=>(r.cfg.zeit?'z_':'')+r.cfg.track.id+'_'+r.laps+'_'+r.cls;
+// Neu gezogene Strecken führen eigene Bestzeiten, die alten bleiben unter der alten id gespeichert
+const neuId=id=>({pirat:'pirat2'})[id]||id,bestId=r=>(r.cfg.zeit?'z_':'')+neuId(r.cfg.track.id)+'_'+r.laps+'_'+r.cls;
 const GE=Geist({THREE,Kart,kartModel,look,store,cleanChar,cam,fmt:t=>fmt(t),weg:k=>{try{localStorage.removeItem('rr_'+k)}catch{}}});
 function startRace(cfg,mode){
  if(race)race.w.dispose();
@@ -1558,7 +1559,7 @@ const karteHtml=(t,z)=>`<img src="vorschau/${bildVon(t)}.jpg?v=${VBILD}" alt="" 
 /* Vier Strecken pro Seite, oben die Zeichen der Cups zum Blättern. Eigene Strecken zeigen das Bild ihrer Landschaft und den Umriss gross */
 function trackCards(el,get,set){for(const t of TRACKS)if(!bildVor[t.id])(bildVor[t.id]=new Image()).src=`vorschau/${t.id}.jpg?v=${VBILD}`; // vorher laden, damit beim Blättern keine Karte leer ist
  const best=store.get('best',{}),A=allTracks(),neu=()=>{const n=Math.ceil(A.length/4);el.classList.toggle('eine',el.querySelectorAll('.karte').length===1);for(const b of el.querySelectorAll('.karte'))b.classList.toggle('on',get()===+b.dataset.i);if(el.id==='tList'&&el._n!==n){el._n=n;$('tPkt').replaceChildren(...Array.from({length:n},(_,i)=>{const b=document.createElement('button'),c=[...CUPS,...KLASSIK.filter(offen)][i];b.className='cup';b.dataset.fx='ui_toggle';b.setAttribute('aria-label',c?c.n:'Weitere Strecken');b.dataset.i=c?c.n:'Weitere Strecken';b.innerHTML=`<i class="zei">${c?zeichen(c):Symbol64('strecke')}</i>`;b.onclick=()=>{const g=i-el._p;if(!g)return;const alt=gleitAlt(el);el._p=i;el._neu();alt(Math.sign(g))};return b}))}[...$('tPkt').children].forEach((b,i)=>b.classList.toggle('on',i===el._p));const w=A[get()];if(w)menue?.text(esc(w.name))};
- el._neu=()=>{seiten(el,A,4,get(),bau,neu);neu()};const bau=(t,i)=>{const b=document.createElement('button'),eigen=!TRACKS.some(x=>x.id===t.id);b.className='karte'+(eigen?' eigen':'');b.dataset.i=i;const z=best[(pfad==='zeit'&&!$('solo').classList.contains('gruppe')?'z_':'')+t.id+'_'+$('laps').value+'_'+ +$('cls').value];
+ el._neu=()=>{seiten(el,A,4,get(),bau,neu);neu()};const bau=(t,i)=>{const b=document.createElement('button'),eigen=!TRACKS.some(x=>x.id===t.id);b.className='karte'+(eigen?' eigen':'');b.dataset.i=i;const z=best[(pfad==='zeit'&&!$('solo').classList.contains('gruppe')?'z_':'')+neuId(t.id)+'_'+$('laps').value+'_'+ +$('cls').value];
   b.innerHTML=karteHtml(t,z?fmt(z):'');
   b.onclick=()=>{set(i);snd.vor(songOf({track:t}),true);neu()};return b};el._neu();
  if(!el._w){el._w=1;let x0=null,y0=0,zu=0; // wischen oder am Mausrad drehen blättert
