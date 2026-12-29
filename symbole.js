@@ -40,8 +40,9 @@ S.item_8=`<circle cx="32" cy="32" r="27" fill="#2589c8"/><path d="M32 5 A27 27 0
 S.item_G=S.item_e.replaceAll('#d93829','#ffc629').replaceAll('#a51824','#e09a10');
 for(const[z,q]of[['B','p'],['S','s'],['R','r'],['E','e']])S['item_'+z]=[[19,1],[1,27],[34,27]].map(([x,y])=>`<g transform="translate(${x} ${y}) scale(.46)" stroke-width="5">${S['item_'+q]}</g>`).join('');
 /* Bilder aus der Gemini App in symbole/, freigestellt. Was hier steht, ersetzt die Zeichnung von oben */
-const V=2,bild=n=>`<image href="symbole/${n}.webp?v=${V}" width="64" height="64" decoding="sync"/>`,da=[];
-for(const n of 'item_r item_s item_b item_e item_G item_p item_g item_k raeppler item_T item_C item_o item_u item_l item_f item_w item_a item_8 pokal stoppuhr fahne solo welt item_t freunde figur strecke zahnrad steuerung ton musik vollbild los nochmals verlassen zurueck weiter pause tempo0 tempo1 tempo2 tempo3'.split(' ')){S[n]=bild(n);const i=new Image();i.src=`symbole/${n}.webp?v=${V}`;da.push(i)}
+// Dateinamen dürfen sich nicht nur in Gross und klein unterscheiden (Windows Server)
+const V=2,DATEI={item_G:'item_goldpilz',item_g:'item_schild',item_T:'item_stern',item_t:'item_tinte'},pfad=n=>`symbole/${DATEI[n]||n}.webp?v=${V}`,bild=n=>`<image href="${pfad(n)}" width="64" height="64" decoding="sync"/>`,da=[];
+for(const n of 'item_r item_s item_b item_e item_G item_p item_g item_k raeppler item_T item_C item_o item_u item_l item_f item_w item_a item_8 pokal stoppuhr fahne solo welt item_t freunde figur strecke zahnrad steuerung ton musik vollbild los nochmals verlassen zurueck weiter pause tempo0 tempo1 tempo2 tempo3'.split(' ')){S[n]=bild(n);const i=new Image();i.src=pfad(n);da.push(i)}
 S._bilder=da; // vorgeladen halten, damit beim Auslosen nichts blinkt
 S.item_c=S.raeppler;for(const[z,q]of[['B','p'],['S','s'],['R','r'],['E','e']])S['item_'+z]=[[17,0],[0,27],[34,27]].map(([x,y])=>`<g transform="translate(${x} ${y}) scale(.48)">${bild('item_'+q)}</g>`).join('');
 return n=>`<svg viewBox="0 0 64 64" fill="none" stroke="#1c1917" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${S[n]||''}</svg>`})();
