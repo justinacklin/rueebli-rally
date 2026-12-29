@@ -148,7 +148,7 @@ import{glaetten}from'./glatt.js?v=1';
 import{raum,raeumen,landungen}from'./bahnfrei.js?v=2';
 import Vorspann,{FLUG,STEH,VORLAUF}from'./vorspann.js?v=3';
 // Liste aller neuen Welten, dort eintragen
-import{NEU}from'./welten/alle.js?v=49';
+import{NEU}from'./welten/alle.js?v=50';
 // Neu gebaute alte Strecken
 import chilbi2 from'./welten/chilbi2.js?v=6';
 import eis2 from'./welten/eis2.js?v=5';
@@ -284,7 +284,7 @@ class Track{
  abkuerzung({a,b,sg,w,br=SUMPF}){const ia=this.nearest(...a)[0],ib=this.nearest(...b)[0],f=newF(),e=(i,l)=>{this.frame(i,f);return f.c.clone().addScaledVector(f.B,sg*l)},W=i=>this.W[i]+this.S[i];
   const dir=(i,z)=>{this.frame(i,f);return f.B.clone().multiplyScalar(sg*z).addScaledVector(f.T,.78).normalize()},da=dir(ia,.62),db=dir(ib,-.62),A=e(ia,W(ia)-1),B=e(ib,W(ib)-1),k=A.distanceTo(B)*.46,p=[];
   for(let i=8;i>0;i--)p.push(A.clone().addScaledVector(da,-i*DS));const cv=new THREE.CubicBezierCurve3(A,A.clone().addScaledVector(da,k),B.clone().addScaledVector(db,-k),B),m=Math.round(cv.getLength()/DS);for(let i=0;i<=m;i++)p.push(cv.getPointAt(i/m));for(let i=1;i<=8;i++)p.push(B.clone().addScaledVector(db,i*DS));
-  const c=this.cut=Object.create(Track.prototype),n=c.n=p.length;Object.assign(c,{C:p,T:[],N:[],B:[],W:p.map((_,i)=>w+Math.max(0,24-i)*.22),S:p.map(()=>1.9),K:p.map(()=>0),L:n*DS,ds:DS,gap:new Uint8Array(n),open:new Uint8Array(n),frei:new Uint8Array(n),ramps:[],pads:[],kris:[],minis:[],schnapp:[],quer:[],quell:[],pendel:[],baender:[],matten:[],stampf:[],roller:[],teller:[],klapp:[],lawinen:[],wirbel:[],kanten:[],jg:this.jg,sumpf:br,u0:ia,q:mod(ib-ia,this.n)/m,m0:8});
+  const c=this.cut=Object.create(Track.prototype),n=c.n=p.length;Object.assign(c,{d:this.d,C:p,T:[],N:[],B:[],W:p.map((_,i)=>w+Math.max(0,24-i)*.22),S:p.map(()=>1.9),K:p.map(()=>0),L:n*DS,ds:DS,gap:new Uint8Array(n),open:new Uint8Array(n),frei:new Uint8Array(n),ramps:[],pads:[],kris:[],minis:[],schnapp:[],quer:[],quell:[],pendel:[],baender:[],matten:[],stampf:[],roller:[],teller:[],klapp:[],lawinen:[],wirbel:[],kanten:[],jg:this.jg,sumpf:br,u0:ia,q:mod(ib-ia,this.n)/m,m0:8});
   for(let i=0;i<n;i++){const T=p[Math.min(i+1,n-1)].clone().sub(p[Math.max(i-1,0)]).normalize(),q=i<8?1-i/16:i>=n-8?1-(n-1-i)/16:0,z=i<n/2?ia:ib,g=clamp(1-Math.min(i-8,n-9-i)/8)*(q||1),up=V(0,1,0).lerp(this.N[z],clamp(g)).normalize(),R=T.clone().cross(up).normalize();c.T.push(T);c.B.push(R);c.N.push(R.clone().cross(T))}
   // Wo der Nebenweg die Strecke berührt, fehlt deren Bande
   for(const z of[ia,ib])for(let i=z-30;i<z+30;i++){const j=mod(i,this.n),q=e(j,W(j)),k=z===ia?8:n-9,o=c.C.slice(z===ia?0:n-16,z===ia?16:n).some((C,x)=>{const l=x+(z===ia?0:n-16),d=q.clone().sub(C);return Math.abs(d.dot(c.T[l]))<2&&Math.abs(d.dot(c.B[l]))<c.W[l]+.4});if(o)this.frei[j]=1}
@@ -295,7 +295,7 @@ class Track{
   o.c.lerpVectors(this.C[i],this.C[j],t);o.T.lerpVectors(this.T[i],this.T[j],t).normalize();o.N.lerpVectors(this.N[i],this.N[j],t).normalize();o.B.crossVectors(o.T,o.N).normalize();o.N.crossVectors(o.B,o.T);
   o.w=lerp(this.W[i],this.W[j],t);o.sh=lerp(this.S[i],this.S[j],t);o.k=lerp(this.K[i],this.K[j],t);return o}
  project(p,u,o){const n=this.n,r=Math.round(u);let b=1e9,bi=r;for(let k=-7;k<=7;k++){const d=this.C[mod(r+k,n)].distanceToSquared(p);if(d<b){b=d;bi=r+k}}
-  let q=bi;for(let z=0;z<2;z++){this.frame(q,o);q+=clamp(tmpA.copy(p).sub(o.c).dot(o.T)/(this.dl?.[o.i]||this.ds),-1,1)}this.frame(q,o);return q}
+  let q=bi;for(let z=0;z<4;z++){this.frame(q,o);tmpA.copy(p).sub(o.c);const l=this.dl?.[o.i]||this.ds,e=tmpA.dot(o.T)/l,k=Math.max(.3,1-(tmpA.dot(this.T[(o.i+1)%n])-tmpA.dot(this.T[o.i]))/l),d=clamp(e/k,-1,1);q+=d;if(Math.abs(d)<.002)break} /* k: weit aussen in der Kurve ist ein Schritt länger. Ohne das blieb man am Rand enger Kurven stehen */this.frame(q,o);return q}
  flyAt(u){return this.ramps.find(r=>{const d=mod(u-r.u,this.n)*this.ds;return r.f&&d>RAMP*.7&&d<RAMP+8})}
  // Vor der Landung wölbt sich die Strasse nach unten (gezeichnet in bahnfrei.js). Wer knapp zu kurz kommt, setzt dort auf und rollt hinauf
  kante(u,lat,o){if(Math.abs(lat)<=o.w+o.sh)for(const k of this.kanten){const d=mod(k.u-u,this.n)*this.ds;if(d<k.l)return -KF*d*d/k.l}return -1e3}
@@ -464,7 +464,7 @@ const RW=2.6,RH0=1.3,RV={'1':15,'-1':13},rollAt=(l,t)=>{const T=l.l/RV[l.s]+RW+.
 function ereignisse(r,t,dt){const tr=r.tr;
  for(const h of tr.schnapp){const w=tr.W[Math.floor(h.u)%tr.n],b=bissAt(h,t,w);if(!b.beisst&&(b.p??9)<2){let m=9,z=0;for(const k of r.karts){const d=wrapD(k.u-h.u,tr.n)*tr.ds+k.v*.2;if(Math.abs(d)<m&&k.lat*h.sg>0){m=Math.abs(d);z=clamp(d,-3,3)}}h.ax=lerp(h.ax,z,damp(8,dt))}
   if(b.beisst)for(const k of r.karts)if(k.local&&!k.ab&&k.h<2&&k.h>-1){const d=wrapD(k.u-h.u,tr.n)*tr.ds-h.ax,l=k.lat-b.lat;if(d*d+l*l<4.4){if(k.wind>0)h.z=t+6;k.hit('x')}}}
- for(const l of tr.quer){if(t<l.z)continue;const q=querAt(l,t);for(const k of r.karts)if(k.local&&!k.ab&&k.h<1.7&&k.h>-1){const d=wrapD(k.u-l.u,tr.n)*tr.ds;if(Math.abs(d)<2.3&&Math.abs(k.lat-q.lat)<2){if(k.wind>0){l.z=t+5;l.wo=q.lat;l.t0=t}k.hit('x')}}}
+ for(const l of tr.quer){if(t<l.z)continue;const q=querAt(l,t);for(const k of r.karts)if(k.local&&!k.ab&&k.h<1.7&&k.h>-1){const d=wrapD(k.u-l.u,tr.n)*tr.ds;if(Math.abs(d)<2.3*(WELT[tr.d.theme]?.querr||1)&&Math.abs(k.lat-q.lat)<2*(WELT[tr.d.theme]?.querr||1)){if(k.wind>0){l.z=t+5;l.wo=q.lat;l.t0=t}k.hit('x')}}}
  for(const l of tr.stampf){const q=stampfAt(l,t);if(!q.da)continue;for(const k of r.karts)if(k.local&&!k.ab&&k.h>-1&&k.h<3){const d=wrapD(k.u-l.u,tr.n)*tr.ds,x=k.lat-q.lat;if(d*d+x*x<7.3&&!(k.wind>0))k.hit('x')}}
  for(const l of tr.roller){if(t<l.z)continue;const q=rollAt(l,t);if(!q.an||q.auf<.6)continue;for(const k of r.karts)if(k.local&&!k.ab&&k.h>-1&&k.h<2.6){const d=wrapD(k.u-l.u,tr.n)*tr.ds-q.d,x=k.lat-q.lat;if(d*d+x*x<6.8){if(k.wind>0)l.z=t+4;k.hit('x')}}}
  for(const l of tr.pendel){if(t<l.z)continue;const q=pendAt(l,t),y=PL-Math.sqrt(PL*PL-q*q);for(const k of r.karts)if(k.local&&!k.ab&&k.h>-1&&k.h<y+3&&k.h+1.7>y){const d=wrapD(k.u-l.u,tr.n)*tr.ds;if(Math.abs(d)<1.5&&Math.abs(k.lat-q)<2){if(k.wind>0)l.z=t+3;k.hit('x')}}}
@@ -478,7 +478,7 @@ function ausweichen(k,tr,t,lane,w){if(k.ab)return lane;const weit=k.skill>.95?38
  for(const m of tr.minis){const d=wrapD(m.u-k.u,tr.n)*tr.ds;if(d>5&&d<45&&k.skill>.965&&Math.abs(k.lat-m.lat)<6)lane=m.lat}
  for(const b of tr.baender){const d=wrapD(b.u-k.u,tr.n)*tr.ds;if(d>-b.l+6&&d<30&&k.skill>.955&&bandV(b,t+Math.max(0,d)/Math.max(8,k.v))>0)lane=b.lat}
  for(const h of tr.schnapp){const d=wrapD(h.u-k.u,tr.n)*tr.ds;if(d>-2&&d<weit&&lane*h.sg>w-6.5)lane=h.sg*(w-6.5)}
- for(const l of tr.quer){const d=wrapD(l.u-k.u,tr.n)*tr.ds;if(d>0&&d<weit&&t>l.z){const q=querAt(l,t+d/Math.max(8,k.v)).lat;if(Math.abs(lane-q)<4.2){const g=lane>=q?1:-1;lane=q+g*4.2;if(Math.abs(lane)>w-1)lane=q-g*4.2}}}
+ for(const l of tr.quer){const d=wrapD(l.u-k.u,tr.n)*tr.ds;if(d>0&&d<weit&&t>l.z){const q=querAt(l,t+d/Math.max(8,k.v)).lat;const br=2.2+2*(WELT[tr.d.theme]?.querr||1);if(Math.abs(lane-q)<br){const g=lane>=q?1:-1;lane=q+g*br;if(Math.abs(lane)>w-1)lane=q-g*br}}}
  for(const l of tr.stampf){const d=wrapD(l.u-k.u,tr.n)*tr.ds;if(d>0&&d<weit){const q=stampfAt(l,t+d/Math.max(8,k.v));if((q.da||q.p>1&&q.p<2.4)&&Math.abs(lane-q.lat)<4){const g=q.lat>0?-1:1;lane=q.lat+g*4.4}}}
  for(const l of tr.roller){const e=wrapD(k.u-l.u,tr.n)*tr.ds;if(e>-45&&e<l.l+4){const q=rollAt(l,t),d=q.d-e;if(q.an&&d>-1&&d<weit*(l.s<0?1.5:.7)&&Math.abs(lane-q.lat)<4){const g=q.lat>0?-1:1;lane=q.lat+g*4.4}}}
  for(const l of tr.pendel){const d=wrapD(l.u-k.u,tr.n)*tr.ds;if(d>0&&d<weit){const q=pendAt(l,t+d/Math.max(8,k.v));if(Math.abs(lane-q)<4){const g=q>0?-1:1;lane=q+g*4.2}}}
