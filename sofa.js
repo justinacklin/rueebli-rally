@@ -50,11 +50,15 @@ function male(){for(const s of sitz){const e=$('sofa'+s.i),n='Spieler '+(s.i+1);
   if(!s.q){e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><h2>Mitmachen</h2><p>${kb('A')} oder ${kb('✕')} am Controller</p><p>Switch: ${kb('B')}, Paar ${kb('L')}${kb('R')}, einzeln ${kb('SL')}${kb('SR')}</p>${sitz.some(o=>o.q?.t==='K')?'':`<p>Tastatur: ${kb('Enter')}</p>`}</div>`;continue}
   const K=s.q.t==='K',T=K?['Enter',D.zTaste()]:tasten(lies(s.q));
   e.classList.toggle('dreht',!!s.teil);const fuss=`${s.ok?'Bereit!':kb(T[0])+(s.teil===3?' bereit':s.teil?' weiter':' weiter zum Fahrzeug')} &nbsp; ${kb(T[1])} ${s.ok?'doch nicht':s.teil?'zurück':'aussteigen'}`;
+  const war=!s.teil&&!!e.querySelector('.wz');
   // Fahrzeug: die Walzen bleiben stehen, nur Text und Werte ändern sich
-  if(s.teil){const W=walzen(s),neu=!e.contains(W[0].el);if(neu){e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><div class="wz"></div><div class="wn"></div><div class="werte"></div><p></p></div>`;e.querySelector('.wz').append(...W.map(w=>w.el))}
+  if(s.teil){const W=walzen(s),neu=!e.contains(W[0].el);if(neu){e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><div class="wz"></div><div class="wn"></div><div class="werte"></div><p></p></div>`;e.querySelector('.wz').append(...W.map(w=>w.el));herein(e)}
    D.walzenText(W);const[k,,TT]=D.TEILE[s.teil-1];e.querySelector('.wn').textContent=TT[s.ch[k]].n;e.querySelector('.werte').innerHTML=D.werteHtml(s.ch);e.querySelector('p').innerHTML=fuss;if(neu)D.walzenAuf(W,3);continue}
   e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><div class="sf"><button class="rund" data-g="-1" aria-label="Vorherige Figur">${Symbol64('weiter')}</button><h2>${esc(s.ch.n)}</h2><button class="rund" data-g="1" aria-label="Nächste Figur">${Symbol64('weiter')}</button></div>${s.ok?'':`<button data-alt>${kb(K?'C':T[5])} ${s.alt?'Neue':'Alte'} Charaktere</button>`}<p>${fuss}</p></div>`;
+  if(war)herein(e);
   for(const b of e.querySelectorAll('[data-g]'))b.onclick=()=>{if(!s.ok)stick(s,+b.dataset.g,0)};for(const b of e.querySelectorAll('[data-alt]'))b.onclick=()=>alte(s)}}
+// Wechsel zwischen Figur und Fahrzeug: die Tafel schiebt sich herein
+const herein=e=>e.querySelector('.tafel').classList.add('rein');
 const wer=a=>a.map(s=>'Spieler '+(s.i+1)).join(', ').replace(/, ([^,]*)$/,' und $1');
 function bereit(s){if(s.teil<3){s.teil++;D.modell(s.i,s.ch,s.teil===3);fx('ui_ok');return male()}s.ok=true;fx('ui_ok');male();if(sitz.every(s=>s.ok))setTimeout(()=>{if(phase==='sitze'&&sitz.every(s=>s.ok))strecke()},350)}
 const zurueck=s=>{if(s.ok){s.ok=false;fx('ui_back');male()}else if(s.teil){s.teil--;D.modell(s.i,s.ch,false);fx('ui_back');male()}else weg(s)};
