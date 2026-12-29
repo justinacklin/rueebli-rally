@@ -148,7 +148,7 @@ import{glaetten}from'./glatt.js?v=1';import{breiten}from'./breite.js?v=1';
 import{raum,raeumen,landungen}from'./bahnfrei.js?v=2';
 import Vorspann,{FLUG,STEH,VORLAUF}from'./vorspann.js?v=3';
 // Liste aller neuen Welten, dort eintragen
-import{NEU}from'./welten/alle.js?v=50';
+import{NEU}from'./welten/alle.js?v=51';
 // Neu gebaute alte Strecken
 import chilbi2 from'./welten/chilbi2.js?v=6';
 import eis2 from'./welten/eis2.js?v=5';
@@ -223,7 +223,7 @@ function cleanTrack(d){ // fremde Daten: nur Zahlen in erlaubten Grenzen
  const num=(v,a,b,z=0)=>isFinite(+v)?clamp(+v,a,b):z;
  if(!Array.isArray(d?.pts)||d.pts.length<4)throw Error('Code ungültig');
  return{id:String(d.id||'x').slice(0,24),name:String(d.name||'Strecke').slice(0,22),theme:THEMES[d.theme]?d.theme:'land',
-  pts:d.pts.slice(0,60).map(p=>[num(p[0],-900,900),num(p[1],0,60),num(p[2],-900,900),num(p[3],6,15,9),num(p[4],-720,720),p[5]?1:0]),
+  pts:d.pts.slice(0,90).map(p=>[num(p[0],-900,900),num(p[1],0,60),num(p[2],-900,900),num(p[3],6,15,9),num(p[4],-720,720),p[5]?1:0]),
   obj:(Array.isArray(d.obj)?d.obj:[]).slice(0,80).filter(o=>'bjgicfkrhwqadlmsvtzxy'.includes(o[0])&&String(o[0]).length===1).map(o=>[o[0],num(o[1],0,.9999),num(o[2],-12,12),...(o[0]==='f'&&o[3]?[num(o[3],40,130,FLY)]:'lvx'.includes(o[0])?[num(o[3],10,160,60),num(o[4],-1,2,1)]:[])])}}
 
 const ABK={haus:{a:[0,-34],b:[119,-64],sg:1,w:5.5,br:.42},fluss:{a:[-10,-8],b:[3,77],sg:-1,w:6},orbit:{a:[312,186],b:[147,180],sg:-1,w:5,br:.7}};
@@ -298,8 +298,8 @@ class Track{
  frame(u,o){const n=this.n;u=mod(u,n);const i=Math.floor(u)%n,j=(i+1)%n,t=u-Math.floor(u);o.i=i;
   o.c.lerpVectors(this.C[i],this.C[j],t);o.T.lerpVectors(this.T[i],this.T[j],t).normalize();o.N.lerpVectors(this.N[i],this.N[j],t).normalize();o.B.crossVectors(o.T,o.N).normalize();o.N.crossVectors(o.B,o.T);
   o.w=lerp(this.W[i],this.W[j],t);o.sh=lerp(this.S[i],this.S[j],t);o.k=lerp(this.K[i],this.K[j],t);return o}
- project(p,u,o){const n=this.n,r=Math.round(u);let b=1e9,bi=r;for(let k=-7;k<=7;k++){const d=this.C[mod(r+k,n)].distanceToSquared(p);if(d<b){b=d;bi=r+k}}
-  let q=bi;for(let z=0;z<4;z++){this.frame(q,o);tmpA.copy(p).sub(o.c);const l=this.dl?.[o.i]||this.ds,e=tmpA.dot(o.T)/l,k=Math.max(.3,1-(tmpA.dot(this.T[(o.i+1)%n])-tmpA.dot(this.T[o.i]))/l),d=clamp(e/k,-1,1);q+=d;if(Math.abs(d)<.002)break} /* k: weit aussen in der Kurve ist ein Schritt länger. Ohne das blieb man am Rand enger Kurven stehen */this.frame(q,o);return q}
+ project(p,u,o){const n=this.n,r=Math.round(u);let b=1e9,bi=r;const zu=this.sumpf!=null; /* der Nebenweg ist kein Kreis: am Ende nie auf den Anfang springen */for(let k=-7;k<=7;k++){if(zu&&(r+k<0||r+k>n-2))continue;const d=this.C[mod(r+k,n)].distanceToSquared(p);if(d<b){b=d;bi=r+k}}
+  let q=bi;for(let z=0;z<4;z++){this.frame(q,o);tmpA.copy(p).sub(o.c);const l=this.dl?.[o.i]||this.ds,e=tmpA.dot(o.T)/l,k=Math.max(.3,1-(tmpA.dot(this.T[(o.i+1)%n])-tmpA.dot(this.T[o.i]))/l),d=clamp(e/k,-1,1);q+=d;if(zu)q=clamp(q,0,n-1.01);if(Math.abs(d)<.002)break} /* k: weit aussen in der Kurve ist ein Schritt länger. Ohne das blieb man am Rand enger Kurven stehen */this.frame(q,o);return q}
  flyAt(u){return this.ramps.find(r=>{const d=mod(u-r.u,this.n)*this.ds;return r.f&&d>RAMP*.7&&d<RAMP+8})}
  // Vor der Landung wölbt sich die Strasse nach unten (gezeichnet in bahnfrei.js). Wer knapp zu kurz kommt, setzt dort auf und rollt hinauf
  kante(u,lat,o){if(Math.abs(lat)<=o.w+o.sh)for(const k of this.kanten){const d=mod(k.u-u,this.n)*this.ds;if(d<k.l)return -KF*d*d/k.l}return -1e3}
@@ -327,12 +327,15 @@ class Kart{
  hit(kind){if(this.inv>0||this.spin>0||this.wind>0||this.geist>0||this.rak>0||this.frz>0||this.fin)return false;if(this.shield>0){this.shield=0;this.inv=.8;this.ev.push('pop');return false}
   if(this.halt)this.weg();if(this.glide){this.glide=0;this.pitch=0;this.sturz=1;this.jump=false;this.trick=this.canTrick=0;this.vh=Math.min(this.vh,-3);this.ev.push('sturz')}this.spin=1.15;this.drift=0;this.charge=0;this.boostT=0;this.inv=0;this.lost=Math.min(3,this.coins);this.coins-=this.lost;this.ev.push('hit');return true}
  step(tr,inp,dt,cls,time){const c=tr.cut;if(!c)return this.fahr(tr,inp,dt,cls,time);this.htr=tr;
-  const main=o=>{const u=tr.project(this.pos,this.u,o);return[u,tmpA.copy(this.pos).sub(o.c).dot(o.B),tmpA.copy(this.pos).sub(o.c).dot(o.N)]},wechsel=h=>{if(this.air)this.h=Math.max(.02,h);else if(Math.abs(h)<.5)this.h=0;else if(h>0){this.h=h;this.air=true;this.jump=false;this.vh=0}else this.h=0};
+  const main=o=>{const u=tr.project(this.pos,this.u,o);return[u,tmpA.copy(this.pos).sub(o.c).dot(o.B),tmpA.copy(this.pos).sub(o.c).dot(o.N)]},ab=l=>{const g=Math.sign(l),o=this.fwd.dot(F.B)*g;if(o>0){this.fwd.addScaledVector(F.B,-g*o*1.1);if(o>.8)this.fwd.addScaledVector(F.T,(this.fwd.dot(F.T)<-.25?-1:1)*(o-.8)*2.5);this.fwd.normalize()}},wechsel=h=>{if(this.air)this.h=Math.max(.02,h);else if(Math.abs(h)<.5)this.h=0;else if(h>0){this.h=h;this.air=true;this.jump=false;this.vh=0}else this.h=0};
   if(this.ab){const d0=this.dist,u0=this.au;this.u=u0;this.fahr(c,inp,dt,cls,time);if(!this.ab)return;const du=this.dist-d0;this.au=clamp(u0+du,1,c.n-2);this.dist=d0+du*c.q;this.u=mod(c.u0+(this.au-c.m0)*c.q,tr.n);
-   if(this.au<14||this.au>c.n-15||Math.abs(this.lat)>F.w+.9){const[u,l,h]=main(F);if(Math.abs(l)<F.w+F.sh-1.3){this.ab=0;this.dist+=wrapD(u-this.u,tr.n);this.u=mod(u,tr.n);this.lat=l;wechsel(h)}}return}
+   if(this.au<14||this.au>c.n-15||Math.abs(this.lat)>F.w+.9){const ende=this.au<1.05||this.au>c.n-2.05;if(ende){let b=1e9,b0=this.u;for(let i=-40;i<=40;i++){const j=mod(Math.round(this.u)+i,tr.n),d=tr.C[j].distanceToSquared(this.pos);if(d<b){b=d;b0=j}}this.dist+=wrapD(b0-this.u,tr.n);this.u=b0}let[u,l,h]=main(F);const m=F.w+F.sh-1.3;if(ende&&Math.abs(l)>=m){l=Math.sign(l)*(m-.01);ab(l)}const nah=ende||Math.abs(tmpA.copy(this.pos).sub(F.c).dot(F.T))<3&&Math.abs(h)<4; /* sonst ist die Strasse nur zufällig in der Nähe, etwa weit darunter */if(nah&&Math.abs(l)<m){this.ab=0; /* ganz am Anfang oder Ende des Nebenwegs geht es immer auf die Strasse zurück, sonst klebte man dort fest */this.dist+=wrapD(u-this.u,tr.n);this.u=mod(u,tr.n);this.lat=l;wechsel(h)}}return}
   this.fahr(tr,inp,dt,cls,time);
   if(tr.frei[F.i]&&this.lat*tr.sg>F.w+F.sh-.9){const u=Math.abs(wrapD(this.u-c.u0,tr.n))<40?c.m0:c.n-1-c.m0;let b=1e9,bi=u;for(let i=u-8;i<=u+8;i++){const d=c.C[clamp(i,0,c.n-1)].distanceToSquared(this.pos);if(d<b){b=d;bi=clamp(i,2,c.n-3)}}
-   this.au=clamp(c.project(this.pos,bi,F2),1,c.n-2);this.ab=1;const l=tmpA.copy(this.pos).sub(F2.c).dot(F2.B),h=tmpA.copy(this.pos).sub(F2.c).dot(F2.N);this.lat=l;wechsel(h);const u1=mod(c.u0+(this.au-c.m0)*c.q,tr.n);this.dist+=wrapD(u1-this.u,tr.n);this.u=u1}}
+   const au=clamp(c.project(this.pos,bi,F2),1,c.n-2);tmpA.copy(this.pos).sub(F2.c);const l=tmpA.dot(F2.B),h=tmpA.dot(F2.N);
+   // Wer noch nicht vor der Einfahrt steht, gleitet dem Rand entlang weiter, statt hineingezogen zu werden
+   if(Math.abs(tmpA.dot(F2.T))>2.5||Math.abs(l)>F2.w+2.6){const e=F.w+F.sh-.9;this.lat-=Math.sign(this.lat)*Math.min(Math.abs(this.lat)-e,.5);this.pos.copy(F.c).addScaledVector(F.B,this.lat).addScaledVector(F.N,this.h);ab(this.lat);return}
+   this.au=au;this.ab=1;this.lat=l;wechsel(h);const u1=mod(c.u0+(this.au-c.m0)*c.q,tr.n);this.dist+=wrapD(u1-this.u,tr.n);this.u=u1}}
  fahr(tr,inp,dt,cls,time){
   tr.zeit=time;for(const k of['inv','shield','wind','geist','klein','tinte','boostT','wallT','canTrick','tw'])if(this[k]>0)this[k]=Math.max(0,this[k]-dt);
   if(this.spin>0){this.spin-=dt;if(this.spin<=0){this.spin=0;this.inv=2}}
@@ -386,9 +389,9 @@ class Kart{
   const r0=tr.rampAt(this.u),u0=this.u,u1=tr.project(this.pos,u0,F),du=u1-u0;this.dist+=du;this.u=mod(u1,tr.n);
   this.lat=tmpA.copy(this.pos).sub(F.c).dot(F.B);
   // Bande
-  const lim=F.w+F.sh-.9,wand=!tr.gap[F.i]&&!tr.frei[F.i]&&!(tr.offen&&tr.offen[this.lat>0?1:0][F.i])&&(this.h<.95||!this.air);
+  const lim=F.w+F.sh-.9,fr=tr.frei[F.i]&&this.lat*tr.sg>0,wand=!tr.gap[F.i]&&!fr&&!(tr.offen&&tr.offen[this.lat>0?1:0][F.i])&&(this.h<.95||!this.air);
   // In der Luft gibt es keine Bande. Der Korridor ist weit und wird erst bis zur Landung schmal, das Kart gleitet weich zurück, Richtung und Tempo bleiben
-  if(!wand&&!tr.open[F.i]&&!tr.frei[F.i]&&this.h>-1.5){const z=this.glide?Math.max(0,this.h)/4:this.h>0?(this.vh+Math.sqrt(this.vh*this.vh+2*tr.jg*this.h))/tr.jg:0,e=Math.abs(this.lat)-Math.min(lim+Math.min(11,Math.max(0,z)*9),tr.lw?.[F.i]??99);if(e>0)this.lat-=Math.sign(this.lat)*e*damp(z<.5?9:4,dt)}
+  if(!wand&&!tr.open[F.i]&&!fr&&this.h>-1.5){const z=this.glide?Math.max(0,this.h)/4:this.h>0?(this.vh+Math.sqrt(this.vh*this.vh+2*tr.jg*this.h))/tr.jg:0,e=Math.abs(this.lat)-Math.min(lim+Math.min(11,Math.max(0,z)*9),tr.lw?.[F.i]??99);if(e>0)this.lat-=Math.sign(this.lat)*e*damp(z<.5?9:4,dt)}
   if(wand&&!tr.open[F.i]&&Math.abs(this.lat)>lim&&this.h>-1.5){const sg=Math.sign(this.lat),zu=Math.abs(this.lat)-lim;this.lat=sg*(lim+(zu>.5?zu*Math.exp(-14*dt):0));const o=this.fwd.dot(F.B)*sg;
    if(o>0){const first=this.wallT<=0&&o>.08;if(first){this.ev.push('wall');this.wallT=.3}if(this.v>0)this.v=Math.max(Math.min(this.v,9),this.v*(1-(first?clamp(o*o*.7,0,.4):o*o*.06)));this.fwd.addScaledVector(F.B,-sg*o*1.1);if(o>.8)this.fwd.addScaledVector(F.T,(this.fwd.dot(F.T)<-.25?-1:1)*(o-.8)*2.5);this.fwd.normalize();if(this.slip*sg>0)this.slip*=.6;if(o>.45){this.drift=0;this.charge=0}}
    const pl=this.push.dot(F.B)*sg;if(pl>0)this.push.addScaledVector(F.B,-sg*pl)}
