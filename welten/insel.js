@@ -85,9 +85,9 @@ function bau(k0){const own=!!AKT;if(!own){k0.kristalle();return k0.fertig()}
  const streu=(n,sa,ab,ok,s0=.8,s1=1.4)=>{const l=[];for(let i=0;l.length<n&&i<n*14;i++){const x=-440+hash(i,sa)*870,z=-420+hash(i,sa+1)*770;if(platz(x,z)<ab)continue;const y=H(x,z);if(!ok(x,z,y))continue;l.push([x,y-.25,z,s0+hash(i,sa+2)*(s1-s0),hash(i,sa+3)*6.28])}return l};
  const stadt=(x,z)=>Math.hypot((x+205)*.9,z-165)<120,vr=(x,z)=>Math.hypot(x-VX,z-VZ),eben=(x,z,y)=>Math.abs(H(x+3,z)-y)+Math.abs(H(x,z+3)-y)<3.4;
  /* Pflanzen */
- k.viele(palme(new Bake(),G),streu(k.spar?90:130,1,2.5,(x,z,y)=>y>1.4&&y<14&&!stadt(x,z)&&vr(x,z)>150&&klippe(x,z)<.3,.75,1.3));
- [[G3,GR],[GR,G2],['#3f9f5a','#66bb58']].forEach(([a,b],i)=>k.viele(new Bake().als('holz').add(G.cyl8,H2,0,1.8,0,.5,4,.5).als('laub').add(G.krone,a,0,5.6,0,3,2.8,3).add(G.krone,b,1.1,7.4,.5,2,1.8,2),streu(90,20+i*7,4,(x,z,y)=>y>5&&vr(x,z)>112&&!stadt(x,z)&&eben(x,z,y)&&rausch(x*.02+5,z*.02)>.36,.8,1.7)));
- k.viele(new Bake().als('laub').add(G.lo,GR,0,.7,0,1.7,1.1,1.6).add(G.lo,G2,1.2,.6,.5,1.1,.8,1).add(G.kug,KO,.3,1.7,.7,.3,.3,.3).add(G.kug,PI,-.7,1.5,.4,.3,.3,.3).add(G.kug,GE,1.3,1.3,.9,.28,.28,.28),streu(120,50,1.6,(x,z,y)=>y>4.5&&vr(x,z)>105,.7,1.3));
+ k.viele(palme(new Bake(),G),streu(k.spar?70:130,1,2.5,(x,z,y)=>y>1.4&&y<14&&!stadt(x,z)&&vr(x,z)>150&&klippe(x,z)<.3,.75,1.3));
+ [[G3,GR],[GR,G2],['#3f9f5a','#66bb58']].forEach(([a,b],i)=>k.viele(new Bake().als('holz').add(G.cyl8,H2,0,1.8,0,.5,4,.5).als('laub').add(G.krone,a,0,5.6,0,3,2.8,3).add(G.krone,b,1.1,7.4,.5,2,1.8,2),streu(k.spar?60:90,20+i*7,4,(x,z,y)=>y>5&&vr(x,z)>112&&!stadt(x,z)&&eben(x,z,y)&&rausch(x*.02+5,z*.02)>.36,.8,1.7)));
+ k.viele(new Bake().als('laub').add(G.lo,GR,0,.7,0,1.7,1.1,1.6).add(G.lo,G2,1.2,.6,.5,1.1,.8,1).add(G.kug,KO,.3,1.7,.7,.3,.3,.3).add(G.kug,PI,-.7,1.5,.4,.3,.3,.3).add(G.kug,GE,1.3,1.3,.9,.28,.28,.28),streu(k.spar?75:120,50,1.6,(x,z,y)=>y>4.5&&vr(x,z)>105,.7,1.3));
  k.viele(new Bake().als('fels').add(G.lo,F2,0,.8,0,2.2,1.7,1.9).add(G.lo,FE,1.7,.3,.6,1.2,1,1.2),streu(80,60,3,(x,z,y)=>y>-1&&(klippe(x,z)>.5||y<2||y>25),.6,2.2));
  k.viele(new Bake().als('fels').add(G.lo,DU,0,1,0,2.5,2.4,2.2).add(G.lo,D2,1.8,.4,.7,1.4,1.2,1.4),streu(50,70,2.5,(x,z)=>vr(x,z)>66&&vr(x,z)<140,.6,2));
  /* Strand: Schirme, Badehäuschen, Volleyball */

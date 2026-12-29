@@ -34,12 +34,12 @@ export default{id:'pulver',name:'Pulverhorn',band:RO,lied:'wolken',
  pendel:{bogen(b,G,w,H){b.als('metall');for(const s of[-1,1]){b.add(G.cyl,ST,s*(w+2.5),H/2,0,1,H+4,1).add(G.rb,ST,s*(w+2.5),H+1.6,0,2,.8,6);for(const z of[-2.4,2.4])b.add(G.cyl,GE,s*(w+2.5),H+2.1,z,.8,.4,.8,0,0,1.5708)}b.add(G.cyl8,AN,0,H+1.4,0,.18,w*2+6,.18,0,0,1.5708)},arm(a,G,L){a.als('metall').add(G.cyl8,SI,0,-L/2+2.6,0,.16,L-5,.16).als('lack').add(G.rb,GE,0,-L+2,0,4.4,1.8,3.4).add(G.rb,GE,0,-L+5,0,4.4,.6,3.4).als('glas').add(G.rb,'#8fc8ee',0,-L+3.7,0,4.1,2,3.1).als('lack').add(G.box,WE,0,-L+2.7,0,4.5,.25,3.5)}},
  bau(k){const{V,G,Bake,tr,sc,THREE,height,rnd,cam,own}=k,TG={...G,cone6:new THREE.ConeGeometry(1,1,8,1),cyl8:new THREE.CylinderGeometry(1,1,1,5,1,true)},b=new Bake(),l=new Bake(),n=tr.n,M4=()=>new THREE.Matrix4();
   // Tannen im Schnee, dicht im Wald bei den Serpentinen
-  k.scatter(tanne(new Bake(),TG),own?300:60,4,.9,1.9,undefined,75);
+  k.scatter(tanne(new Bake(),TG),own?(k.spar?200:300):60,4,.9,1.9,undefined,75);
   k.scatter(new Bake().als('fels').add(G.lo,ST,0,.6,0,2.4,1.8,2).als('schnee').add(G.lo,SN,0,1.5,0,2.1,1,1.8),40,4,.7,1.6,undefined,70);
   k.kristalle();if(!own)return k.fertig();
-  {const L=[];for(let i=0;i<900&&L.length<270;i++){const x=535+hash(i,1)*215,z=-60+hash(i,2)*190,g=.9+hash(i,3)*.9;if(k.weg(x,z)<3*g+.8||L.some(q=>Math.hypot(q[0]-x,q[2]-z)<5.5))continue;L.push([x,height(x,z)-.3,z,g,i])}k.viele(tanne(new Bake(),TG),L)}
+  {const L=[];for(let i=0;i<900&&L.length<(k.spar?170:270);i++){const x=535+hash(i,1)*215,z=-60+hash(i,2)*190,g=.9+hash(i,3)*.9;if(k.weg(x,z)<3*g+.8||L.some(q=>Math.hypot(q[0]-x,q[2]-z)<5.5))continue;L.push([x,height(x,z)-.3,z,g,i])}k.viele(tanne(new Bake(),TG),L)}
   // Waldinseln am Hang zwischen den Seilbahnen
-  {const L=[];for(let i=0;i<900&&L.length<260;i++){const x=10+hash(i,41)*560,z=-60+hash(i,42)*300,g=.9+hash(i,43);if(rausch(x*.02+3,z*.02)<.52||k.weg(x,z)<7*g||!k.free(x,z,6)||L.some(q=>Math.hypot(q[0]-x,q[2]-z)<6))continue;L.push([x,height(x,z)-.3,z,g,i])}k.viele(tanne(new Bake(),TG),L)}
+  {const L=[];for(let i=0;i<900&&L.length<(k.spar?165:260);i++){const x=10+hash(i,41)*560,z=-60+hash(i,42)*300,g=.9+hash(i,43);if(rausch(x*.02+3,z*.02)<.52||k.weg(x,z)<7*g||!k.free(x,z,6)||L.some(q=>Math.hypot(q[0]-x,q[2]-z)<6))continue;L.push([x,height(x,z)-.3,z,g,i])}k.viele(tanne(new Bake(),TG),L)}
   // Lawinengalerie: Rückwand am Berg, Dach mit Schnee, vorne Stützen mit freiem Blick ins Tal
   {const F=k.flaeche(),a=k.u(.142),e=k.u(.258),R=[];for(let u=a;u<=e;u+=2){const f=k.fest(u,0),w=f.w+f.sh,P=(x,y)=>k.P(f,x,y);R.push([P(w+1.2,-2),P(w+1.2,9.5),P(-w-2.4,11.5),P(-w-3.2,11.2),P(-w-3.2,13),P(w+1.2,12),P(w+14,17),P(w+26,-2)])}
    const c=[ST,'#c9ccd2','#8f949e',SN,SN,SN,'#eef2f8'],m=['putz','putz','putz','schnee','schnee','schnee','schnee'];for(let i=0;i<R.length-1;i++)for(let j=0;j<7;j++)F.quad(R[i][j],R[i][j+1],R[i+1][j+1],R[i+1][j],j===0&&i%8<4?'#a2a7b0':c[j],m[j]);F.mesh(undefined,false,true);

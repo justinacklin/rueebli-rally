@@ -55,8 +55,8 @@ const W={id:'bach',name:'Sturzbach Express',lied:'fluss',band:'#12b5c9',
   const b={a:null,als(a){this.a=a;return this},add(g,f,x=0,y=0,z=0,...q){const o=Math.floor(x/170)+','+Math.floor(z/170);(felder.get(o)||felder.set(o,new Bake()).get(o)).als(this.a).add(g,f,x,y,z,...q);return this}};
   // Wald und Felsen
   const tanne=new Bake().als('holz').add(G.cyl8,H2,0,1.6,0,.45,3.4,.45).als('laub');[[4,3.1,4.2],[6.6,2.4,3.8],[9,1.7,3.4],[11,.9,2.6]].forEach(([y,r,h],i)=>tanne.add(G.cone6,i%2?'#3a7a44':'#2f6b3c',0,y,0,r,h,r));
-  k.scatter(tanne,own?420:60,3,.9,2,undefined,150);k.scatter(new Bake().als('laub').add(G.krone,'#5a9a3c',0,1.3,0,2.4,1.7,2.4).add(G.krone,'#6fae48',1.5,1,.7,1.5,1.1,1.5),own?150:30,2.5,.7,1.5,undefined,80);
-  k.scatter(new Bake().als('fels').add(G.lo,FE[0],0,.9,0,2.8,2,2.4).add(G.lo,FE[1],2.1,.5,.9,1.5,1.3,1.4),own?170:30,3,.7,2.2,undefined,90);
+  k.scatter(tanne,own?(k.spar?260:420):60,3,.9,2,undefined,150);k.scatter(new Bake().als('laub').add(G.krone,'#5a9a3c',0,1.3,0,2.4,1.7,2.4).add(G.krone,'#6fae48',1.5,1,.7,1.5,1.1,1.5),own?(k.spar?90:150):30,2.5,.7,1.5,undefined,80);
+  k.scatter(new Bake().als('fels').add(G.lo,FE[0],0,.9,0,2.8,2,2.4).add(G.lo,FE[1],2.1,.5,.9,1.5,1.3,1.4),own?(k.spar?100:170):30,3,.7,2.2,undefined,90);
   k.kristalle();if(!own)return k.fertig();
   const dop={side:THREE.DoubleSide},wasserM=stoff({vertexColors:false,color:'#1a9cbc'},'wasser');
   // Fallendes Wasser: Bahn aus Punktreihen, das Muster läuft nach unten
