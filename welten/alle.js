@@ -20,4 +20,5 @@ import donner from'./donner.js?v=1';
 import marroni from'./marroni.js?v=3';
 import pulver from'./pulver.js?v=1';
 import{inselstrand,inselvulkan,inselklippen}from'./insel.js?v=1';
-export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,wolken,flipper,weihnacht,tornado,donner,marroni,pulver,inselstrand,inselvulkan,inselklippen];
+import bach from'./bach.js?v=1';
+export const NEU=[vulkan,tief,dino,schloss,schoggi,uhr,pharao,drache,pixel,kueche,papier,gotthard,pirat,wolken,flipper,weihnacht,tornado,donner,marroni,pulver,inselstrand,inselvulkan,inselklippen,bach];

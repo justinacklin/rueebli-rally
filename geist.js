@@ -22,6 +22,6 @@ return{
  // Jedes Bild: Geist setzen, eigene Fahrt aufzeichnen, nach jeder Runde den Abstand melden
  takt(r,t,dt){const k=r.me,o=r.auf;if(!o||!k)return;if(r.geist)zeige(r,t,dt);if(t<0||!dt||k.fin&&o.zu)return;
   while(o.a.length/N<=t*HZ){const p=punkt(k);for(const x of p)o.a.push(x)} // fehlt nach einem Ruckler etwas, steht der letzte Ort mehrmals da
-  const d=Math.floor(k.dist/r.tr.n);if(d>o.rd){o.rd=d;const z=k.fin||t,g=r.geist?.rz[o.rz.length];o.rz.push(+z.toFixed(3));if(g&&!k.fin){const x=z-g;r.ruf=`Runde ${o.rz.length}: ${fmt(z)} (${x<0?'−':'+'}${Math.abs(x).toFixed(2)})`;r.rufT=t}}
+  const d=k.fin?r.laps:r.tr.runde(k.dist)-1;if(d>o.rd){o.rd=d;const z=k.fin||t,g=r.geist?.rz[o.rz.length];o.rz.push(+z.toFixed(3));if(g&&!k.fin){const x=z-g;r.ruf=`${r.wort} ${o.rz.length}: ${fmt(z)} (${x<0?'−':'+'}${Math.abs(x).toFixed(2)})`;r.rufT=t}}
   if(k.fin)o.zu=true},
  merke(r,id){const o=r.auf;const alt=store.get('geist_'+id,null);if(!o||!r.me?.fin||alt?.v===V&&alt.z<=r.me.fin)return;const L=store.get('geister',[]).filter(x=>x!==id);while(L.length>=MAX)D.weg('geist_'+L.shift());store.set('geist_'+id,{v:V,z:r.me.fin,rz:o.rz,ch:r.me.ch,a:packe(o.a),gl:1});store.set('geister',[...L,id])}}}

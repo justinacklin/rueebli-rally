@@ -14,7 +14,7 @@ function takt(r,t){const a=neu(r);if(t<-.2||f?.r===r||a.zu)return;if(t<a.n)retur
  a.S.push({t,a:r.karts.map(pack),p:r.projs.length?r.projs.map(p=>[p.id,p.k,...p.mesh.position.toArray(),...p.mesh.quaternion.toArray(),p.mesh.scale.x]):null});
  let sp=0,opfer=null;for(const k of r.karts){const v=a.v[k.id]||={r:k.rank,s:0,l:0,b:0,g:0,w:0,k:0,x:0,tr:0,f:0},h=k.human&&!k.bot;
   if(k.spin>0&&!v.s){sp++;opfer=k;v.st=t;if(h)merk(r,t,'autsch',3.1,k)}
-  if(h){if(!k.fin&&t>5&&k.rank<v.r){const o=r.order?.[k.rank];merk(r,t,k.rank===1?'vorne':'vorbei',2+(k.rank===1?2.6:k.rank<4?1.2:0)+(k.dist>(r.laps-1)*r.tr.n?1.4:0),k,o)}
+  if(h){if(!k.fin&&t>5&&k.rank<v.r){const o=r.order?.[k.rank];merk(r,t,k.rank===1?'vorne':'vorbei',2+(k.rank===1?2.6:k.rank<4?1.2:0)+(r.tr.runde(k.dist)>=r.laps?1.4:0),k,o)}
    const l=k.local?k.drift?k.lvl():0:k.rl||0;if(v.l>=3&&!l&&k.boostT>.3&&k.spin<=0)merk(r,t,'drift',2.1,k);v.l=l;
    if(k.trick>0&&!v.tr)merk(r,t+.3,'trick',1.5,k);if(k.glide&&!v.g)merk(r,t+.8,'flug',1.9,k);if(k.wind>0&&!v.w)merk(r,t+.6,'stern',2.9,k);if(k.rak>0&&!v.k)merk(r,t+.8,'rakete',3,k);if(k.ret&&!v.x)merk(r,t-.4,'sturz',2.4,k);if(t<.8&&k.boostT>0&&!v.b){v.b=1;merk(r,t+.5,'start',2.3,k)}
    if(k.fin&&!v.f)merk(r,k.fin,'ziel',100-k.rank,k)}
@@ -33,7 +33,7 @@ function auswahl(r,n=5){const a=neu(r);if(!a.S.length)return[];const t0=a.S[0].t
  C.sort((a,b)=>a.t-b.t);C.forEach((m,i)=>{m.a=Math.max(t0+.05,m.t-(m.art==='flug'?1.1:2.1));m.b=Math.min(t1-.05,m.t+(/ziel|sieg|foto/.test(m.art)?1.7:1.9));m.nr=i});return C}
 
 /* ---------- Abspielen ---------- */
-function schaetzen(r,t){for(const k of r.karts)if(!k.fin&&(k.bot||!k.human))k.fin=Math.min(t*r.laps*r.tr.n/Math.max(k.dist,r.tr.n*.3),t+240);r.order=[...r.karts].sort((a,b)=>(a.fin||1e9)-(b.fin||1e9)||b.dist-a.dist);r.order.forEach((k,i)=>k.rank=i+1)}
+function schaetzen(r,t){for(const k of r.karts)if(!k.fin&&(k.bot||!k.human))k.fin=Math.min(t*r.ende/Math.max(k.dist,r.tr.n*.3),t+240);r.order=[...r.karts].sort((a,b)=>(a.fin||1e9)-(b.fin||1e9)||b.dist-a.dist);r.order.forEach((k,i)=>k.rank=i+1)}
 function start(r,t){if(f?.r===r)return true;const C=auswahl(r);if(!C.length)return false;schaetzen(r,t);r.film.zu=true;for(const p of r.projs)r.w.sc.remove(p.mesh);r.projs.length=0;for(const c of r.loose)c.m.visible=false;
  f={r,C,i:-1,t:0,voll:false,P:new Map(),fin:new Map(r.karts.map(k=>[k,k.fin]))};for(const k of r.karts)k.local=false;D.FO.visible=D.TF.visible=false;r.shake=0;clip(0);return true}
 function clip(i){f.i=i;const c=f.c=f.C[i],r=f.r,a=r.film;f.t=c.a;f.neu=true;r.karts.forEach((k,n)=>{k.buf=a.S.filter(s=>s.t>c.a-.5&&s.t<c.b+.5).map(s=>({t:s.t,a:s.a[n]}));k.lt=undefined;k.spin=k.trick=k.boostT=0;k.ev.length=0;k.pv=undefined;k.jb=0});
