@@ -545,3 +545,6 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-7px;b
 @media(prefers-reduced-motion:reduce){.scr.scr.scr>*,.geist,#hg.herein,#laden,.bband,.bin *,.vierer figure,.walze>b,.sofas .tafel{animation-duration:1ms!important;animation-delay:0s!important}}
 .hoch #pause .wahl{padding-inline:6px}
 .scr .rolle.rolle:focus,.scr .rolle.rolle:focus-visible{outline:0!important;animation:none}
+/* ---------- Handy als Lenkrad ---------- */
+#bLenk{position:absolute;right:calc(154px + var(--sr));top:calc(20px + var(--st));width:54px;height:54px}#bVoll[hidden]+#bLenk{right:calc(88px + var(--sr))}.low #bLenk{width:44px;height:44px}
+.lkZ{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px}#lkQr{width:190px;height:190px;background:#fff;border-radius:10px;overflow:hidden;overflow-wrap:anywhere}#lkQr svg{width:100%;height:100%;display:block}.lkZ ol{width:250px}#lkStand{font-size:18px;color:var(--tanne)}

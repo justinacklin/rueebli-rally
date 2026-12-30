@@ -22,4 +22,6 @@ Ton: `lieder/` enthält die mit Gemini aufgenommenen Lieder als MP3 (Liste und S
 
 Eigener Server: `index.html?server=meinserver.ch:9000` und `?broker=wss://meinserver.ch:8084/mqtt`
 
+Handy als Lenkrad (zum Beispiel im Tesla, dessen echtes Lenkrad Webseiten nicht lesen können): `lenkrad.js` im Spiel, `lenkrad.html` auf dem Handy, `qr.js` ist der QR Code Generator von Kazuhiko Arase (MIT Lizenz).
+
 Splitscreen: `sofa.js`. Die Hauptseite liest alle Controller und zeigt Mitmachen, Strecke, Pause und Resultat, im Rennen läuft je Spieler ein Rahmen, `index.html?sofa=0` bis `?sofa=3`. Im Code heisst dort die Hauptseite `S2` und der Spieler `NB`.

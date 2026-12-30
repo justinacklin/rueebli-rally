@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de-CH"><head><meta charset="utf-8"><title>Lenkrad für Kario Kart 8</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1557d0"><link rel="icon" href="icon-180.png">
+<style>
+@font-face{font-family:Kanit;src:url(schrift/kanit-n700.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:Kanit;src:url(schrift/kanit-i800.woff2) format("woff2");font-style:italic;font-weight:100 1000;font-display:swap}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#0e3f9e;color:#fff;font:700 16px/1.3 Kanit,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#r{position:fixed;left:50%;top:50%;padding:14px max(18px,var(--rand,0px));background:radial-gradient(circle at 50% 40%,#2b72f6,#0e3f9e 75%)}
+button{position:absolute;display:grid;place-content:center;border:4px solid #fff;border-radius:50%;background:linear-gradient(#fff,#dde9fc);color:#1b2331;font:italic 800 19px/1 Kanit,sans-serif;touch-action:none;box-shadow:0 7px 18px #0a205280;padding:0}
+button.an{transform:translateY(3px) scale(.97);filter:brightness(.82);box-shadow:none}
+#gas{right:var(--s);bottom:16px;width:var(--g);height:var(--g);background:linear-gradient(#7fe08c,#2f9e47);color:#fff;font-size:30px}
+#br{right:calc(var(--s) + var(--g) + 10px);bottom:12px;width:var(--k);height:var(--k);background:linear-gradient(#ff8a78,#d93829);color:#fff}
+#dr{left:var(--s);bottom:16px;width:var(--g);height:var(--g);background:linear-gradient(#ffe98a,#f3b400);font-size:30px}
+#it{left:calc(var(--s) + var(--g) + 10px);bottom:12px;width:var(--k);height:var(--k)}
+#um,#pa{top:14px;min-width:104px;height:44px;border-radius:22px;border-width:3px;font-size:15px;padding:0 12px}#um{left:var(--s)}#pa{right:var(--s)}
+.pf{width:var(--p);height:var(--p);border-radius:14px;font-size:26px}
+#ho{left:calc(var(--s) + var(--p));bottom:calc(16px + var(--p)*2)}#li{left:var(--s);bottom:calc(16px + var(--p))}#re{left:calc(var(--s) + var(--p)*2);bottom:calc(16px + var(--p))}#ru{left:calc(var(--s) + var(--p));bottom:16px}
+#ok{right:var(--s);bottom:16px;width:var(--g);height:var(--g);background:linear-gradient(#fff08a,#f3b400);font-size:30px}#zu{right:calc(var(--s) + var(--g) + 10px);bottom:12px;width:var(--k);height:var(--k)}
+#rad{position:absolute;left:50%;top:6%;height:52%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}#rad svg{width:100%;height:100%;display:block}
+#st{position:absolute;left:32%;right:32%;top:60%;text-align:center;font-size:14px;pointer-events:none}
+#vor{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:16px 8%;background:linear-gradient(#2b72f6,#0e3f9e)}
+#vor h1{font:italic 800 28px/1 Kanit,sans-serif;margin:0}#vor p{margin:0;max-width:460px}#vor button{position:static;border-radius:14px;padding:15px 34px;font-size:24px;background:linear-gradient(#fff08a,#f3b400);touch-action:manipulation}
+</style></head><body><div id="r">
+<div id="rad"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#1b2331" stroke-width="11"/><path d="M50 50H12M50 50h38M50 50v38" stroke="#1b2331" stroke-width="9"/><circle cx="50" cy="50" r="13" fill="#fff"/><path d="M50 3v11" stroke="#ffd426" stroke-width="9"/></svg></div>
+<div id="renn" hidden><button id="um">Umschauen</button><button id="pa">Pause</button><button id="dr">Drift</button><button id="it">Item</button><button id="br">Bremse</button><button id="gas">Gas</button></div>
+<div id="menu"><button class="pf" id="ho" aria-label="Hoch">▲</button><button class="pf" id="li" aria-label="Links">◀</button><button class="pf" id="re" aria-label="Rechts">▶</button><button class="pf" id="ru" aria-label="Runter">▼</button><button id="zu">Zurück</button><button id="ok">OK</button></div>
+<div id="st"></div>
+<div id="vor"><h1>Dein Handy ist das Lenkrad</h1><p>Halte es quer mit beiden Händen und drehe es wie ein Lenkrad. Fragt das Handy nach Bewegung, tippe auf Erlauben.</p><button id="los">Los</button></div>
+</div>
+<script src="netz.js"></script>
+<script>
+const $=i=>document.getElementById(i),Q=new URLSearchParams(location.search),code=location.hash.slice(1).toUpperCase(),PRE='rueebli-rally-v1-';
+const st=t=>$('st').textContent=t,klemm=(x,a,b)=>Math.max(a,Math.min(b,x));
+
+/* ---------- Lage: wo ist oben? ----------
+   Aus beta und gamma folgt die Richtung nach oben im Gerät. seite: 90 = obere Handykante zeigt nach links, 270 = nach rechts.
+   So funktioniert es mit und ohne Drehsperre, und es ist egal, ob das Handy flach oder aufrecht gehalten wird. */
+let seite=window.orientation===-90?270:90,lenk=0,lage=0,gestartet=false;
+function neigung(e){if(e.beta==null||e.gamma==null)return;lage=1;const b=e.beta*Math.PI/180,g=e.gamma*Math.PI/180,x=-Math.cos(b)*Math.sin(g),y=Math.sin(b);
+ const s=seite;if(Math.abs(x)>.28&&Math.abs(y)<Math.abs(x)*.45)seite=x>0?90:270;if(s!==seite)passe();
+ const o=seite===90?x:-x,r=seite===90?y:-y,w=Math.atan2(r,Math.max(o,.3));lenk=klemm(w/(35*Math.PI/180),-1,1);$('rad').firstChild.style.transform=`rotate(${(-w*57.3).toFixed(1)}deg)`}
+/* Die Knöpfe stehen immer quer, auch wenn das Handy die Seite hochkant lässt */
+let dreh=0;
+function passe(){const W=innerWidth,H=innerHeight,hoch=H>W,w=Math.max(W,H),h=Math.min(W,H);dreh=hoch?(seite===90?90:-90):0;const r=$('r').style;r.width=w+'px';r.height=h+'px';r.transform=`translate(-50%,-50%) rotate(${dreh}deg)`;
+ const g=klemm(Math.min(h*.42,w*.19),90,190);r.setProperty('--g',g+'px');r.setProperty('--k',g*.68+'px');r.setProperty('--p',klemm(h*.21,56,84)+'px');r.setProperty('--s',w/h>1.9?'52px':'20px')}
+addEventListener('resize',passe);passe();
+
+/* ---------- Knöpfe ---------- */
+const BIT={ok:0,zu:1,br:0,gas:1,um:3,it:4,dr:5,pa:9,ho:12,ru:13,li:14,re:15},fest={},bis={};let yItem=0,yGas=0,yBis=0;
+const bits=()=>{const j=performance.now();let b=0;for(const k in BIT)if(fest[k]||bis[k]>j)b|=1<<BIT[k];return b};
+const zieh=(e,p)=>{const x=e.clientX-p[0],y=e.clientY-p[1];return dreh===90?-x:dreh===-90?x:y}; // plus heisst nach unten gewischt
+for(const k in BIT){const b=$(k);let p=null,t=0;
+ b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+ b.onpointerdown=e=>{p=[e.clientX,e.clientY];try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('an');
+  if(k==='it'){yItem=0;t=setTimeout(()=>{t=0;if(p){fest.it=true;sende()}},170);return} // kurz warten: Antippen, Halten oder Wischen?
+  fest[k]=true;bis[k]=performance.now()+120;sende()};
+ b.onpointermove=e=>{if(!p)return;const d=zieh(e,p);if(k==='gas')yGas=Math.abs(d)<18?0:klemm(d/60,-1,1);
+  if(k==='it'&&Math.abs(d)>26){yItem=Math.sign(d);yBis=0;if(t){clearTimeout(t);t=0;fest.it=true;sende()}}else if(k==='it'&&fest.it)yItem=0};
+ b.onpointerup=b.onpointercancel=()=>{if(!p)return;p=null;b.classList.remove('an');if(k==='it'){if(t){clearTimeout(t);t=0}bis.it=performance.now()+(fest.it?60:120);yBis=performance.now()+350}if(k==='gas')yGas=0;fest[k]=false;sende()}}
+
+/* ---------- Verbindung ---------- */
+let conn=null,schnell=null,peer=null,umweg=null,gesehen=0,schluss=false,versuch=0;
+const sende=()=>{if(!conn?.open||!gestartet)return;const j=performance.now(),m={s:[['L',+lenk.toFixed(3),yBis&&j>yBis?0:yItem,yGas,bits()]]};
+ const c=schnell?.open?schnell:conn;if(c.dataChannel?.bufferedAmount>20000)return;try{c.send(m)}catch{}};
+setInterval(sende,25);
+function zustand(z){const r=z==='r';if($('renn').hidden===r){for(const k in fest)fest[k]=false;$('renn').hidden=!r;$('menu').hidden=r}}
+function rein(m){if(!m)return;gesehen=performance.now();if(m.m==='z')zustand(m.z);if(m.m==='v')navigator.vibrate?.(klemm(m.ms|0,10,300));if(m.m==='weg'){schluss=true;zuEnde();st('Getrennt. Scanne den QR Code nochmals.')}}
+function zuEnde(){conn=schnell=null;const p=peer,u=umweg;peer=umweg=null;try{p?.destroy()}catch{}try{u?.stop()}catch{}}
+function steht(c,f){conn=c;schnell=f;gesehen=performance.now();st(gestartet?'Verbunden':'');if(gestartet)c.send({m:'hi'})}
+function verbinde(){if(schluss)return;zuEnde();const v=++versuch,gilt=()=>v===versuch&&!conn&&!schluss;gesehen=performance.now();st('Verbinde …');
+ const weit=()=>{if(!gilt()||umweg||!(window.Netz&&crypto.subtle))return;umweg=Netz.join('lenk'+code,c=>{if(!gilt())return;const p=peer;peer=null;try{p?.destroy()}catch{}c.on('data',m=>conn===c&&rein(m));steht(c,null)})};
+ setTimeout(weit,5000);if(!window.Peer)return weit();
+ const s=Q.get('server'),[h,po]=(s||'').split(':'),p=peer=new Peer(s?{host:h,port:+po||443,path:'/',secure:(+po||443)===443}:{});
+ p.on('error',()=>weit());
+ p.on('open',()=>{if(!gilt())return;const c=p.connect(PRE+'lenk-'+code,{label:'main',reliable:true,serialization:'json'}),f=p.connect(PRE+'lenk-'+code,{label:'fast',reliable:false,serialization:'json'});c.on('data',m=>conn===c&&rein(m));c.on('open',()=>{if(!gilt())return;umweg?.stop();umweg=null;steht(c,f)});c.on('close',()=>{if(conn===c){conn=null;setTimeout(()=>v===versuch&&verbinde(),800)}})})}
+setInterval(()=>{if(schluss||!gestartet)return;const alt=performance.now()-gesehen;if(conn?alt>4500:alt>16000)verbinde();if(lage<0)st('Kein Signal vom Bewegungssensor. Lade die Seite neu und tippe auf Erlauben.');else if(conn)st('')},1000);
+addEventListener('pagehide',()=>{try{conn?.send({m:'aus'})}catch{}});
+
+let wach=null;const wachBleiben=async()=>{try{wach=await navigator.wakeLock?.request('screen')}catch{}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&gestartet)wachBleiben()});
+$('los').onclick=async()=>{const D=window.DeviceOrientationEvent;try{if(D?.requestPermission&&await D.requestPermission()!=='granted'){$('vor').querySelector('p').textContent='Ohne Bewegungssensor geht das Lenken nicht. Lade die Seite neu und tippe auf Erlauben.';return}}catch{}
+ addEventListener('deviceorientation',neigung);gestartet=true;setTimeout(()=>lage=lage===1?1:-1,2500);$('vor').hidden=true;wachBleiben();
+ if(conn)steht(conn,schnell);else if(!peer&&!umweg)verbinde()
+ if(!/iPhone|iPad/.test(navigator.userAgent))try{await document.documentElement.requestFullscreen?.();await screen.orientation?.lock?.('landscape')}catch{}};
+if(!/^[A-Z2-9]{10}$/.test(code)){schluss=true;$('vor').querySelector('p').textContent='Öffne im Spiel «Handy als Lenkrad» und scanne dort den QR Code.';$('los').hidden=true}
+else{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=s.onerror=verbinde;document.head.append(s)}
+</script></body></html>
