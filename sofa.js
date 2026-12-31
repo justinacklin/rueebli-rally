@@ -49,7 +49,7 @@ function setzen(s,q){s.q=q;s.ok=false;s.teil=0;s.was=null;s.x=0;const w=store.ge
 function weg(s){s.q=null;s.ok=false;D.modell(s.i,null);fx('ui_back');male()}
 const kb=t=>`<kbd>${t}</kbd>`;
 function male(){for(const s of sitz){const e=$('sofa'+s.i),n='Spieler '+(s.i+1);e.classList.toggle('ok',s.ok);e.style.setProperty('--sp',FARBE[s.i]);
-  if(!s.q){e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><h2>Mitmachen</h2><p>${kb('A')} oder ${kb('✕')} am Controller</p><p>Switch: ${kb('B')}, Paar ${kb('L')}${kb('R')}, einzeln ${kb('SL')}${kb('SR')}</p>${sitz.some(o=>o.q?.t==='K')?'':`<p>Tastatur: ${kb('Enter')}</p>`}${$('bLenk').hidden?'':'<button data-handy>Handy als Lenkrad</button>'}</div>`;for(const b of e.querySelectorAll('[data-handy]'))b.onclick=()=>D.lenk()?.zeig();continue}
+  if(!s.q){e.innerHTML=`<b class="sn">${n}</b><div class="tafel"><h2>Mitmachen</h2><p>${kb('A')} oder ${kb('✕')} am Controller</p><p>Switch: ${kb('B')}, Paar ${kb('L')}${kb('R')}, einzeln ${kb('SL')}${kb('SR')}</p>${sitz.some(o=>o.q?.t==='K')?'':`<p>Tastatur: ${kb('Enter')}</p>`}${$('bLenk').hidden?'':`<button data-handy aria-label="QR Code gross zeigen"><i>${D.lenk()?.qr(()=>S.male())||''}</i><span>Handy: Code scannen</span></button>`}</div>`;for(const b of e.querySelectorAll('[data-handy]'))b.onclick=()=>D.lenk()?.zeig();continue}
   const K=s.q.t==='K',T=K?['Enter',D.zTaste()]:tasten(lies(s.q));
   e.classList.toggle('dreht',!!s.teil);const fuss=`${s.ok?'Bereit!':kb(T[0])+(s.teil===3?' bereit':s.teil?' weiter':' weiter zum Fahrzeug')} &nbsp; ${kb(T[1])} ${s.ok?'doch nicht':s.teil?'zurück':'aussteigen'}`;
   const war=!s.teil&&!!e.querySelector('.wz');

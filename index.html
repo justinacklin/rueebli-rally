@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link rel="preload" href="schrift/kanit-n700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/kanit-i800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=144"></head><body>
+<link rel="stylesheet" href="stil.css?v=145"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="leist" hidden></div><div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -159,9 +159,9 @@ import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=7';
 import{Titel}from'./titel.js?v=1';
-import{Sofa,SPIELER}from'./sofa.js?v=11';import{Menue}from'./menue.js?v=11';
+import{Sofa,SPIELER}from'./sofa.js?v=12';import{Menue}from'./menue.js?v=11';
 import{CUPS,KLASSIK,ALLECUPS,PUNKTE,TEMPO,zeichen,tacho,sterne,pokalBild}from'./cups.js?v=8';import{Sieg}from'./sieg.js?v=1';import{Film}from'./film.js?v=2';
-import{Geist}from'./geist.js?v=3';import{Lenkrad}from'./lenkrad.js?v=2';
+import{Geist}from'./geist.js?v=3';import{Lenkrad}from'./lenkrad.js?v=3';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
@@ -1165,6 +1165,7 @@ function pollPad(){let p=null;lenk?.bild();sofa?.takt();for(const x of S2?[S2.pa
  if(cur===null&&!$('leg').hidden&&raceT()>1)$('leg').hidden=true;
  PAD.y=now[12]?-1:now[13]?1:ay;PAD.n2=now[12]?-1:now[13]?1:Math.abs(ay)>.3?clamp((ay-Math.sign(ay)*.3)/.55,-1,1):0;PAD.s=clamp(s*Math.max(1,sens),-1,1)*Math.min(1,sens+.25);PAD.g=now[1]&&!PAD.w[1];PAD.b=now[0]&&!PAD.w[0];PAD.d=now[5]||now[7];PAD.bk=now[3];PAD.st=now[16]&&/Handy/.test(p.id);PAD.i=(now[4]||now[6]||now[2])&&cur===null;if((hit(4)||hit(6)||hit(2))&&cur===null)PAD.it=true;
  const neu=padCur!==cur;padCur=cur; // neuer Bildschirm: ein noch gehaltener Stick zählt erst nach dem Loslassen, sonst springt er im Resultat vom Weiter Knopf weg
+ if(!S2&&!$('lenk').hidden){if(hit(0)||hit(1)){$('lenk').hidden=true;fx('ui_back')}padP=now;return} // gilt auch für Controller
  if(cur==='titel'){if(now.some((x,i)=>x&&!padP[i]))titelWeiter();padP=now;return}
  if(cur==='sieger'&&!SG.fertig){if([0,1,2,3,9].some(hit))SG.weiter();padP=now;return}
  if(cur==='film'){if([0,1,2,3,9].some(hit)){fx('ui_back');filmZu()}padP=now;return}
@@ -1201,7 +1202,7 @@ const AKT={gas:['Gas','KeyW','ArrowUp'],brake:['Bremsen','KeyS','ArrowDown'],lef
 const defK=()=>Object.fromEntries(Object.entries(AKT).map(([k,v])=>[k,[v[1],v[2]]]));let KB=(()=>{const d=defK(),o=store.get('tasten',{});for(const k in d)if(Array.isArray(o[k]))d[k]=[0,1].map(i=>String(o[k][i]||''));if(!store.get('tasten2',0)){store.set('tasten2',1);const n=defK();for(const k in d)if(k!=='drift'&&k!=='item')d[k]=d[k].map(x=>x==='Space'||x==='ShiftLeft'||x==='Enter'?'':x);d.drift=n.drift;d.item=n.item;store.set('tasten',d)}for(const k in d)if(k!=='vor'&&!o.vor&&d[k].includes('KeyE'))d.vor=['',''];return d})(),kn=store.get('tnamen',{}),sens=clamp(+store.get('sens',1)||1,.5,1.7),wart=null;
 const KN={ArrowUp:'Pfeil hoch',ArrowDown:'Pfeil runter',ArrowLeft:'Pfeil links',ArrowRight:'Pfeil rechts',Space:'Leertaste',ShiftLeft:'Shift',ControlLeft:'Ctrl',ControlRight:'Ctrl rechts',AltLeft:'Alt',Enter:'Enter',Tab:'Tab',Backspace:'Rücktaste'},keyName=c=>!c?'frei':KN[c]||kn[c]||c.replace(/^Key|^Digit/,'').replace('Numpad','Num '),code=e=>e.code==='ShiftRight'?'ShiftLeft':e.code,is=(a,c)=>KB[a].includes(c);
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName);
-addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(cur==='titel'){if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(F\d+|Escape|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();titelWeiter()}return}if(cur==='film'){if(!e.repeat&&!/^(F\d+|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();filmZu()}return}if(cur==='sieger'&&!SG.fertig){if(!e.repeat&&!/^(F\d+|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();SG.weiter()}return}if(sofa?.taste(e,true)){e.preventDefault();return}if(sofa?.lauf&&cur===null&&/^(Arrow|Space)/.test(c))e.preventDefault();
+addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(!S2&&!$('lenk').hidden&&/^(Enter|NumpadEnter|Escape|Backspace|Space)$/.test(c)){e.preventDefault();e.stopPropagation();if(!e.repeat)$('lenk').hidden=true;return}if(cur==='titel'){if(!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(F\d+|Escape|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();titelWeiter()}return}if(cur==='film'){if(!e.repeat&&!/^(F\d+|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();filmZu()}return}if(cur==='sieger'&&!SG.fertig){if(!e.repeat&&!/^(F\d+|Shift|Control|Alt|Meta|OS)/.test(c)){e.preventDefault();SG.weiter()}return}if(sofa?.taste(e,true)){e.preventDefault();return}if(sofa?.lauf&&cur===null&&/^(Arrow|Space)/.test(c))e.preventDefault();
  if(wart){e.preventDefault();e.stopPropagation();if(c!=='Escape'&&c){for(const k in KB)KB[k]=KB[k].map(x=>x===c?'':x);KB[wart[0]][wart[1]]=c;if(e.key.length===1&&e.key!==' '){kn[c]=e.key.toUpperCase();store.set('tnamen',kn)}store.set('tasten',KB);fx('ui_ok')}wart=null;drawKeys();return}
  const rg=document.activeElement?.type==='range';if(typing()&&!(rg&&/ArrowUp|ArrowDown|Escape|Backspace/.test(c)))return;const game=!!race?.me&&!$('hud').hidden&&!anyScreen(),any=Object.values(KB).some(a=>a.includes(c));
  if(game&&(any||/^(Arrow|Space)/.test(c)))e.preventDefault();
@@ -1945,7 +1946,7 @@ if(!S2){const neu=()=>{PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=PAD.i=PAD.st=false;PAD.y
  lenk=Lenkrad({$,toast,PRE,peerOpts,loadPeer,loadNetz,canRelay,imRennen:()=>cur===null&&(sofa.lauf?sofa.phase==='rennen':!!race?.me&&race.mode!=='attract'),gleitet:id=>!!(sofa.an?sofa.kart(id):race?.me)?.glide,platz:id=>sofa.platz(id),ware:id=>{const k=sofa.an?sofa.kart(id):race?.mode==='attract'?null:race?.me;return!k?.item||k.fin?0:k.halt?3:HALT.includes(k.item)&&!k.ab?2:1},genug:n=>!sofa.an||sofa.voll,
   verbunden(){neu();padInfo(lenk.pad());padModus(true)},getrennt(war){if(!war||sofa.an)return;neu();if(!lenk.da){PAD.on=false;padModus(false)}if(race?.me&&race.mode==='solo'&&cur===null)togglePause()}});
  for(const i of['bLenk','sLenk']){$(i).hidden=Math.min(screen.width,screen.height)<560||/claude/.test(location.hostname);$(i).onclick=()=>lenk.zeig()}
- $('lkZu').onclick=()=>$('lenk').hidden=true;$('lkAus').onclick=()=>{lenk.stopp();$('lenk').hidden=true}}
+ $('lkZu').onclick=()=>$('lenk').hidden=true;$('lkAus').onclick=()=>{lenk.stopp();$('lenk').hidden=true;sofa.male()}}
 if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
 requestAnimationFrame(frame);
 </script></body></html>
