@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link rel="preload" href="schrift/kanit-n700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/kanit-i800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=143"></head><body>
+<link rel="stylesheet" href="stil.css?v=144"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="leist" hidden></div><div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -133,7 +133,7 @@
 <div class="scr" id="film" hidden><div id="fkopf"><b>Highlights</b><span id="fzahl"></span></div><div id="fband"></div><button id="fzu">Überspringen</button></div><div id="fblitz"></div>
 <div class="scr" id="res" hidden><div class="tafel"><div class="kopf"><i data-s="pokal"></i><h2 id="rt">Ziel</h2><div class="note" id="rs"></div></div><div id="rb"></div><div class="reihe"><button id="rq">Menü</button><button id="rh" hidden><i data-s="weiter"></i><span>Highlights</span></button><button class="p" id="rn"><i data-s="nochmals"></i><span>Nochmals</span></button></div></div></div>
 <div class="deck" id="tipp" hidden><div class="tafel"><h2>Vollbild auf dem iPhone</h2><ol><li>In Safari auf Teilen tippen, das Viereck mit dem Pfeil nach oben. Siehst du es nicht, steckt es hinter den drei Punkten.</li><li>«Zum Home-Bildschirm» wählen. Gibt es den Schalter «Als Web-App öffnen», lass ihn an.</li><li>Das Spiel über das neue Symbol starten.</li></ol><div class="note">Freunde triffst du dort mit dem Raumcode, denn Links öffnen immer Safari. Eigene Figuren, Strecken und Bestzeiten aus Safari kommen nicht mit.</div><button class="p" id="tippOk">Alles klar</button></div></div>
-<div class="deck" id="lenk" hidden><div class="tafel"><h2>Handy als Lenkrad</h2><div class="lkZ"><div id="lkQr"></div><ol><li>QR Code mit der Handykamera scannen.</li><li>Auf dem Handy «Los» tippen und Bewegung erlauben.</li><li>Quer halten und wie ein Lenkrad drehen.</li></ol></div><b id="lkStand"></b><div class="note">Im Tesla nur im Parkiermodus spielen. Reagiert das Lenkrad träge, verbinde das Auto mit dem Hotspot deines Handys.</div><div class="reihe"><button id="lkAus">Handy trennen</button><button class="p" id="lkZu">Schliessen</button></div></div></div>
+<div class="deck" id="lenk" hidden><div class="tafel"><h2>Handy als Lenkrad</h2><div class="lkZ"><div id="lkQr"></div><ol><li>QR Code mit der Handykamera scannen.</li><li>Auf dem Handy «Los» tippen und Bewegung erlauben.</li><li>Quer halten und wie ein Lenkrad drehen. Schütteln beim Absprung gibt einen Stunt. Item Knopf eine Sekunde halten hängt das Item hinten ans Kart.</li></ol></div><b id="lkStand"></b><div class="note">Im Splitscreen scannt jeder denselben Code mit seinem Handy. Im Tesla nur im Parkiermodus spielen. Reagiert das Lenkrad träge, verbinde das Auto mit dem Hotspot deines Handys.</div><div class="reihe"><button id="lkAus">Handy trennen</button><button class="p" id="lkZu">Schliessen</button></div></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
 <script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=11"></script><script src="lieder/liste.js?v=8"></script><script src="sfx/liste.js?v=4"></script><script src="klang.js?v=12"></script>
@@ -159,9 +159,9 @@ import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=7';
 import{Titel}from'./titel.js?v=1';
-import{Sofa,SPIELER}from'./sofa.js?v=10';import{Menue}from'./menue.js?v=10';
+import{Sofa,SPIELER}from'./sofa.js?v=11';import{Menue}from'./menue.js?v=11';
 import{CUPS,KLASSIK,ALLECUPS,PUNKTE,TEMPO,zeichen,tacho,sterne,pokalBild}from'./cups.js?v=8';import{Sieg}from'./sieg.js?v=1';import{Film}from'./film.js?v=2';
-import{Geist}from'./geist.js?v=3';import{Lenkrad}from'./lenkrad.js?v=1';
+import{Geist}from'./geist.js?v=3';import{Lenkrad}from'./lenkrad.js?v=2';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
 // Neue Welten: je eine Datei mit Strecke, Farben, Gelände und Bauten. WELT ist nach Landschaft geordnet
 // statt: die Welt ersetzt eine ältere Strecke an derselben Stelle. Die alte Landschaft bleibt für eigene Strecken, alte Bestzeiten bleiben unter der alten id
@@ -356,7 +356,7 @@ class Kart{
  fahr(tr,inp,dt,cls,time){
   tr.zeit=time;for(const k of['inv','shield','wind','geist','klein','tinte','boostT','wallT','canTrick','tw'])if(this[k]>0)this[k]=Math.max(0,this[k]-dt);
   if(this.spin>0){this.spin-=dt;if(this.spin<=0){this.spin=0;this.inv=2}}
-  const press=inp.drift&&!this.held;this.held=inp.drift;
+  const press=inp.drift&&!this.held;this.held=inp.drift;const st=inp.stunt&&!this.hs;this.hs=!!inp.stunt; // st: Handy geschüttelt, nur Stunt, nie Hüpfer oder Drift
   if(this.frz>0){this.frz-=dt;this.v=0;if(this.ret)this.tragen(tr);return}
   if(time<0){ // Raketenstart
    if(inp.gas&&!this.hold)this.preGas=time;this.hold=inp.gas;if(!inp.gas)this.preGas=-9;return}
@@ -375,8 +375,9 @@ class Kart{
   if(!this.air){if(brake&&!bo&&!wi){this.v-=P.brake*dt*(this.v>0?1:.35);this.v=Math.max(this.v,-9)}
    else this.v+=(tgt-this.v)*damp(rate,dt)+(gas&&this.v<tgt?1.6*dt:0)}
   // --- Hüpfen, Drift, Trick
-  const onR=!this.air&&(tr.rampAt(this.u)>=0&&Math.abs(this.lat)<=F.w||tr.miniAt(this.u,this.lat)>0);if(press)this.tw=.75; // Trick vormerken: gilt auch, wenn man kurz vor der Kante drückt
+  const onR=!this.air&&(tr.rampAt(this.u)>=0&&Math.abs(this.lat)<=F.w||tr.miniAt(this.u,this.lat)>0);if(press||st)this.tw=.75; // Trick vormerken: gilt auch, wenn man kurz vor der Kante drückt
   if(press&&this.spin<=0&&!onR){if(!this.air){this.vh=P.hop;this.air=true;this.jump=false;this.hp=1;this.dd=Math.abs(steer)>.25?Math.sign(steer):0;this.ev.push('hop')}else if(this.canTrick>0&&!this.trick){this.trick=.001;this.ev.push('trick')}}
+  if(st&&this.air&&this.canTrick>0&&!this.trick&&this.spin<=0){this.trick=.001;this.ev.push('trick')}
   if(this.trick>0)this.trick+=dt;
   // Die Driftrichtung steht beim Absprung fest. In der Luft kann man schon gegenlenken, der Drift wird dann weiter
   if(!inp.drift)this.dd=0;else if(!this.dd&&!this.drift&&Math.abs(steer)>.3&&(this.air||this.lg<.35))this.dd=Math.sign(steer);
@@ -1145,24 +1146,24 @@ const keys={},inp={gas:false,brake:false,steer:0,drift:false,back:false,item:fal
 /* ---------- Controller: Rennen und Menüs ---------- */
 const PAD={on:false,s:0,g:false,b:false,d:false,bk:false,it:false,name:'LB',n:['A','B','LB','RB','Start','Y'],w:[false,false]};let padOn=false,padP=[],padN=0,padDir='';
 if(!S2){addEventListener('gamepadconnected',e=>{padInfo(e.gamepad);toast('Controller verbunden')});addEventListener('gamepaddisconnected',()=>{PAD.on=false;padModus(false);PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=false;if(race?.me&&race.mode==='solo'&&cur===null)togglePause();toast('Controller getrennt')})}
-function padInfo(p){const i=p.id||'';PAD.n=/Handy/.test(i)?['OK','Zurück','Item','Drift','Pause','Umschauen']:/quer/.test(i)?['Unten','Rechts','SL','SR','+ oder −','Oben']:/nintendo|057e|pro controller|joy-con/i.test(i)?['B','A','L','R','+','X']:/054c|dualsense|dualshock|sony|playstation|wireless controller/i.test(i)?['✕','○','L1','R1','Options','△']:['A','B','LB','RB','Start','Y'];PAD.name=PAD.n[2];legende()}
+function padInfo(p){const i=p.id||'';PAD.n=/Handy/.test(i)?['OK','Zurück','‹','›','Pause','Mehr']:/quer/.test(i)?['Unten','Rechts','SL','SR','+ oder −','Oben']:/nintendo|057e|pro controller|joy-con/i.test(i)?['B','A','L','R','+','X']:/054c|dualsense|dualshock|sony|playstation|wireless controller/i.test(i)?['✕','○','L1','R1','Options','△']:['A','B','LB','RB','Start','Y'];PAD.id=i;PAD.h=/Handy/.test(i);PAD.name=PAD.h?'Item':PAD.n[2];legende()}
 /* Leiste am unteren Rand: zeigt, was die Tasten gerade tun. Im Rennen nur bis kurz nach dem Start */
 function legende(){menue?.leiste();const[a,b,l,r,s,y]=PAD.n,L=cur===null?[[b,'Gas'],[a,'Bremse, rückwärts'],[r,'Drift'],[l,'Item, halten schützt hinten'],[y,'Zurückschauen']]:[[a,'Auswählen']];
  if(cur!==null){if(cur!=='menu'&&cur!=='res'&&cur!=='sieger')L.push([b,cur==='pause'?'Weiterfahren':'Zurück']);const t=$(cur).querySelector('.reiter')||cur==='wagen'?'Reiter':cur==='solo'?'Strecken':'';if(t)L.push([l+' '+r,t]);const p=PSTART[cur];if(p)L.push([s,cur==='res'||cur==='sieger'?$(p[0]).textContent:p[1]])}
- $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||lenk?.da||cur==='film'||cur==='sieger'&&!SG.fertig||!$('fuss').hidden||cur==='laden'||cur==='titel'||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item (Stick vor oder zurück bestimmt die Wurfrichtung), ${y} zurückschauen, ${s} Pause.`}
+ $('leg').innerHTML=L.map(([k,t])=>`<span><kbd>${k}</kbd>${t}</span>`).join('');$('leg').hidden=!padOn||PAD.h||cur==='film'||cur==='sieger'&&!SG.fertig||!$('fuss').hidden||cur==='laden'||cur==='titel'||(cur===null&&!race?.me);$('tCtl').textContent=`${b} Gas, ${a} Bremse und rückwärts, ${r} Drift, ${l} Item (Stick vor oder zurück bestimmt die Wurfrichtung), ${y} zurückschauen, ${s} Pause.`}
 const PSTART={cups:['cuGo','Cup starten'],bereit:['brGo','Los'],wagen:['wok','Weiter'],sieger:['sgW','Weiter'],solo:['go','Losfahren'],lobby:['go2','Rennen starten'],chars:['cok','Weiter'],res:['rn','Weiter']};
 function padModus(an){if(padOn===an)return;padOn=an;document.body.classList.toggle('pad',an);hudItem='?';legende();layout()}
 // Wer zur Maus oder zum Finger greift, sieht keine Controller Hinweise mehr
 addEventListener('pointerdown',()=>padModus(false),true);
-function rumble(st,we,ms){if(!padOn)return;if(lenk?.da)return lenk.vib(ms);for(const p of S2?[S2.pad(NB)]:navigator.getGamepads?.()||[])if(p?.connected)try{p.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:st,weakMagnitude:we})?.catch?.(()=>{})}catch{}}
+function rumble(st,we,ms){if(!padOn)return;for(const p of S2?[S2.pad(NB)]:lenk?.da?[lenk.pad()]:navigator.getGamepads?.()||[])if(p?.connected)try{p.vibrationActuator?.playEffect?.('dual-rumble',{duration:ms,strongMagnitude:st,weakMagnitude:we})?.catch?.(()=>{})}catch{}}
 let padCur=null;
-function pollPad(){let p=null;sofa?.takt();for(const x of S2?[S2.pad(NB)]:sofa?.an?[sofa.alle()]:lenk?.da?[lenk.pad()]:navigator.getGamepads?.()||[])if(x?.connected&&x.buttons.length>9&&(!p||x.timestamp>p.timestamp))p=x;PAD.on=!!p;if(!p)return;
+function pollPad(){let p=null;lenk?.bild();sofa?.takt();for(const x of S2?[S2.pad(NB)]:sofa?.an?[sofa.alle()]:lenk?.da?[lenk.pad()]:navigator.getGamepads?.()||[])if(x?.connected&&x.buttons.length>9&&(!p||x.timestamp>p.timestamp))p=x;PAD.on=!!p;if(!p)return;
  const B=i=>(p.buttons[i]?.pressed||p.buttons[i]?.value>.4)??false,now=p.buttons.map((_,i)=>B(i)),hit=i=>now[i]&&!padP[i],ax=p.axes[0]||0,ay=p.axes[1]||0;
- if(now.some(Boolean)||Math.hypot(ax,ay)>.5){if(!padOn){padInfo(p);padModus(true)}}
+ if(now.some(Boolean)||Math.hypot(ax,ay)>.5){if(!padOn||p.id!==PAD.id)padInfo(p);if(!padOn)padModus(true)}
  let s=Math.abs(ax)>.14?clamp((ax-Math.sign(ax)*.14)/.78,-1,1):0;s=Math.sign(s)*Math.pow(Math.abs(s),1.25);if(now[14])s=-1;if(now[15])s=1;
  for(const i of[0,1])PAD.w[i]=now[i]&&(cur!==null||PAD.w[i]); // Taste vom Menü zuerst loslassen, sonst zählt sie als Gas oder Bremse
  if(cur===null&&!$('leg').hidden&&raceT()>1)$('leg').hidden=true;
- PAD.y=now[12]?-1:now[13]?1:ay;PAD.n2=now[12]?-1:now[13]?1:Math.abs(ay)>.3?clamp((ay-Math.sign(ay)*.3)/.55,-1,1):0;PAD.s=clamp(s*Math.max(1,sens),-1,1)*Math.min(1,sens+.25);PAD.g=now[1]&&!PAD.w[1];PAD.b=now[0]&&!PAD.w[0];PAD.d=now[5]||now[7];PAD.bk=now[3];PAD.i=(now[4]||now[6]||now[2])&&cur===null;if((hit(4)||hit(6)||hit(2))&&cur===null)PAD.it=true;
+ PAD.y=now[12]?-1:now[13]?1:ay;PAD.n2=now[12]?-1:now[13]?1:Math.abs(ay)>.3?clamp((ay-Math.sign(ay)*.3)/.55,-1,1):0;PAD.s=clamp(s*Math.max(1,sens),-1,1)*Math.min(1,sens+.25);PAD.g=now[1]&&!PAD.w[1];PAD.b=now[0]&&!PAD.w[0];PAD.d=now[5]||now[7];PAD.bk=now[3];PAD.st=now[16]&&/Handy/.test(p.id);PAD.i=(now[4]||now[6]||now[2])&&cur===null;if((hit(4)||hit(6)||hit(2))&&cur===null)PAD.it=true;
  const neu=padCur!==cur;padCur=cur; // neuer Bildschirm: ein noch gehaltener Stick zählt erst nach dem Loslassen, sonst springt er im Resultat vom Weiter Knopf weg
  if(cur==='titel'){if(now.some((x,i)=>x&&!padP[i]))titelWeiter();padP=now;return}
  if(cur==='sieger'&&!SG.fertig){if([0,1,2,3,9].some(hit))SG.weiter();padP=now;return}
@@ -1219,7 +1220,7 @@ function readInput(){let s=(dn('right')?1:0)-(dn('left')?1:0),g=dn('gas'),b=dn('
  if(touch.on&&!lenk?.da){if(touch.s)s=touch.s;const t=raceT();g=g||(t>=0||touch.d);b=b||touch.b;d=d||touch.d;if(b)g=false}
  if(!race?.me?.glide||!keys[tief])tief=null;inp.nase=b?1:PAD.on&&PAD.n2||touch.on&&touch.n||(tief?-1:0);
  {const y=PAD.on?PAD.y:0;inp.wurf=dn('vor')||y<-.6?1:y>.75?-1:0}
- inp.steer=s;inp.gas=g;inp.brake=b;inp.drift=d;inp.back=bk;inp.sens=sens;inp.itemDn=dn('item')||PAD.on&&PAD.i||touch.i||touch.h;const t0=raceT();if(t0<0&&t0>-5&&g&&race?.me){race.shake=Math.max(race.shake,.07);if((race.rb=(race.rb||0)-1)<0){race.rb=9;rumble(.12,.35,150);if(touch.on)navigator.vibrate?.(18)}}}
+ inp.stunt=PAD.on&&!!PAD.st;inp.steer=s;inp.gas=g;inp.brake=b;inp.drift=d;inp.back=bk;inp.sens=sens;inp.itemDn=dn('item')||PAD.on&&PAD.i||touch.i||touch.h;const t0=raceT();if(t0<0&&t0>-5&&g&&race?.me){race.shake=Math.max(race.shake,.07);if((race.rb=(race.rb||0)-1)<0){race.rb=9;rumble(.12,.35,150);if(touch.on)navigator.vibrate?.(18)}}}
 const raceT=()=>race?(paused||clock())-race.t0:0; // in der Pause steht auch die Rennzeit, sonst zählt der Start weiter
 
 function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(1/120))),h=dt/n;
@@ -1560,7 +1561,7 @@ function ueberspringen(){const r=race;if(sofa?.lauf)return sofa.flugWeg();if(!im
 // Jedes Bild: Titel zeigen und die Gastaste abfragen. Sie zählt erst, wenn sie einmal losgelassen war
 function flugBild(){const f=imFlug()&&cur===null,e=$('flug');if(e.hidden===f){e.hidden=!f;document.body.classList.toggle('flug',f);if(f){e.querySelector('#ftitel small').textContent=race.cfg.cup||'Heute auf';e.querySelector('#ftitel b').textContent=race.cfg.track.name}}if(!f)return;if(S2&&PAD.on&&!padOn){padInfo(S2.pad(NB));padModus(true)}
  const r=race,g=dn('gas')||PAD.on&&PAD.g;if(!g)r.sf=1;else if(r.sf){r.sf=0;ueberspringen()}
- const k=touch.on&&!padOn?'':lenk?.da?'Gas':padOn?PAD.n[1]:keyName(KB.gas[0]||KB.gas[1]),n=net.wegn,s=!r.me?'':r.wegIch?`Warte auf die anderen${n?` (${n[0]} von ${n[1]})`:''}`:(touch.on&&!padOn?'Tippen zum Überspringen':'Überspringen')+(r.mode==='net'&&n&&n[0]?` (${n[0]} von ${n[1]})`:''),b=$('fweg');if(b._s!==k+s){b._s=k+s;b.hidden=!s;b.firstChild.textContent=k;b.firstChild.hidden=!k||!!r.wegIch;b.lastChild.textContent=s}}
+ const k=touch.on&&!padOn?'':padOn&&PAD.h?'Gas':padOn?PAD.n[1]:keyName(KB.gas[0]||KB.gas[1]),n=net.wegn,s=!r.me?'':r.wegIch?`Warte auf die anderen${n?` (${n[0]} von ${n[1]})`:''}`:(touch.on&&!padOn?'Tippen zum Überspringen':'Überspringen')+(r.mode==='net'&&n&&n[0]?` (${n[0]} von ${n[1]})`:''),b=$('fweg');if(b._s!==k+s){b._s=k+s;b.hidden=!s;b.firstChild.textContent=k;b.firstChild.hidden=!k||!!r.wegIch;b.lastChild.textContent=s}}
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('#pbtn'))ueberspringen();if(cur==='sieger')SG.weiter();if(cur==='film'&&!e.target.closest?.('#fzu'))filmZu()});$('fzu').onclick=filmZu;
 function soloStart(track,test){const c=myChar(),zeit=!test&&pfad==='zeit',g=[...bots(zeit?0:test?3:+$('bots').value,[c.n]),{id:'me',name:c.n,ch:c,bot:false}];laden({vor:!test,zeit,track:cleanTrack(track),laps:+$('laps').value,cls:+$('cls').value,grid:g,test},'solo')}
 /* Mehr Einträge als Platz: blättern statt scrollen */
@@ -1817,7 +1818,7 @@ const roheC=()=>[...(navigator.getGamepads?.()||[])].some(p=>p?.connected);
 menue=S2?{knopf(){},zeig(){},leiste(){},text(){}}:Menue({$,store,cur:()=>cur,show,symbol:Symbol64,pad:()=>padOn,touch:()=>touch.on,tasten:()=>PAD.n,gang:openGang,zurueck:padBack,zTaste});
 document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=Symbol64(e.dataset.s));
 document.querySelectorAll('[data-back]').forEach(b=>b.onclick??=()=>{const c=cur;if(c==='set'){wart=null;show(setFrom)}else show('menu')});
-menue.knopf($('bEinzel'),()=>menue.modus('einzel'));$('sofa').querySelector('[data-back]').onclick=()=>sofa.verlassen();$('sback').onclick=()=>sofa.an?openGang(pfad):$('solo').classList.contains('gruppe')&&net.role?lobby():openWagen();$('lmap').onclick=()=>streckenwahl(true);$('go').onclick=()=>{gp=null;const t=allTracks()[selT]||TRACKS[0];$('solo')._zuletzt=true;if(sofa.an)return sofa.los({track:cleanTrack(t),laps:+$('laps').value,cls:+$('cls').value});goWide();soloStart(t)};menue.knopf($('bMehr'),e=>{if(touch.on&&!roheC())return toast('Dafür braucht es Controller, zum Beispiel am PC');if(kannVoll&&e.isTrusted&&!alsApp)vollAn();sofa.oeffnen(menue.zahl)});menue.knopf($('bNet'),()=>{show('net');$('nm').value=store.get('name','')||myChar().n});menue.knopf($('bChar'),()=>openChars('menu'));menue.knopf($('bEd'),()=>openEd());$('bSet').onclick=()=>openSet('menu');
+menue.knopf($('bEinzel'),()=>menue.modus('einzel'));$('sofa').querySelector('[data-back]').onclick=()=>sofa.verlassen();$('sback').onclick=()=>sofa.an?openGang(pfad):$('solo').classList.contains('gruppe')&&net.role?lobby():openWagen();$('lmap').onclick=()=>streckenwahl(true);$('go').onclick=()=>{gp=null;const t=allTracks()[selT]||TRACKS[0];$('solo')._zuletzt=true;if(sofa.an)return sofa.los({track:cleanTrack(t),laps:+$('laps').value,cls:+$('cls').value});goWide();soloStart(t)};menue.knopf($('bMehr'),e=>{if(touch.on&&!roheC()&&$('bLenk').hidden)return toast('Dafür braucht es Controller, zum Beispiel am PC');if(kannVoll&&e.isTrusted&&!alsApp)vollAn();sofa.oeffnen(menue.zahl)});menue.knopf($('bNet'),()=>{show('net');$('nm').value=store.get('name','')||myChar().n});menue.knopf($('bChar'),()=>openChars('menu'));menue.knopf($('bEd'),()=>openEd());$('bSet').onclick=()=>openSet('menu');
 $('code').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();$('jn').click()}};$('nm').oninput=()=>store.set('name',$('nm').value);menue.knopf($('mk'),netHost);menue.knopf($('jn'),()=>{goWide();netJoin(false)});menue.knopf($('jw'),()=>netJoin(true));$('cp').onclick=e=>{const u=new URL(location.href);u.hash='';u.searchParams.set('raum',net.code);copy(u.href,e.target)};$('go2').onclick=()=>{goWide();netStart()};$('lch').onclick=()=>openChars('lobby');$('lv').onclick=()=>netLeave('');
 $('pbtn').onclick=togglePause;$('pc').onclick=resume;$('pr2').onclick=()=>{if(sofa.lauf)return sofa.nochmals();const c=lastCfg;delete c.t0;laden(c,'solo')};$('pSet').onclick=()=>openSet('pause');$('pq').onclick=quit;
 $('rh').onclick=filmZeigen;$('rq').onclick=quit;$('rn').onclick=()=>{if(!sofa.lauf&&race.mode==='net'&&net.role==='host')award(true);if(gp&&!gp.stand)(gp.fotos||=[]).push(...sofa.lauf?sofa.fotos():FILM.fotos(race,raceT()));if(gp)cupWeiter(sofa.lauf?sofa.order():race.order);else if(sofa.lauf)sofa.nochmals();else if(race.mode==='net')quit();else $('pr2').onclick()};
@@ -1936,13 +1937,13 @@ if(S2){document.body.classList.add('halb');touch.on=false;document.body.classLis
   async start(s){$('film').hidden=true;const c=JSON.parse(s);c.track=cleanTrack(c.track);paused=0;PAD.w=[true,true];begin(c,'net');show('laden');const r=race;if(S2.sitz.length>2)setStufe(2);await aufwaermen(r,()=>{},()=>race===r)},
   t0(t,weg){race.t0=t;race.cd=9;if(weg){race.weg=true;race.snap=true}else race.sf=0;last=performance.now();cnt=acc=0;if(cur==='laden')show(null)},
   halt(an,d=0){if(an){paused=clock();for(const k in keys)keys[k]=false}else{race.t0+=d;paused=0;PAD.w=[true,true]}}})}
-else sofa=Sofa({$,zTaste,clock,esc,fmt,mod,snd,fx,store,allChars,istAlt,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
+else sofa=Sofa({lenk:()=>lenk,$,zTaste,clock,esc,fmt,mod,snd,fx,store,allChars,istAlt,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
  modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].t0=performance.now();sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,walzenBau,walzenAuf,walzenText,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,cupNr:()=>gp?`Rennen ${gp.nr+1} von 4. `:'',punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
  leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rn').disabled=false;$('rq').hidden=!!gp},neu:attract,menu(){if(!race)attract();show('menu')}});
 // Handy als Lenkrad (Tesla). Auf dem Handy selbst gibt es den Knopf nicht
-if(!S2){const neu=()=>{PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=PAD.i=false;PAD.y=PAD.n2=0;$('tc').hidden=!(touch.on&&!lenk.da&&race?.me&&race.mode!=='attract'&&cur===null)};
- lenk=Lenkrad({$,toast,PRE,peerOpts,loadPeer,loadNetz,canRelay,imRennen:()=>!!race?.me&&race.mode!=='attract'&&cur===null,gleitet:()=>!!race?.me?.glide,
-  verbunden(){neu();padInfo(lenk.pad());padModus(true)},getrennt(){neu();PAD.on=false;padModus(false);if(race?.me&&race.mode==='solo'&&cur===null)togglePause()}});
+if(!S2){const neu=()=>{PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=PAD.i=PAD.st=false;PAD.y=PAD.n2=0;$('tc').hidden=!(touch.on&&!lenk.da&&race?.me&&race.mode!=='attract'&&cur===null)};
+ lenk=Lenkrad({$,toast,PRE,peerOpts,loadPeer,loadNetz,canRelay,imRennen:()=>cur===null&&(sofa.lauf?sofa.phase==='rennen':!!race?.me&&race.mode!=='attract'),gleitet:id=>!!(sofa.an?sofa.kart(id):race?.me)?.glide,platz:id=>sofa.platz(id),ware:id=>{const k=sofa.an?sofa.kart(id):race?.mode==='attract'?null:race?.me;return!k?.item||k.fin?0:k.halt?3:HALT.includes(k.item)&&!k.ab?2:1},genug:n=>!sofa.an||sofa.voll,
+  verbunden(){neu();padInfo(lenk.pad());padModus(true)},getrennt(war){if(!war||sofa.an)return;neu();if(!lenk.da){PAD.on=false;padModus(false)}if(race?.me&&race.mode==='solo'&&cur===null)togglePause()}});
  for(const i of['bLenk','sLenk']){$(i).hidden=Math.min(screen.width,screen.height)<560||/claude/.test(location.hostname);$(i).onclick=()=>lenk.zeig()}
  $('lkZu').onclick=()=>$('lenk').hidden=true;$('lkAus').onclick=()=>{lenk.stopp();$('lenk').hidden=true}}
 if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
