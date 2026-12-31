@@ -28,4 +28,4 @@ Splitscreen: `sofa.js`. Die Hauptseite liest alle Controller und zeigt Mitmachen
 
 Laden: `sw.js` ist der Zwischenspeicher im Browser. Alles mit `?v=` in der Adresse kommt beim zweiten Besuch aus dem Speicher, `index.html` immer vom Server. Eine geänderte Datei braucht weiterhin eine neue Zahl hinter `?v=`, sonst sehen Spieler sie erst nach rund einer halben Stunde und einem weiteren Besuch. `lib/` enthält three.js 0.160 und PeerJS 1.5.4 (beide MIT Lizenz), damit das Spiel keinen fremden Dienst braucht.
 
-Fehler: unerwartete Fehler merkt sich der Browser unter `kk_fehler`, der letzte steht in Einstellungen, Grafik, «Leistung anzeigen».
+Fehler: unerwartete Fehler merkt sich der Browser für den offenen Tab (sessionStorage `kk_fehler`, nie im Spielstand), der letzte steht in Einstellungen, Grafik, «Leistung anzeigen».
