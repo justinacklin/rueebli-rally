@@ -1961,6 +1961,7 @@ if(!S2){const neu=()=>{PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=PAD.i=PAD.st=false;PAD.y
   verbunden(){neu();padInfo(lenk.pad());padModus(true)},getrennt(war){if(!war||sofa.an)return;neu();if(!lenk.da){PAD.on=false;padModus(false)}if(race?.me&&race.mode==='solo'&&cur===null)togglePause()}});
  for(const i of['bLenk','sLenk']){$(i).hidden=Math.min(screen.width,screen.height)<560||/claude/.test(location.hostname);$(i).onclick=()=>lenk.zeig()}
  $('lkZu').onclick=()=>$('lenk').hidden=true;$('lkAus').onclick=()=>{lenk.stopp();$('lenk').hidden=true;sofa.male()}}
-if(!S2)attract();if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
+// Zuerst der Titel, erst danach die Strecke für den Hintergrund: der Titel verdeckt sie ohnehin, und so steht das erste Bild früher
+if(!S2)requestAnimationFrame(()=>setTimeout(()=>{if(!race)attract()},60));if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
 requestAnimationFrame(frame);
 </script></body></html>
