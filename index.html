@@ -1039,7 +1039,7 @@ function startRace(cfg,mode){
  const tr=new Track(cfg.track),w=buildWorld(tr),r=race={cfg,mode,tr,w,laps:tr.tore?tr.tore.length+1:cfg.laps,ende:tr.ende(cfg.laps),wort:tr.tore?'Etappe':'Runde',cls:cfg.cls,t0:cfg.t0??clock()+4.2,karts:[],projs:[],loose:[],pid:0,me:null,send:0,cd:9,dir:{t:0,k:null,m:0},over:false,parts:w.parts,shake:0,vor:!!cfg.vor};
  cfg.grid.forEach((g,i)=>{const k=new Kart({...g,ch:cleanChar(g.ch)});k.local=mode!=='net'||g.owner===net.id;k.human=!g.bot;k.place(tr,-(4+Math.floor(i/3)*3.4+(i%3)*1),(i%3-1)*4.7);k.dist=-(tr.n-k.u);k.pace=g.bot?lerp(.93,1,k.skill):1;
   k.m=kartModel(k.ch,false,[]);w.sc.add(k.m.root,k.m.blob);if(k.human&&mode==='net'){k.tag=tag(k.name);w.sc.add(k.tag)}r.karts.push(k)});
- {const b=r.karts.filter(k=>k.bot).sort((a,b)=>b.skill-a.skill);b.forEach((k,i)=>k.soll=lerp(20,-150,i/Math.max(1,b.length-1)))} // Meter vor oder hinter dem vordersten Spieler: der stärkste Bot fährt vorne mit, der schwächste weit hinten
+ {const b=r.karts.filter(k=>k.bot).sort((a,b)=>b.skill-a.skill);b.forEach((k,i)=>k.soll=lerp(.8,-13,i/Math.max(1,b.length-1)))} // Sekunden vor oder hinter dem vordersten Spieler: der stärkste Bot fährt vorne mit, der schwächste weit hinten
  r.me=mode==='attract'||cfg.watch?null:r.karts.find(k=>k.local&&k.human)||null;r.camF=(r.me||r.karts[0]).fwd.clone();r.camU=V(0,1,0);r.camP=V();r.snap=true;r.map=null;
  if(cfg.zeit&&r.me){r.me.item='E';for(const b of tr.boxes)b.t=1e9;GE.start(r,bestId(r))} // Zeitfahren: keine Kisten, dafür drei Pilze und der Geist der Bestzeit
  r.karts.forEach(k=>look(k,0));return r}
@@ -1232,10 +1232,10 @@ function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(
  // Rangliste
  const gl=S2?.rang(r.cfg.nr)?.order,o=[...r.karts].sort(gl?(a,b)=>gl.indexOf(a.id)-gl.indexOf(b.id):(a,b)=>(a.fin||1e9)-(b.fin||1e9)||b.dist-a.dist); // Splitscreen: eine Rangliste für alle Rahmen (sofa.js)
  o.forEach((k,i)=>k.rank=i+1);r.order=o;
- const lead=Math.max(...r.karts.filter(k=>k.human).map(k=>k.dist),-1e9);
+ const vorn=r.karts.reduce((m,k)=>k.human&&!(m?.dist>=k.dist)?k:m,null);
  for(const k of r.karts){if(!k.local){remote(k,t);continue}
   const auto=k.bot||k.fin||!k.human;let ip=k===r.me&&!k.fin?inp:botInput(k,tr,dt,t);
-  if(k.bot&&lead>-1e8&&r.mode!=='attract'){const g=(k.dist-lead)*tr.ds-(k.soll??-65);k.pace=lerp(.95,1,k.skill)*clamp(1-g*.0008,.9,1.05)} // jeder Bot hat seinen eigenen Platz im Feld (soll), sonst kleben alle am vordersten Spieler
+  if(k.bot&&vorn&&!vorn.fin&&r.mode!=='attract'){const g=(k.dist-vorn.dist)*tr.ds/(32*r.cls)-(k.soll??-6);k.pace=lerp(.97,1,k.skill)*clamp(1-g*.035,.89,1.07)} // jeder Bot hat seinen eigenen Platz im Feld (soll), sonst kleben alle am vordersten Spieler
   for(let i=0;i<n;i++)if(k.rak>0)rakete(k,tr,h,r.cls);else k.step(tr,ip,h,r.cls,t);
   if(k.cd>0)k.cd-=dt;if(k.zt>0&&(k.zt-=dt)<=0)k.weg();
   if(k.item==='a'&&k.zt>0&&k.cd<=0&&t>0){const vor=(u,l)=>{const d=wrapD(u-k.u,tr.n)*tr.ds;return d>0&&d<6&&Math.abs(l-k.lat)<2};if(r.karts.some(o=>o!==k&&!(o.inv>0||o.spin>0)&&vor(o.u,o.lat))||r.projs.some(p=>!(p.own===k.id&&p.k!=='p')&&p.k!=='b'&&vor(p.u,p.lat)))beissen(k)}
