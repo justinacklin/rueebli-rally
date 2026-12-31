@@ -891,7 +891,8 @@ function buildWorld(tr){
    for(const b of tr.boxes)b.s=plopp(b,1);for(const o of oben)o.s=o.b.s;kis.tick(dt,t);
    const upd=(m,arr,sp)=>{Q.setFromAxisAngle(Y,t*sp);arr.forEach((a,i)=>{const s=plopp(a);
     m.setMatrixAt(i,M.compose(tmpC.copy(a.p).addScaledVector(Y,Math.sin(t*2.6+i*.9)*.07),q0.copy(a.q).multiply(Q),s===1?one:sv.setScalar(Math.max(s,.0001))))});m.instanceMatrix.needsUpdate=true};upd(coinM,tr.coins,3);parts.tick(dt)},
-  dispose(){sc.traverse(o=>{if(o.geometry&&!Object.values(G).includes(o.geometry))o.geometry.dispose()})}}}
+  // Gibt alles frei, was nur zu diesem Rennen gehört. Was danach noch gebraucht wird, lädt three von selbst wieder hoch
+  dispose(){const T=new Set(),fest=new Set(Object.values(G));sc.traverse(o=>{if(o.isInstancedMesh)o.dispose();if(o.isLight&&o.shadow?.map){o.shadow.map.dispose();o.shadow.map=null}if(o.geometry&&!fest.has(o.geometry))o.geometry.dispose();for(const m of[].concat(o.material||[]))if(m.map?.isCanvasTexture)T.add(m.map)});T.forEach(t=>t.dispose())}}}
 const q0=new THREE.Quaternion();
 /* Modelle und Bewegung der Ereignisse: Schnapper, Querläufer, Fontänen, kleine Rampen. Die Regeln dazu stehen bei ereignisse() */
 function buildEreignisse(tr,sc,parts){const th=tr.d.theme,F0=newF(),B0=new THREE.Matrix4(),Q0=new THREE.Quaternion(),P0=V(),P1=V(),tick=[];
@@ -1036,8 +1037,10 @@ const wrapD=(a,n)=>{a=mod(a,n);return a>n/2?a-n:a};
 // Neu gezogene Strecken führen eigene Bestzeiten, die alten bleiben unter der alten id gespeichert
 const neuId=id=>({pirat:'pirat2',kueche:'kueche2',schoggi:'schoggi2',weihnacht:'weihnacht2'})[id]||id,bestId=r=>(r.cfg.zeit?'z_':'')+neuId(r.cfg.track.id)+'_'+r.laps+'_'+r.cls;
 const GE=Geist({THREE,Kart,kartModel,look,store,cleanChar,cam,fmt:t=>fmt(t),weg:k=>{try{localStorage.removeItem('rr_'+k)}catch{}}});
+// Altes Rennen aus der Grafikkarte räumen: auch die feine und die grobe Form jedes Karts, von denen immer nur eine in der Szene hängt
+function weltWeg(r){for(const k of r.karts||[])for(const[,a,b]of k.m?.lod||[]){a.dispose();b.dispose()}r.w.dispose()}
 function startRace(cfg,mode){
- if(race)race.w.dispose();
+ if(race)weltWeg(race);
  const tr=new Track(cfg.track),w=buildWorld(tr),r=race={cfg,mode,tr,w,laps:tr.tore?tr.tore.length+1:cfg.laps,ende:tr.ende(cfg.laps),wort:tr.tore?'Etappe':'Runde',cls:cfg.cls,t0:cfg.t0??clock()+4.2,karts:[],projs:[],loose:[],pid:0,me:null,send:0,cd:9,dir:{t:0,k:null,m:0},over:false,parts:w.parts,shake:0,vor:!!cfg.vor};
  cfg.grid.forEach((g,i)=>{const k=new Kart({...g,ch:cleanChar(g.ch)});k.local=mode!=='net'||g.owner===net.id;k.human=!g.bot;k.place(tr,-(4+Math.floor(i/3)*3.4+(i%3)*1),(i%3-1)*4.7);k.dist=-(tr.n-k.u);k.pace=g.bot?lerp(.93,1,k.skill):1;
   k.m=kartModel(k.ch,false,[]);w.sc.add(k.m.root,k.m.blob);if(k.human&&mode==='net'){k.tag=tag(k.name);w.sc.add(k.tag)}r.karts.push(k)});
@@ -1944,14 +1947,14 @@ window.__rr={_hud:()=>hud(),_schau(art,nur){const F=i=>CHARS[(i*3+1)%CHARS.lengt
 /* Splitscreen, siehe sofa.js. Die Hauptseite führt, die Rahmen melden sich bei ihr */
 if(S2){document.body.classList.add('halb');touch.on=false;document.body.classList.remove('touch');show(null);net.role='sofa';net.id='p'+NB;net.off=(performance.timeOrigin-parent.performance.timeOrigin)/1000;
  addEventListener('storage',()=>{for(const k of['vm','vs','mAn','sAn'])snd[k]=store.get(k,snd[k]);snd.vol();sens=clamp(+store.get('sens',1)||1,.5,1.7)});snd.init();
- S2.melde(NB,{race:()=>race,recv,ev:s=>gameEvent(JSON.parse(s)),aus(){manual=true;paused=1;snd.aus();if(race)race.w.dispose();race=null;ren.dispose();ren.forceContextLoss()},
+ S2.melde(NB,{race:()=>race,recv,ev:s=>gameEvent(JSON.parse(s)),aus(){manual=true;paused=1;snd.aus();if(race)weltWeg(race);race=null;ren.dispose();ren.forceContextLoss()},
   film(v){if(!FILM.an&&!(filmBereit()&&filmLos()))return false;$('hud').hidden=true;$('film').hidden=!v;FILM.voll(v);return true},fotos:()=>FILM.fotos(race,raceT()),filmAn:()=>FILM.an,
   async start(s){$('film').hidden=true;const c=JSON.parse(s);c.track=cleanTrack(c.track);paused=0;PAD.w=[true,true];begin(c,'net');show('laden');const r=race;if(S2.sitz.length>2)setStufe(2);await aufwaermen(r,()=>{},()=>race===r)},
   t0(t,weg){race.t0=t;race.cd=9;if(weg){race.weg=true;race.snap=true}else race.sf=0;last=performance.now();cnt=acc=0;if(cur==='laden')show(null)},
   halt(an,d=0){if(an){paused=clock();for(const k in keys)keys[k]=false}else{race.t0+=d;paused=0;PAD.w=[true,true]}}})}
 else sofa=Sofa({lenk:()=>lenk,$,zTaste,clock,esc,fmt,mod,snd,fx,store,allChars,istAlt,cleanChar,myChar,bots,show,toast,cur:()=>cur,gegner:()=>+$('bots').value,
  modell(i,ch,flug){pvBau();if(sofaM[i])pvS.remove(sofaM[i].root);sofaM[i]=ch?kartModel(ch):null;if(ch){sofaM[i].t0=performance.now();sofaM[i].gl.visible=!!flug;pvS.add(sofaM[i].root)}},TEILE,walzenBau,walzenAuf,walzenText,werteHtml,bereich:pvBau,waehlen:()=>menue.modus('mehr'),strecken:()=>weiter(),imCup:()=>!!gp,cupAus(){gp=null},cupStand:()=>!!gp?.stand,cupNr:()=>gp?`Rennen ${gp.nr+1} von 4. `:'',punkt:i=>gp?` <u>+${PUNKTE[i]}</u>`:'',ladebild,tonDa,VORLAUF,STEH,
- leeren(){if(race){race.w.dispose();race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rn').disabled=false;$('rq').hidden=!!gp},neu:attract,menu(){if(!race)attract();show('menu')}});
+ leeren(){if(race){weltWeg(race);race=null}ren.clear();$('rq').textContent=gp?'Cup beenden':'Andere Strecke';$('rn').lastElementChild.textContent=gp?'Weiter':'Nochmals';$('rn').disabled=false;$('rq').hidden=!!gp},neu:attract,menu(){if(!race)attract();show('menu')}});
 // Handy als Lenkrad (Tesla). Auf dem Handy selbst gibt es den Knopf nicht
 if(!S2){const neu=()=>{PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=PAD.i=PAD.st=false;PAD.y=PAD.n2=0;$('tc').hidden=!(touch.on&&!lenk.da&&race?.me&&race.mode!=='attract'&&cur===null)};
  lenk=Lenkrad({$,toast,PRE,peerOpts,loadPeer,loadNetz,canRelay,imRennen:()=>cur===null&&(sofa.lauf?sofa.phase==='rennen':!!race?.me&&race.mode!=='attract'),gleitet:id=>!!(sofa.an?sofa.kart(id):race?.me)?.glide,platz:id=>sofa.platz(id),phase:id=>{const r=sofa.an?sofa.rennen(id):race,t=r?clock()-r.t0:0;return t>=0?'los':r.vor&&!r.weg&&t<-STEH?'flug':'start'},ware:id=>{const k=sofa.an?sofa.kart(id):race?.mode==='attract'?null:race?.me;return!k?.item||k.fin?0:k.halt?3:HALT.includes(k.item)&&!k.ab?2:1},genug:n=>!sofa.an||sofa.voll,
