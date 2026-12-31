@@ -551,3 +551,4 @@ input[type=range]::-webkit-slider-thumb{width:24px;height:24px;margin-top:-7px;b
 .sofas button[data-handy]{display:grid;justify-items:center;gap:4px;width:max-content;max-width:100%;margin:2px auto 0;padding:7px 12px;font-size:13px;white-space:normal}.sofas [data-handy] i{display:block;width:132px;height:132px;overflow:hidden;border-radius:6px;background:#fff}.sofas [data-handy] i svg{width:100%;height:100%;display:block}
 #sofas[data-n="2"] [data-handy] i{width:176px;height:176px}#sofas:not([data-n="2"]) [data-handy] i{width:146px;height:146px}
 body:has(#lenk:not([hidden])) .sofas [data-handy] i{visibility:hidden} /* nur ein Code im Bild, damit die Kamera den grossen nimmt */
+#tc #ti.rutsch{background:var(--gold)!important;transform:scale(1.14);animation:none}

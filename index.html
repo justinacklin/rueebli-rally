@@ -6,7 +6,7 @@
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Kario Kart 8"><meta name="theme-color" content="#1557d0">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
 <link rel="preload" href="schrift/kanit-n700.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="schrift/kanit-i800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="stil.css?v=145"></head><body>
+<link rel="stylesheet" href="stil.css?v=146"></head><body>
 <div id="app"><canvas id="gl"></canvas><div id="halb" hidden></div>
 <div id="tempo"></div>
 <div id="leist" hidden></div><div id="hud" hidden><div id="blitz"></div><div id="tinte" hidden></div>
@@ -126,7 +126,7 @@
   <div><b>Räppler</b>Jeder macht dich schneller, bis maximal 10. Ein Treffer kostet bis zu 3.</div>
   <div><b>Controller</b><span id="tCtl"></span></div>
   <div><b>Unterwegs</b>Pflanzen beissen am Rand. Kleine Rampen und Fontänen geben Schub.</div>
-  <div><b>Handy</b>Gas ist automatisch. Links lenken, rechts driften und Item antippen.</div></div>
+  <div><b>Handy</b>Gas ist automatisch. Links lenken, rechts driften und Item antippen. Beim Driften kannst du mit dem Daumen aufs Item rutschen, der Drift läuft weiter.</div></div>
 </div></div>
 
 <div class="scr" id="pause" hidden><div class="tafel"><h2><img src="symbole/titel-pause.webp?v=1" alt="Pause" width="900" height="228"></h2><div class="note" id="pn"></div><button class="p" id="pc"><i data-s="los"></i>Weiterfahren</button><div class="drei"><button id="pr2"><i data-s="nochmals"></i>Nochmals</button><button id="pSet"><i data-s="zahnrad"></i>Einstellungen</button><button id="pq"><i data-s="verlassen"></i>Verlassen</button></div><div class="zwei2"><button class="wahl" data-ton="mAn"><i data-s="musik"></i><span></span></button><button class="wahl" data-ton="sAn"><i data-s="ton"></i><span></span></button></div></div></div>
@@ -1214,6 +1214,7 @@ addEventListener('keydown',e=>{snd.init();wach();const c=code(e);if(!S2&&!$('len
  if(is('reset',c)&&race?.me&&!anyScreen()&&raceT()>0&&!race.me.fin&&race.me.frz<=0)race.me.respawn(race.tr)},true);
 addEventListener('keyup',e=>{keys[code(e)]=false;sofa?.taste(e,false)});addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const dn=a=>!!(keys[KB[a][0]]||keys[KB[a][1]]);
+const itemAb=k=>{if(k.halt)touch.i=true;else if(k.orb&&HALT.includes(k.orb[0]))touch.orb=true;else{touch.i=true;inp.item=true}}; // Item Knopf am Handy gedrückt
 let wurf=0; // Wurf nach vorne oder hinten für den nächsten Einsatz: 1 vorne, -1 hinten
 let tief=null; // Gastaste, die erst im Gleitflug gedrückt wurde: Nase runter
 function readInput(){let s=(dn('right')?1:0)-(dn('left')?1:0),g=dn('gas'),b=dn('brake'),d=dn('drift'),bk=dn('back');
@@ -1831,10 +1832,14 @@ addEventListener('pointerdown',e=>{snd.init();wach();if(e.pointerType==='touch'&
 {let sx=0,sy=0,id=null;const s=$('st'),kn=$('kn');s.onpointerdown=e=>{s.setPointerCapture(e.pointerId);id=e.pointerId;const[x,y]=toLocal(e),t=$('tc');sx=x;sy=y;kn.style.left=x-t.offsetLeft-42+'px';kn.style.bottom=t.offsetTop+t.offsetHeight-y-42+'px'};s.onpointermove=e=>{if(e.pointerId!==id)return;const[x,y]=toLocal(e),d=clamp((x-sx)*sens/62,-1,1);touch.s=Math.abs(d)<.08?0:d;if(!race?.me?.glide)sy=y;const v=clamp((y-sy)/50,-1,1);touch.n=Math.abs(v)<.25?0:v;kn.style.transform=`translate(${d*40}px,${v*40}px)`} // im Gleiter zählt auch hoch und runter, gemessen ab dem Absprung
 ;s.onpointerup=s.onpointercancel=()=>{id=null;touch.s=touch.n=0;kn.style.transform=''};
  const hold=(i,k)=>{const b=$(i);b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touch[k]=true};b.onpointerup=b.onpointercancel=()=>touch[k]=false};hold('td','d');hold('tb','b');
+ // Beim Driften mit demselben Daumen aufs Item rutschen: der Drift läuft weiter, bis der Finger weg ist. Was man werfen kann, fliegt beim Zurückrutschen oder Loslassen
+ {const d=$('td'),t=$('ti'),los=d.onpointerup;let auf=false;const weg=()=>{if(!auf)return;auf=false;t.classList.remove('rutsch');wurf=0;touch.i=touch.h=false;if(touch.orb){touch.orb=false;inp.item=true}};
+  d.onpointermove=e=>{if(!touch.d)return;const q=t.getBoundingClientRect(),r=Math.hypot(e.clientX-q.left-q.width/2,e.clientY-q.top-q.height/2),k=race?.me;if(auf){if(r>q.width*.5+8)weg()}else if(r<q.width*.5&&k&&cur===null&&raceT()>0){auf=true;t.classList.add('rutsch');itemAb(k)}};
+  d.onpointerup=d.onpointercancel=e=>{weg();los(e)}}
  // Item Knöpfe: antippen setzt ein, hochwischen wirft nach vorne, runterwischen nach hinten. Was man werfen kann, fliegt darum erst beim Loslassen
  for(const i of['ti','item','th']){const b=$(i);let y0=null;b.onpointerdown=e=>{e.preventDefault();const k=race?.me;if(!k||cur!==null||raceT()<=0)return;b.setPointerCapture(e.pointerId);y0=toLocal(e)[1];
    if(i==='th'&&!k.halt){y0=null;druck(k);if(k.halt){touch.h=true;fx('ui_toggle',.8);navigator.vibrate?.(18)}return} // Halten hängt das Item hinten an, Los wirft es
-   if(k.halt)touch.i=true;else if(k.orb&&HALT.includes(k.orb[0]))touch.orb=true;else{touch.i=true;inp.item=true}};
+   itemAb(k)};
   b.onpointerup=b.onpointercancel=e=>{if(y0===null)return;const d=toLocal(e)[1]-y0;y0=null;wurf=e.type==='pointercancel'?0:d<-26?1:d>26?-1:0;touch.i=touch.h=false;if(touch.orb){touch.orb=false;inp.item=true}}}}
 /* Vollbild: Das iPhone lässt es für Webseiten nicht zu. Dort helfen das Symbol auf dem Home-Bildschirm oder Wischen, bis Safari die Leisten einzieht */
 for(const i of['bVoll','sVoll']){$(i).hidden=alsApp||!(kannVoll||iphone);$(i).onclick=()=>{if(iphone)$('tipp').hidden=false;else if(istVoll())(document.exitFullscreen||document.webkitExitFullscreen).call(document);else vollAn()}}
