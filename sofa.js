@@ -75,7 +75,7 @@ function schliessen(){phase='aus';lauf=false;for(const s of sitz){raus(s);s.q=nu
 function rahmen(s){if(s.f)return;s.f=document.createElement('iframe');s.f.allow='autoplay; gamepad';s.f.title='Spieler '+(s.i+1);s.f.tabIndex=-1;s.f.src='index.html?sofa='+s.i;$('halb').append(s.f);$('halb').dataset.n=sitz.length}
 function raus(s){try{s.api?.aus()}catch{}s.f?.remove();s.f=s.api=null}
 const warte=async(f,ms=40000)=>{const t=performance.now();while(!f()){if(performance.now()-t>ms)throw Error('Zeit abgelaufen');await new Promise(r=>setTimeout(r,40))}};
-async function start(c){const nr=++lauf_nr,gilt=()=>nr===lauf_nr;cfg=c={...c,vor:true};ende=0;phase='lade';lauf=true;pausiert=0;snd.init();const w=await D.ladebild(c);if(!gilt())return;$('halb').classList.add('vorflug');$('halb').hidden=false;viertel();D.leeren();for(const s of sitz)rahmen(s);
+async function start(c){const nr=++lauf_nr,gilt=()=>nr===lauf_nr;cfg=c={...c,vor:true,nr};ende=0;phase='lade';lauf=true;pausiert=0;snd.init();const w=await D.ladebild(c);if(!gilt())return;$('halb').classList.add('vorflug');$('halb').hidden=false;viertel();D.leeren();for(const s of sitz)rahmen(s);
  try{navigator.wakeLock?.request('screen').then(w=>{if(lauf)wl=w;else w.release()}).catch(()=>{})}catch{}
  try{await warte(()=>nr!==lauf_nr||sitz.every(s=>s.api));if(nr!==lauf_nr)return;const t=JSON.stringify({...c,t0:clock()+99});
   for(const s of sitz){await new Promise(r=>setTimeout(r,30));if(nr!==lauf_nr)return;await s.api.start(t);w(.5+(s.i+1)/sitz.length*.45)} // einer nach dem andern, alle laden alles auf die Grafikkarte
@@ -130,5 +130,5 @@ function alle(){const L=sitz.map(s=>lies(s.q)).filter(Boolean);if(!L.length)retu
 const S={get an(){return phase!=='aus'},get lauf(){return lauf},get phase(){return phase},sitz,get voll(){return sitz.every(s=>s.q)},rennen:i=>sitz.find(s=>s.q?.t==='H'&&s.q.i===i)?.api?.race(),kart:i=>S.rennen(i)?.me,platz(i){const s=phase!=='aus'&&sitz.find(s=>s.q?.t==='H'&&s.q.i===i);return s?[s.i+1,FARBE[s.i]]:[0,'']},male(){if(phase==='sitze')male()},takt,taste,alle,oeffnen,verlassen,pause,weiter,beenden,fertig:ablegen,feld,fahren:start,order:()=>sitz[0].api.race().order,film,fotos(){try{return sitz[0].api.fotos()}catch(e){console.error(e);return[]}},filmZu(){if(D.cur()==='film')D.show('res');sitz[0].api?.film(false)},flugWeg,
  los:t=>start(baue(t)),nochmals(){pausiert=0;D.show(null);start(cfg)},
  // Für die Rahmen
- snd,pad:i=>lies(sitz[i].q),tastatur:i=>sitz[i].q?.t==='K',melde(i,api){sitz[i].api=api},an_:(i,m)=>{for(const s of sitz){const a=s.i!==i&&s.api;if(!a)continue;if(m.s)a.recv(m);else if(m.m==='ev')a.ev(JSON.stringify(m.e))}}};
+ snd,pad:i=>lies(sitz[i].q),tastatur:i=>sitz[i].q?.t==='K',melde(i,api){sitz[i].api=api},an_:(i,m)=>{for(const s of sitz){const a=s.i!==i&&s.api;if(!a||a.race()?.cfg.nr!==m.n)continue; /* noch im letzten Rennen oder schon im nächsten */if(m.s)a.recv(m);else if(m.m==='ev')a.ev(JSON.stringify(m.e))}}};
 return window.Sofa=S}

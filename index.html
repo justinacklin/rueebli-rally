@@ -159,7 +159,7 @@ import hafen2 from'./welten/hafen2.js?v=4';
 import land2 from'./welten/land2.js?v=3';
 import{WAGEN,RAEDER,GLEITER,WERTE,balken,werte,ARTEN,NEUE,GESICHT,SPRUCH}from'./wagen.js?v=7';
 import{Titel}from'./titel.js?v=1';
-import{Sofa,SPIELER}from'./sofa.js?v=13';import{Menue}from'./menue.js?v=11';
+import{Sofa,SPIELER}from'./sofa.js?v=14';import{Menue}from'./menue.js?v=11';
 import{CUPS,KLASSIK,ALLECUPS,PUNKTE,TEMPO,zeichen,tacho,sterne,pokalBild}from'./cups.js?v=8';import{Sieg}from'./sieg.js?v=1';import{Film}from'./film.js?v=2';
 import{Geist}from'./geist.js?v=3';import{Lenkrad}from'./lenkrad.js?v=4';
 const UMBAU=[chilbi2,eis2,hafen2,land2];
@@ -1039,11 +1039,14 @@ function startRace(cfg,mode){
  const tr=new Track(cfg.track),w=buildWorld(tr),r=race={cfg,mode,tr,w,laps:tr.tore?tr.tore.length+1:cfg.laps,ende:tr.ende(cfg.laps),wort:tr.tore?'Etappe':'Runde',cls:cfg.cls,t0:cfg.t0??clock()+4.2,karts:[],projs:[],loose:[],pid:0,me:null,send:0,cd:9,dir:{t:0,k:null,m:0},over:false,parts:w.parts,shake:0,vor:!!cfg.vor};
  cfg.grid.forEach((g,i)=>{const k=new Kart({...g,ch:cleanChar(g.ch)});k.local=mode!=='net'||g.owner===net.id;k.human=!g.bot;k.place(tr,-(4+Math.floor(i/3)*3.4+(i%3)*1),(i%3-1)*4.7);k.dist=-(tr.n-k.u);k.pace=g.bot?lerp(.93,1,k.skill):1;
   k.m=kartModel(k.ch,false,[]);w.sc.add(k.m.root,k.m.blob);if(k.human&&mode==='net'){k.tag=tag(k.name);w.sc.add(k.tag)}r.karts.push(k)});
+ {const b=r.karts.filter(k=>k.bot).sort((a,b)=>b.skill-a.skill);b.forEach((k,i)=>k.soll=lerp(20,-150,i/Math.max(1,b.length-1)))} // Meter vor oder hinter dem vordersten Spieler: der stärkste Bot fährt vorne mit, der schwächste weit hinten
  r.me=mode==='attract'||cfg.watch?null:r.karts.find(k=>k.local&&k.human)||null;r.camF=(r.me||r.karts[0]).fwd.clone();r.camU=V(0,1,0);r.camP=V();r.snap=true;r.map=null;
  if(cfg.zeit&&r.me){r.me.item='E';for(const b of tr.boxes)b.t=1e9;GE.start(r,bestId(r))} // Zeitfahren: keine Kisten, dafür drei Pilze und der Geist der Bestzeit
  r.karts.forEach(k=>look(k,0));return r}
 function tag(s){const c=document.createElement('canvas');c.width=256;c.height=56;const x=c.getContext('2d');x.font='800 32px Kanit,sans-serif';x.textAlign='center';x.lineWidth=7;x.strokeStyle='#12633a';x.strokeText(s,128,40);x.fillStyle='#fff8e6';x.fillText(s,128,40);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const o=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false}));o.scale.set(3.6,.8,1);return o}
-const emitEv=o=>{if(race)FILM.ereignis(race,o,raceT());if(race?.mode==='net')netSend({m:'ev',e:o})};
+const emitEv=o=>{if(race)FILM.ereignis(race,o,raceT());if(race?.mode==='net')netSend({m:'ev',e:o,n:race.cfg.nr})};
+// Nachricht aus einem anderen Rennen: Wer noch im letzten steckt, während die andern schon laden, stünde sonst als Geist mit der alten Distanz auf der neuen Strecke und zählte als Erster
+const vorbei=m=>m.n!=null&&!!race&&m.n!==race.cfg.nr;
 function addProj(p,r=race){if(r.projs.length>60||!'prsobfw'.includes(p.k)||!PG[p.k])return;if(p.k==='b'&&r.selten)r.selten.b=raceT()+RAR.b[1];
  // Der grüne Panzer fährt frei in der Welt: vl ist sein Winkel zur Strasse
  if('sf'.includes(p.k)){const f=r.tr.frame(p.u,F),a=p.vl||0;p.pos=f.c.clone().addScaledVector(f.B,p.lat);p.dir=f.T.clone().multiplyScalar(Math.cos(a)).addScaledVector(f.B,Math.sin(a));p.ab=0}
@@ -1231,7 +1234,7 @@ function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(
  const lead=Math.max(...r.karts.filter(k=>k.human).map(k=>k.dist),-1e9);
  for(const k of r.karts){if(!k.local){remote(k,t);continue}
   const auto=k.bot||k.fin||!k.human;let ip=k===r.me&&!k.fin?inp:botInput(k,tr,dt,t);
-  if(k.bot&&lead>-1e8&&r.mode!=='attract'){const g=(k.dist-lead)*tr.ds;k.pace=lerp(.93,1,k.skill)*clamp(1-g*.0007,.95,1.05)}
+  if(k.bot&&lead>-1e8&&r.mode!=='attract'){const g=(k.dist-lead)*tr.ds-(k.soll??-65);k.pace=lerp(.95,1,k.skill)*clamp(1-g*.0008,.9,1.05)} // jeder Bot hat seinen eigenen Platz im Feld (soll), sonst kleben alle am vordersten Spieler
   for(let i=0;i<n;i++)if(k.rak>0)rakete(k,tr,h,r.cls);else k.step(tr,ip,h,r.cls,t);
   if(k.cd>0)k.cd-=dt;if(k.zt>0&&(k.zt-=dt)<=0)k.weg();
   if(k.item==='a'&&k.zt>0&&k.cd<=0&&t>0){const vor=(u,l)=>{const d=wrapD(u-k.u,tr.n)*tr.ds;return d>0&&d<6&&Math.abs(l-k.lat)<2};if(r.karts.some(o=>o!==k&&!(o.inv>0||o.spin>0)&&vor(o.u,o.lat))||r.projs.some(p=>!(p.own===k.id&&p.k!=='p')&&p.k!=='b'&&vor(p.u,p.lat)))beissen(k)}
@@ -1278,10 +1281,10 @@ function simulate(dt){const r=race,t=raceT(),tr=r.tr,n=Math.max(1,Math.ceil(dt/(
   let weg=false;if(p.k!=='o')for(const k of r.karts)if(k.local&&(hinten(k)||k.orb)&&!k.ab&&!harmlos(k,p)&&Math.abs(k.h-(p.hh||0))<2&&Math.abs(k.lat-p.lat)<2){const d=wrapD(p.u-k.u,tr.n)*tr.ds,e=Math.abs(k.lat-p.lat);if(hinten(k)&&e<1.8&&d<.3&&d>-3.8||'rs'.includes(k.orb[0]||'-')&&d*d+e*e<7.5){haltWeg(k);emitEv({t:'rm',id:p.id});rmProj(p.id);weg=true;break}}if(weg)continue;
   for(const k of r.karts)if(k.local&&!k.ab&&!harmlos(k,p)&&!(k.geist>0||k.rak>0)&&!p.tr?.has(k)&&k.frz<=0&&Math.abs(k.h-(p.hh||0))<2&&Math.abs(wrapD(k.u-p.u,tr.n))*tr.ds<1.8&&Math.abs(k.lat-p.lat)<1.5){if(p.k==='o'){emitEv({t:'bum',id:p.id});bumm(p,6);break}
    const ja=k.hit(p.k);if(ja&&p.k==='f')k.spin=.75;if(p.k==='w'){(p.tr||=new Set()).add(k);if(ja)jubel(r.karts.find(x=>x.id===p.own));continue}if(ja&&p.own!==k.id)jubel(r.karts.find(x=>x.id===p.own));emitEv({t:'rm',id:p.id});rmProj(p.id);break}}
- if(r.mode==='net'&&t>-3.5&&(r.send-=dt)<=0){r.send=S2?0:.045;const a=r.karts.filter(k=>k.local).map(pack);if(a.length)netFast({s:a,t:+t.toFixed(3)})}}
+ if(r.mode==='net'&&t>-3.5&&(r.send-=dt)<=0){r.send=S2?0:.045;const a=r.karts.filter(k=>k.local).map(pack);if(a.length)netFast({s:a,t:+t.toFixed(3),n:r.cfg.nr})}}
 const M4=new THREE.Matrix4(),r2=x=>Math.round(x*100)/100,r3=x=>Math.round(x*1000)/1000;
 const pack=k=>[k.id,r2(k.pos.x),r2(k.pos.y),r2(k.pos.z),r3(k.fwd.x),r3(k.fwd.y),r3(k.fwd.z),r3(k.up.x),r3(k.up.y),r3(k.up.z),r2(k.slip),r2(k.v),r2(k.u),r2(k.lat),r2(k.h),r2(k.dist),r2(k.steer),k.drift,k.lvl(),r2(k.boostT),r2(k.spin),r2(k.shield),r2(k.wind),k.coins,k.trick?r2(k.trick):0,k.air?(k.glide?2:1):0,k.ab?1:0,k.halt&&k.item?HALT.indexOf(k.item)+1:0,CODES.indexOf(k.item||'-')+1,k.orb?ORBN.indexOf(k.item)*10+10+k.orb.length:0,r2(k.rak),r2(k.geist),r2(k.klein),k.item==='a'&&k.zt>0?1:0,k.ret?1:0,k.glide?r2(k.pitch):0,k.slow>0?r2(k.slow):0];
-function recv(m){const r=race;if(!r||FILM.an||r.mode!=='net'||!Array.isArray(m.s))return;for(const a of m.s){if(!Array.isArray(a)||a.length<26)continue;const k=r.karts.find(x=>x.id===a[0]);if(!k||k.local||a.some((v,i)=>i&&!Number.isFinite(v)))continue;const b=k.buf;if(b.length&&m.t<=b[b.length-1].t)continue;b.push({t:m.t,a});if(b.length>12)b.shift()}}
+function recv(m){const r=race;if(!r||FILM.an||r.mode!=='net'||vorbei(m)||!Array.isArray(m.s))return;for(const a of m.s){if(!Array.isArray(a)||a.length<26)continue;const k=r.karts.find(x=>x.id===a[0]);if(!k||k.local||a.some((v,i)=>i&&!Number.isFinite(v)))continue;const b=k.buf;if(b.length&&m.t<=b[b.length-1].t)continue;b.push({t:m.t,a});if(b.length>12)b.shift()}}
 function remote(k,t){const b=k.buf;if(!b.length)return;const T=t-.02;let i=b.length-1;while(i>0&&b[i-1].t>T)i--;const B=b[i],A=b[Math.max(0,i-1)],a=A.a,c=B.a;
  let q=B.t>A.t?(T-A.t)/(B.t-A.t):1;q=clamp(q,0,1);const L=j=>lerp(a[j],c[j],q);const px=k.pos.clone();k.pos.set(L(1),L(2),L(3));k.fwd.set(L(4),L(5),L(6)).normalize();k.up.set(L(7),L(8),L(9)).normalize();k.v=L(11);
  const ex=clamp(T-B.t,0,.25);if(ex>0)k.pos.addScaledVector(k.fwd,k.v*ex);const e=px.distanceTo(k.pos);if(e<6)k.pos.lerpVectors(px.addScaledVector(k.fwd,k.v*(t-(k.lt??t))),k.pos,.45);
@@ -1462,7 +1465,7 @@ function hostMsg(id,o,m){if(!m)return;o.seen=performance.now();
  if(m.m==='hi'){const old=net.players.find(x=>x.id===id),n=cleanInfo(m.i,id);if(!old&&!n.watch&&net.players.filter(x=>!x.watch).length>=8){o.main.send({m:'full'});return}if(old)Object.assign(old,{name:n.name,ch:n.ch});else net.players.push(n);o.ok=true;pushLobby();if(!old&&race?.mode==='net')o.main.send({m:'start',cfg:{...race.cfg,t0:race.t0}})}
  if(o.ok&&(m.m==='da'||m.m==='weg')&&m.nr===net.nr){net[m.m].add(id);runde()}
  if(o.ok&&m.m==='raus'&&m.nr===net.nr){net.raus?.add(id);zuBot(id);runde()}
- if(m.m==='ping')o.main.send({m:'pong',a:m.a,b:performance.now()/1000});if(m.m==='ev'&&o.ok&&m.e){gameEvent(m.e);for(const j in net.conns)if(j!==id)net.conns[j].main?.open&&net.conns[j].main.send(m)}}
+ if(m.m==='ping')o.main.send({m:'pong',a:m.a,b:performance.now()/1000});if(m.m==='ev'&&o.ok&&m.e&&!vorbei(m)){gameEvent(m.e);for(const j in net.conns)if(j!==id)net.conns[j].main?.open&&net.conns[j].main.send(m)}}
 // Ein Fahrer ist weg oder zurück im Raum: sein Kart fährt als Bot weiter, damit niemand auf ihn warten muss
 function zuBot(id){const k=race?.mode==='net'&&race.karts.find(x=>x.id===id);if(!k||k.local)return;k.local=true;if(k.fin)return;k.bot=true;k.name+=' (Bot)';const f=race.tr.frame(k.u,F);k.pos.copy(f.c).addScaledVector(f.B,k.lat);k.safe=k.u}
 function hostBye(id){if(!net.conns?.[id])return;delete net.conns[id];net.players=net.players.filter(x=>x.id!==id);zuBot(id);pushLobby();if(net.nr)runde()}
@@ -1479,7 +1482,7 @@ function clientMsg(m){if(!m)return;net.seen=performance.now();if(m.s){recv(m);re
  if(m.m==='lobby'){net.players=(m.p||[]).slice(0,20).map(x=>({...cleanInfo(x,String(x.id)),pts:+x.pts||0}));net.tn=String(m.tn||'').slice(0,22);net.ct=String(m.ct||'').slice(0,90);drawLobby()}
  if(m.m==='full')netLeave('Der Raum ist voll (8 Spieler). Zuschauen geht noch.');if(m.m==='end'){attract();lobby()}if(m.m==='t0'&&net.cfg?.nr===m.nr&&isFinite(m.t0)){net.cfg.fix=1;neuT0(+m.t0,m.weg,net.cfg)}if(m.m==='wegn'&&net.cfg?.nr===m.nr)net.wegn=[m.a|0,m.b|0];
  if(m.m==='start')try{const g=m.cfg.grid.slice(0,12).map(x=>({id:String(x.id),name:String(x.name).slice(0,20),ch:cleanChar(x.ch),bot:!!x.bot,owner:String(x.owner)}));laden(net.cfg={cup:String(m.cfg.cup||'').slice(0,60),vor:!!m.cfg.vor,nr:+m.cfg.nr||0,fix:!!m.cfg.fix,track:cleanTrack(m.cfg.track),laps:clamp(m.cfg.laps|0,1,9),cls:clamp(+m.cfg.cls||1,.6,1.4),t0:Number.isFinite(+m.cfg.t0)?+m.cfg.t0:clock()+VORLAUF,phys:m.cfg.phys,grid:g,watch:!g.some(x=>x.owner===net.id)},'net')}catch(e){console.error(e)}
- if(m.m==='ev'&&m.e)gameEvent(m.e)}
+ if(m.m==='ev'&&m.e&&!vorbei(m))gameEvent(m.e)}
 function clientUp(c,f,id,code,via){net.role='client';net.id=id;net.host=c;net.fast=f;net.code=code;net.via=via;net.players=[];net.best=9;net.seen=performance.now();c.send({m:'hi',i:myInfo()});const pg=()=>c.open&&c.send({m:'ping',a:performance.now()/1000});pg();let z=0;const f5=setInterval(()=>{pg();if(++z>5)clearInterval(f5)},250);
  net.iv=setInterval(()=>{pg();if(performance.now()-net.seen>12000)netLeave('Der Raum antwortet nicht mehr. Vielleicht wurde die Seite beim Ersteller geschlossen.')},3000);lobby()}
 async function netJoin(watch){if(blocked())return;const code=$('code').value.trim().toUpperCase();if(!/^[A-Z2-9]{5}$/.test(code)){$('nst').textContent='Der Raumcode hat fünf Zeichen.';return}netStop();net.watch=watch;$('nst').textContent='Verbinde …';let pe;await Promise.all([loadPeer().catch(e=>pe=e),loadNetz()]);if(pe&&!canRelay()){$('nst').textContent=pe.message;return}
