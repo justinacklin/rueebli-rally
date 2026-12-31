@@ -1,7 +1,7 @@
 /* Echte Aufnahmen für die Soundeffekte, gemeinfrei (CC0) oder mit Gemini erzeugt, Herkunft in QUELLEN.md.
    Name: [Anzahl Aufnahmen, Lautstärke, zufällige Tonhöhe (sonst .06), bei Schleifen (lauf_) die Länge in Sekunden].
    Bei mehreren Aufnahmen heissen die Dateien name1.mp3, name2.mp3. SFXV erhöhen, wenn sich eine Datei ändert */
-window.SFXV=5;
+window.SFXV=6;
 window.SFX={
 ui_stimme:[1,1,0],
 ui_wusch:[1,0.62,0],

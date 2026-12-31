@@ -1,6 +1,6 @@
 # Herkunft der Geräusche
 
-Die Aufnahmen sind gemeinfrei (Creative Commons Zero, CC0 1.0), ausser use_T.mp3 (Superstern), das mit Gemini erzeugt ist. Eine Nennung ist nicht nötig, hier steht sie trotzdem. Zugeschnitten, eingepegelt und als MP3 gespeichert.
+Die Aufnahmen sind gemeinfrei (Creative Commons Zero, CC0 1.0), ausser use_stern.mp3 (Superstern), das mit Gemini erzeugt ist. Eine Nennung ist nicht nötig, hier steht sie trotzdem. Zugeschnitten, eingepegelt und als MP3 gespeichert.
 
 | Datei | Aufnahme | Von |
 |---|---|---|
@@ -68,4 +68,4 @@ Die Aufnahmen sind gemeinfrei (Creative Commons Zero, CC0 1.0), ausser use_T.mp3
 | lauf_wind.mp3 | [Strong wind directly on a microphone](https://freesound.org/s/382591/) | macdaddyno1, Freesound |
 | ui_stimme.mp3 | Stimme des Startbildschirms, erzeugt mit Google AI Studio (Gemini TTS), eigene Stimme, danach geschnitten und heller gemacht | Eigene Erzeugung |
 | ui_wusch.mp3, ui_start.mp3 | Vorbeiflug mit Blitz und Tastendruck im Startbildschirm, berechnet | Eigene Erzeugung |
-| use_T.mp3 | Superstern, «Ascending Grace» | mit Gemini erzeugt |
+| use_stern.mp3 | Superstern, «Ascending Grace» | mit Gemini erzeugt |

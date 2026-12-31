@@ -64,7 +64,9 @@ async function aufnahme(a,n){const auf=n.startsWith('auf_');if(auf){if(fanfare)r
 
 /* ---------- Geräusche laden ----------
    MP3 hat vorne je nach Browser etwas Stille, darum beginnt jede Aufnahme erst beim ersten hörbaren Ton (an) */
-async function geraeusche(a,T){for(const[n,[z]]of Object.entries(window.SFX||{}))for(let i=0;i<z;i++)fetch('sfx/'+n+(z>1?i+1:'')+'.mp3?v='+SFXV,{priority:'low'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>a.decodeAudioData(b)).then(b=>{const x=b.getChannelData(0);let j=0;while(j<x.length&&Math.abs(x[j])<.004)j++;b.an=Math.max(0,j/b.sampleRate-.002);(T[n]||=[]).push(b)}).catch(e=>console.warn('Geräusch fehlt:',n,e))}
+/* Windows unterscheidet Gross und klein nicht: use_T.mp3 und use_t.mp3 wären dort dieselbe Datei */
+const SFXDATEI={use_T:'use_stern'};
+async function geraeusche(a,T){for(const[n,[z]]of Object.entries(window.SFX||{}))for(let i=0;i<z;i++)fetch('sfx/'+(SFXDATEI[n]||n)+(z>1?i+1:'')+'.mp3?v='+SFXV,{priority:'low'}).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}).then(b=>a.decodeAudioData(b)).then(b=>{const x=b.getChannelData(0);let j=0;while(j<x.length&&Math.abs(x[j])<.004)j++;b.an=Math.max(0,j/b.sampleRate-.002);(T[n]||=[]).push(b)}).catch(e=>console.warn('Geräusch fehlt:',n,e))}
 
 return store=>({ac:null,geteilt:null,sfx:{},
  // Splitscreen: beide Rahmen spielen über den Tonausgang und die Lieder der Hauptseite, je etwas nach links und rechts
