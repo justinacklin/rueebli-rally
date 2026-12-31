@@ -136,6 +136,11 @@
 <div class="deck" id="lenk" hidden><div class="tafel"><h2>Handy als Lenkrad</h2><div class="lkZ"><div id="lkQr"></div><ol><li>QR Code mit der Handykamera scannen.</li><li>Auf dem Handy «Los» tippen und Bewegung erlauben.</li><li>Quer halten und wie ein Lenkrad drehen. In der Automatik gibt das Kart selber Gas, bei der 2 im Countdown auf «Start» drücken gibt den Startboost. Schütteln beim Absprung gibt einen Stunt. Item Knopf eine Sekunde halten hängt das Item hinten ans Kart.</li></ol></div><b id="lkStand"></b><div class="note">Im Splitscreen scannt jeder denselben Code mit seinem Handy. Im Tesla nur im Parkiermodus spielen. Reagiert das Lenkrad träge, verbinde das Auto mit dem Hotspot deines Handys.</div><div class="reihe"><button id="lkAus">Handy trennen</button><button class="p" id="lkZu">Schliessen</button></div></div></div>
 <div class="deck" id="wisch" hidden><div class="tafel"><div class="pfeil"></div><h2>Nach oben wischen</h2><div class="note">Dann verschwinden die Leisten von Safari.</div><button id="wischNo">Ohne Vollbild spielen</button></div></div>
 </div>
+<script>/* Unerwartete Fehler merken (höchstens 20, im Browser unter kk_fehler). Die Anzeige «Leistung anzeigen» zeigt den letzten */
+(function(){var L=[];try{L=JSON.parse(localStorage.getItem('kk_fehler'))||[]}catch(e){}window.FEHLER=L;window.FEHLER0=Date.now();
+function merk(t,w){t=String(t).slice(0,200);var e=L.find(function(x){return x.t===t});if(e){e.n++;e.z=Date.now();if(e.n&(e.n-1))return}else{L.push({t:t,w:String(w||'').slice(0,140),n:1,z:Date.now()});if(L.length>20)L.shift()}try{localStorage.setItem('kk_fehler',JSON.stringify(L))}catch(e){}}
+addEventListener('error',function(e){if(e.message)merk(e.message,(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno)});
+addEventListener('unhandledrejection',function(e){var r=e.reason;if(r&&r.name==='AbortError')return;merk(r&&r.message||r,r&&r.stack&&String(r.stack).split('\n')[1])})})();</script>
 <script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=11"></script><script src="lieder/liste.js?v=9"></script><script src="sfx/liste.js?v=6"></script><script src="klang.js?v=14"></script>
 <script type="module">
 import * as THREE from './lib/three.module.min.js?v=160';
@@ -532,6 +537,10 @@ function botInput(k,tr,dt,time){
 /* ================= GRAFIK ================= */
 const ren=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
+/* Nimmt das Gerät dem Browser die Grafik weg (iPhone nach langem App Wechsel, knapper Speicher), bliebe das Bild schwarz.
+   Dann lädt das Spiel neu, sobald man es wieder sieht. Höchstens einmal in 20 Sekunden, damit es nie im Kreis lädt. Im Splitscreen beendet die Hauptseite die Rahmen selber */
+if(!S2)$('gl').addEventListener('webglcontextlost',e=>{e.preventDefault();const neu=()=>{let t=0;try{t=+sessionStorage.getItem('kk_gl')||0}catch{}if(Date.now()-t<20000){toast('Die Grafik wurde unterbrochen. Bitte lade die Seite neu.');return}try{sessionStorage.setItem('kk_gl',Date.now())}catch{}location.reload()};
+ toast('Die Grafik wurde unterbrochen, das Spiel lädt neu.');setTimeout(()=>{if(document.hidden)document.addEventListener('visibilitychange',neu,{once:true});else neu()},900)});
 const HANDY=!S2&&matchMedia('(pointer:coarse)').matches; // Handy oder Tablet: eigene, leichtere Stufen und billigere Schatten
 if(HANDY){ // Schattenrand aus 4 statt 25 Zugriffen pro Bildpunkt
  ren.shadowMap.type=THREE.PCFShadowMap;THREE.ShaderChunk.shadowmap_pars_fragment=THREE.ShaderChunk.shadowmap_pars_fragment.replace(/(#if defined\( SHADOWMAP_TYPE_PCF \))[\s\S]*?(#elif defined\( SHADOWMAP_TYPE_PCF_SOFT \))/,`$1
@@ -557,7 +566,8 @@ function messen(r){if(!HANDY||gemessen||FESTE[grafik]!=null)return;gemessen=true
  for(;;){bild(2);const t=bild(5);if(t<12||stufe>3)break;setStufe(Math.min(4,stufe+(t>24?2:1)))}}
 /* Kleine Anzeige: Bilder pro Sekunde, längstes Bild, Rechenzeit, Stufe */
 let lz=store.get('leistung',false),lt=0,ln=0,lm=0,lr=0;
-function leistung(raw,ms){const e=$('leist');if(!lz||S2){if(!e.hidden)e.hidden=true;return}lt+=raw;ln++;lm=Math.max(lm,raw);lr+=ms;if(lt<.5)return;e.hidden=false;e.textContent=`${Math.round(ln/lt)} Bilder/s · längstes ${Math.round(lm*1000)} ms · Rechnen ${(lr/ln).toFixed(1)} ms · Stufe ${stufe}${FESTE[grafik]!=null?' fest':''} · ${ren.domElement.width}×${ren.domElement.height}`;lt=ln=lm=lr=0}
+function leistung(raw,ms){const e=$('leist');if(!lz||S2){if(!e.hidden)e.hidden=true;return}lt+=raw;ln++;lm=Math.max(lm,raw);lr+=ms;if(lt<.5)return;e.hidden=false;e.textContent=`${Math.round(ln/lt)} Bilder/s · längstes ${Math.round(lm*1000)} ms · Rechnen ${(lr/ln).toFixed(1)} ms · Stufe ${stufe}${FESTE[grafik]!=null?' fest':''} · ${ren.domElement.width}×${ren.domElement.height}${fehlerText()}`;lt=ln=lm=lr=0}
+const fehlerText=()=>{const f=(window.FEHLER||[]).filter(x=>x.z>=window.FEHLER0).sort((a,b)=>b.z-a.z)[0];return f?` · Fehler: ${f.t} (${f.w}, ${f.n}×)`:''};
 // Karts werfen den Schatten ihrer groben Form, das sieht gleich aus und spart viele Dreiecke
 {const sr=ren.shadowMap.render;ren.shadowMap.render=function(l,s,c){const T=[];if(race?.w.sc===s)for(const k of race.karts)for(const[o,,b]of k.m.lod||[])if(o.geometry!==b){T.push([o,o.geometry]);o.geometry=b}sr.call(this,l,s,c);for(const[o,g]of T)o.geometry=g}}
 function size(){ren.setPixelRatio(pxr);ren.setSize(VW(),VH(),false);cam.aspect=VW()/VH();cam.updateProjectionMatrix()}size();
