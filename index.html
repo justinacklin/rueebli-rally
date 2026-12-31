@@ -1974,4 +1974,6 @@ if(!S2){const neu=()=>{PAD.s=0;PAD.g=PAD.b=PAD.d=PAD.bk=PAD.i=PAD.st=false;PAD.y
 // Zuerst der Titel, erst danach die Strecke für den Hintergrund: der Titel verdeckt sie ohnehin, und so steht das erste Bild früher
 if(!S2)requestAnimationFrame(()=>setTimeout(()=>{if(!race)attract()},60));if(S2);else if(q.get('raum')){titelStart('net');$('nm').value=store.get('name','')||myChar().n;$('code').value=q.get('raum').slice(0,5)}else titelStart('menu');
 requestAnimationFrame(frame);
+// Zwischenspeicher im Browser: siehe sw.js. Nicht in der Claude Vorschau
+if('serviceWorker'in navigator&&!S2&&!/claude/.test(location.hostname))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active?.postMessage({fuellen:performance.getEntriesByType('resource').map(e=>e.name).filter(u=>u.startsWith(location.origin)&&u.includes('?v='))}),5000)).catch(()=>{}));
 </script></body></html>

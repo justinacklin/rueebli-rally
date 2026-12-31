@@ -25,3 +25,7 @@ Eigener Server: `index.html?server=meinserver.ch:9000` und `?broker=wss://meinse
 Handy als Lenkrad (zum Beispiel im Tesla, dessen echtes Lenkrad Webseiten nicht lesen können): `lenkrad.js` im Spiel, `lenkrad.html` auf dem Handy, `qr.js` ist der QR Code Generator von Kazuhiko Arase (MIT Lizenz).
 
 Splitscreen: `sofa.js`. Die Hauptseite liest alle Controller und zeigt Mitmachen, Strecke, Pause und Resultat, im Rennen läuft je Spieler ein Rahmen, `index.html?sofa=0` bis `?sofa=3`. Im Code heisst dort die Hauptseite `S2` und der Spieler `NB`.
+
+Laden: `sw.js` ist der Zwischenspeicher im Browser. Alles mit `?v=` in der Adresse kommt beim zweiten Besuch aus dem Speicher, `index.html` immer vom Server. Eine geänderte Datei braucht weiterhin eine neue Zahl hinter `?v=`, sonst sehen Spieler sie erst nach rund einer halben Stunde und einem weiteren Besuch. `lib/` enthält three.js 0.160 und PeerJS 1.5.4 (beide MIT Lizenz), damit das Spiel keinen fremden Dienst braucht.
+
+Fehler: unerwartete Fehler merkt sich der Browser unter `kk_fehler`, der letzte steht in Einstellungen, Grafik, «Leistung anzeigen».
