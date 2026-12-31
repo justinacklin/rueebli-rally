@@ -57,7 +57,7 @@ async function lied(S){
 
 /* ---------- Aufnahme laden ----------
    Das Lied läuft einmal von vorne und dann in der Schleife weiter. Anfang und Länge der Schleife stehen in LIEDER, die Naht ist in der Datei schon überblendet */
-const NURECHT=['menu','titel2','pause','ziel'];
+const NURECHT=['menu','titel2','pause','ziel','stern'],HALT=['pause','stern']; // HALT: hält das laufende Lied nur an, danach geht es an derselben Stelle weiter
 let fanfare=null; // gilt für alle Strecken, darum nur einmal laden
 async function aufnahme(a,n){const auf=n.startsWith('auf_');if(auf){if(fanfare)return fanfare;n='fanfare'}const L=window.LIEDER?.[n];if(!L)return null;const ab=new AbortController(),t=setTimeout(()=>ab.abort(),auf?12000:45000);
  try{const r=await fetch('lieder/'+n+'.mp3?v='+L[2],{signal:ab.signal,priority:'high'});if(!r.ok)throw Error(r.status);const b=await a.decodeAudioData(await r.arrayBuffer());if(auf)fanfare=b;else b.schleife=[L[0],L[0]+L[1]];return b}catch(e){console.warn('Aufnahme nicht geladen:',n,e);return null}finally{clearTimeout(t)}}
@@ -69,7 +69,7 @@ async function geraeusche(a,T){for(const[n,[z]]of Object.entries(window.SFX||{})
 return store=>({ac:null,geteilt:null,sfx:{},
  // Splitscreen: beide Rahmen spielen über den Tonausgang und die Lieder der Hauptseite, je etwas nach links und rechts
  teile(snd,pan){this.geteilt={snd,pan};this.bufs=snd.bufs;this.sfx=snd.sfx;this.jobs=snd.jobs},
- aus(){if(!this.ac)return;try{this.cur?.s.stop();for(const o of[this.el,...this.eo.map(x=>x[0]),this.lt.s,this.lg.s,this.lw.s,...Object.values(this.kl||{}).map(x=>x.s)])o.stop();this.out.disconnect();this.pan?.disconnect()}catch{}this.ac=this.kl=null},vm:store.get('vm',.7),vs:store.get('vs',.85),mAn:store.get('mAn',store.get('vm',.7)>0),sAn:store.get('sAn',store.get('vs',.85)>0),bufs:{},jobs:{},want:null,cur:null,last:{},letzt:{},
+ aus(){if(!this.ac)return;try{this.cur?.s.stop();for(const o of[this.el,...this.eo.map(x=>x[0]),this.lt.s,this.lg.s,this.lw.s,...Object.values(this.kl||{}).map(x=>x.s)])o.stop();this.out.disconnect();this.pan?.disconnect()}catch{}this.ac=this.kl=null},vm:store.get('vm',.7),vs:store.get('vs',.85),mAn:store.get('mAn',store.get('vm',.7)>0),sAn:store.get('sAn',store.get('vs',.85)>0),bufs:{},jobs:{},want:null,cur:null,merk:{},last:{},letzt:{},
  init(){if(this.ac)return;try{const g=this.geteilt;if(g&&!g.snd.ac)return;const a=this.ac=g?g.snd.ac:new(window.AudioContext||webkitAudioContext)();this.out=a.createDynamicsCompressor();this.out.threshold.value=-10;this.out.ratio.value=5;if(g){const p=this.pan=a.createStereoPanner();p.pan.value=g.pan;this.out.connect(p).connect(a.destination)}else this.out.connect(a.destination);
   this.m=a.createGain();this.mu=a.createGain();this.du=a.createGain();this.m.connect(this.out);this.mu.connect(this.du).connect(this.out);this.nb=rausch(a,2);this.vol();if(!g)geraeusche(a,this.sfx);
   const lp=(ty,f,q)=>{const s=a.createBufferSource(),x=a.createBiquadFilter(),g=a.createGain();s.buffer=this.nb;s.loop=true;x.type=ty;x.frequency.value=f;x.Q.value=q;g.gain.value=0;s.connect(x).connect(g).connect(this.m);s.start();return{x,g,s}};
@@ -111,18 +111,18 @@ return store=>({ac:null,geteilt:null,sfx:{},
    if(!b&&window.LIEDER?.[n]){const f=(J.fehl||={})[n]=(J.fehl[n]||0)+1;if(f<3||NURECHT.includes(n)){(J.warte||={})[n]=performance.now()+Math.min(8000,400*2**f);continue}}
    if(!b){const r=await lied(n.startsWith('auf_')?auftakt(n.slice(4)):window.NOTEN.find(s=>s.id===n)||window.NOTEN.find(s=>s.id==='menu'));b=a.createBuffer(2,r.n,SR);r.d.forEach((d,i)=>b.copyToChannel(d,i))}this.raeumen();this.bufs[n]=b}catch(e){console.error(e)}}J.jetzt=null})()},
  // Aufnahmen brauchen viel Speicher: nur eine auf Vorrat behalten, dazu die laufende, die verlangte, das Pausenlied und das angehaltene Lied
- raeumen(){const B=this.bufs,K=Object.keys(B).filter(n=>B[n].schleife&&n!=='pause'&&n!==this.want&&n!==this.cur?.n&&n!==this.merk?.n);while(K.length>1)delete B[K.shift()]},
+ raeumen(){const B=this.bufs,K=Object.keys(B).filter(n=>B[n].schleife&&!HALT.includes(n)&&n!==this.want&&n!==this.cur?.n&&!(n in this.merk));while(K.length>1)delete B[K.shift()]},
  // Wird in jedem Bild aufgerufen: sorgt dafür, dass genau ein Lied läuft
  // ab: einmal abspielen, bei dieser Sekunde. Negativ heisst erst in so vielen Sekunden. Kleine Verspätung zählt nicht, das Lied beginnt trotzdem vorne
- // 'pause' hält das laufende Lied an: es blendet weich aus, das Pausenlied ein. Danach geht es an derselben Stelle weiter (merk)
+ // 'pause' hält das laufende Lied an: es blendet weich aus, das Pausenlied ein. 'stern' tut dasselbe, aber sofort. Danach geht es an derselben Stelle weiter (merk)
  lied(n,rate=1,ab){this.want=n;const a=this.ac;if(!a)return;
   this.vor(n,true);
   const c=this.cur,t=a.currentTime;if(c){c.p+=(t-c.t)*c.r;c.t=t}
-  if(n!=='pause'&&this.merk&&this.merk.n!==n)this.merk=null;
-  if(c&&c.n!==n){const w=n==='pause'||c.n==='pause'&&!!n;if(n==='pause'&&c.s.loop){const l=c.s.buffer.schleife||[0,c.s.buffer.duration];this.merk={n:c.n,p:c.p<l[1]?c.p:l[0]+(c.p-l[0])%(l[1]-l[0])}}
-   c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,w?.2:.07);c.s.stop(t+(w?1.4:.4));this.free=t+(w?.5:.42);this.weich=w;this.cur=null}
+  if(!HALT.includes(n))for(const k in this.merk)if(k!==n)delete this.merk[k];
+  if(c&&c.n!==n){const w=n==='pause'||c.n==='pause'&&!!n,st=!w&&(n==='stern'||c.n==='stern');if(HALT.includes(n)&&c.s.loop&&c.n!=='pause'){const l=c.s.buffer.schleife||[0,c.s.buffer.duration];this.merk[c.n]=c.p<l[1]?c.p:l[0]+(c.p-l[0])%(l[1]-l[0])}
+   c.g.gain.cancelScheduledValues(t);c.g.gain.setTargetAtTime(0,t,w?.2:.07);c.s.stop(t+(w?1.4:.4));this.free=t+(w?.5:st?n==='stern'?.03:.15:.42);this.weich=w||c.n==='stern'&&!!n;this.cur=null}
   if(this.cur){if(this.cur.r!==rate){this.cur.r=rate;this.cur.s.playbackRate.setTargetAtTime(rate,t,.25)}return}
-  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain(),m=this.merk?.n===n?this.merk.p:0;if(m)this.merk=null;s.buffer=this.bufs[n];s.loop=ab===undefined;const sl=s.buffer.schleife;if(sl){s.loopStart=sl[0];s.loopEnd=sl[1]}s.playbackRate.value=rate;
+  if(!n||!this.bufs[n]||a.state!=='running'||t<(this.free||0))return;const s=a.createBufferSource(),g=a.createGain(),m=this.merk[n]||0;delete this.merk[n];s.buffer=this.bufs[n];s.loop=ab===undefined;const sl=s.buffer.schleife;if(sl){s.loopStart=sl[0];s.loopEnd=sl[1]}s.playbackRate.value=rate;
   if(this.weich){g.gain.value=0;g.gain.setTargetAtTime(1,t,n==='pause'?.45:.3);this.weich=false}
   s.connect(g).connect(this.mu);s.start(ab<0?t-ab:0,m||(ab>.6?ab:0));this.cur={n,s,g,r:rate,t,p:m||(ab>.6?ab:0)}},
  render:lied})})();
