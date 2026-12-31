@@ -138,7 +138,7 @@
 </div>
 <script src="noten.js?v=15"></script><script src="effekte.js?v=4"></script><script src="symbole.js?v=11"></script><script src="lieder/liste.js?v=9"></script><script src="sfx/liste.js?v=6"></script><script src="klang.js?v=14"></script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js';
+import * as THREE from './lib/three.module.min.js?v=160';
 import{Stoffe,ART}from'./stoffe.js?v=6';
 import{DATEN,HELDEN}from'./helden.js?v=4';
 import Figuren from'./figuren.js?v=6';
@@ -1458,7 +1458,7 @@ function fondue(dt){const r=race,k=r.me,t=raceT(),o=r.fo||(r.fo={p:V(),s:0,lp:0,
 const PRE='rueebli-rally-v1-';
 const q=new URLSearchParams(location.search);
 function peerOpts(){const s=q.get('server');if(!s)return{};const[h,p]=s.split(':');return{host:h,port:+p||443,path:'/',secure:(+p||443)===443}} // eigener Server: ?server=meinedomain.ch
-const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>no(Error('PeerJS konnte nicht geladen werden.'));document.head.append(s)});
+const loadPeer=()=>window.Peer?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/peerjs.min.js?v=154';s.onload=ok;s.onerror=()=>no(Error('PeerJS konnte nicht geladen werden.'));document.head.append(s)});
 const myInfo=()=>({name:(store.get('name','')||myChar().n).slice(0,14),ch:myChar(),watch:!!net.watch});
 const cleanInfo=(i,id)=>({id,name:String(i?.name||'Gast').slice(0,14),ch:cleanChar(i?.ch),watch:!!i?.watch,pts:0});
 function netStop(){ladeNr++;net.cfg=null;net.nr=0;const p=net.peer,r=net.relay;Object.assign(net,{tok:null,role:null,peer:null,relay:null,conns:null,host:null,fast:null,off:0});clearInterval(net.iv);try{r?.stop()}catch{}try{p?.destroy()}catch{}}
