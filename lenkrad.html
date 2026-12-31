@@ -22,6 +22,8 @@ button.an{transform:translateY(3px) scale(.97);filter:brightness(.82);box-shadow
 #pl{position:absolute;left:50%;top:32%;transform:translate(-50%,-50%);width:56px;height:56px;display:grid;place-content:center;border-radius:50%;border:4px solid #fff;font:italic 800 24px/1 Kanit,sans-serif;pointer-events:none}
 #it{isolation:isolate}#it::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:50%;background:#ffc61a;transform:scale(0)}#it.laedt::before{transform:scale(1);transition:transform 1s linear}#it.leer{opacity:.55}#it.haelt{background:linear-gradient(#ffb457,#ff7417);color:#fff}
 #r.blitz::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;box-shadow:inset 0 0 0 14px #ffc61a,inset 0 0 90px #ffe98a;animation:blitz .5s ease-out forwards}@keyframes blitz{to{opacity:0}}
+#r.auto #gas{display:none}#r.auto #it{left:auto;right:var(--s);bottom:16px;width:var(--g);height:var(--g);font-size:30px}#it.start{background:linear-gradient(#7fe08c,#2f9e47)!important;color:#fff;opacity:1!important}
+#au{left:50%;bottom:14px;width:126px;height:58px;margin-left:-63px;border-radius:16px;border-width:3px;font-size:18px;text-align:center}#au small{display:block;font-size:12px;margin-bottom:4px}
 #rad{position:absolute;left:50%;top:6%;height:52%;aspect-ratio:1;transform:translateX(-50%);pointer-events:none}#rad svg{width:100%;height:100%;display:block}
 #st{position:absolute;left:32%;right:32%;top:60%;text-align:center;font-size:14px;pointer-events:none}
 #vor{position:absolute;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:16px 8%;background:linear-gradient(#2b72f6,#0e3f9e)}
@@ -30,10 +32,10 @@ button.an{transform:translateY(3px) scale(.97);filter:brightness(.82);box-shadow
 <div id="rad"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="#1b2331" stroke-width="11"/><path d="M50 50H12M50 50h38M50 50v38" stroke="#1b2331" stroke-width="9"/><circle cx="50" cy="50" r="13" fill="#fff"/><path d="M50 3v11" stroke="#ffd426" stroke-width="9"/></svg></div>
 <div id="pl" hidden></div>
 <div id="renn" hidden><button id="um">Umschauen</button><button id="pa">Pause</button><button id="dr">Drift</button><button id="it">Item</button><button id="br">Bremse</button><button id="gas">Gas</button></div>
-<div id="menu"><button id="sz" aria-label="Vorherige Seite">‹</button><button id="sv" aria-label="Nächste Seite">›</button><button id="qr">QR Code</button><button id="we">Mehr</button><button class="pf" id="ho" aria-label="Hoch">▲</button><button class="pf" id="li" aria-label="Links">◀</button><button class="pf" id="re" aria-label="Rechts">▶</button><button class="pf" id="ru" aria-label="Runter">▼</button><button id="zu">Zurück</button><button id="ok">OK</button></div>
+<div id="menu"><button id="sz" aria-label="Vorherige Seite">‹</button><button id="sv" aria-label="Nächste Seite">›</button><button id="qr">QR Code</button><button id="we">Mehr</button><button class="pf" id="ho" aria-label="Hoch">▲</button><button class="pf" id="li" aria-label="Links">◀</button><button class="pf" id="re" aria-label="Rechts">▶</button><button class="pf" id="ru" aria-label="Runter">▼</button><button id="au"></button><button id="zu">Zurück</button><button id="ok">OK</button></div>
 <div id="st"></div>
 <label id="tick" hidden><input type="checkbox" switch></label>
-<div id="vor"><h1>Dein Handy ist das Lenkrad</h1><p>Halte es quer mit beiden Händen und drehe es wie ein Lenkrad. Schütteln beim Absprung macht einen Stunt, im Gleiter kippst du nach vorne oder hinten. Fragt das Handy nach Bewegung, tippe auf Erlauben.</p><button id="los">Los</button></div>
+<div id="vor"><h1>Dein Handy ist das Lenkrad</h1><p>Halte es quer und drehe es wie ein Lenkrad. In der Automatik gibt das Kart selber Gas, für den Startboost drückst du bei der 2 auf «Start». Schütteln beim Absprung macht einen Stunt, im Gleiter kippst du nach vorne oder hinten. Fragt das Handy nach Bewegung, tippe auf Erlauben.</p><button id="los">Los</button></div>
 </div>
 <script src="netz.js"></script>
 <script>
@@ -57,26 +59,29 @@ function passe(){const W=innerWidth,H=innerHeight,hoch=H>W,w=Math.max(W,H),h=Mat
 addEventListener('resize',passe);passe();
 
 /* ---------- Knöpfe ---------- */
-const BIT={ok:0,zu:1,br:0,gas:1,um:3,it:4,dr:5,pa:9,ho:12,ru:13,li:14,re:15,sz:4,sv:5,we:3,stunt:16,qr:20},fest={},bis={};let yItem=0,yBis=0;
-const bits=()=>{const j=performance.now();let b=0;for(const k in BIT)if(fest[k]||bis[k]>j)b|=1<<BIT[k];return b};
+const BIT={ok:0,zu:1,br:0,gas:1,um:3,it:4,dr:5,pa:9,ho:12,ru:13,li:14,re:15,sz:4,sv:5,we:3,stunt:16,roh:18,qr:20,au:21},fest={},bis={};let yItem=0,yBis=0;
+const bits=()=>{const j=performance.now();let b=0;for(const k in BIT)if(fest[k]||bis[k]>j)b|=1<<BIT[k];return auto?b|1<<17:b};
 /* Item: antippen setzt es ein, wischen wirft nach vorne oder hinten. Eine Sekunde halten hängt es hinten ans Kart.
    Es bleibt dort auch ohne Finger, der nächste Tipp wirft es. ware kommt vom Spiel, haelt: 1 bestellt, 2 vom Spiel bestätigt */
+let auto=true,start=0;try{auto=localStorage.rr_auto!=='0'}catch{}
+function modus(){$('r').classList.toggle('auto',auto);$('au').innerHTML='<small>Modus wechseln</small>'+(auto?'Automatik':'Manuell')}modus();
 let ware=0,haelt=0,haeltT=0,ton=null;
 /* Zeichen, dass es hängt. Android vibriert. Safari auf dem iPhone kann das nicht, dort bleiben Rahmen und Klick. Ältere iOS geben beim Umschalten eines Schalters einen kurzen Tick */
 function zeichen(){navigator.vibrate?.(60);if(!navigator.vibrate)$('tick').click();const r=$('r');r.classList.remove('blitz');void r.offsetWidth;r.classList.add('blitz');
  try{const j=ton.currentTime,o=ton.createOscillator(),g=ton.createGain();o.frequency.setValueAtTime(520,j);o.frequency.setValueAtTime(880,j+.06);g.gain.setValueAtTime(.25,j);g.gain.exponentialRampToValueAtTime(.001,j+.16);o.connect(g).connect(ton.destination);o.start(j);o.stop(j+.17)}catch{}}
-function itemBild(){const b=$('it');b.classList.toggle('haelt',haelt===2);b.classList.toggle('leer',!ware);b.textContent=haelt===2?'Werfen':'Item'}
+function itemBild(){const b=$('it');b.classList.toggle('haelt',haelt===2);b.classList.toggle('leer',!ware);b.classList.toggle('start',auto&&!!start);b.textContent=auto&&start?'Start':haelt===2?'Werfen':'Item'}
 function neueWare(w){ware=w;if(w===3&&haelt===1){haelt=2;zeichen()}else if(haelt===2&&w!==3||haelt===1&&performance.now()-haeltT>1500){haelt=0;fest.it=false}itemBild()}
 const zieh=(e,p)=>{const x=e.clientX-p[0],y=e.clientY-p[1];return dreh===90?-x:dreh===-90?x:y}; // plus heisst nach unten gewischt
 for(const k in BIT){const b=$(k);if(!b)continue;let p=null,t=0,war=false;
  b.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
  b.onpointerdown=e=>{p=[e.clientX,e.clientY];try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('an');
-  if(k==='it'){yItem=0;war=haelt===2;if(war)return;const h=ware===2;b.classList.toggle('laedt',h);t=setTimeout(()=>{t=0;b.classList.remove('laedt');if(!p)return;fest.it=true;if(h){haelt=1;haeltT=performance.now()}sende()},h?1000:170);return} // kurz warten: Antippen, Halten oder Wischen?
+  if(k==='au'){auto=!auto;try{localStorage.rr_auto=auto?'1':'0'}catch{}modus();itemBild();sende();return}
+  if(k==='it'){fest.roh=true;bis.roh=performance.now()+120;sende();yItem=0;war=haelt===2;if(war)return;const h=ware===2;b.classList.toggle('laedt',h);t=setTimeout(()=>{t=0;b.classList.remove('laedt');if(!p)return;fest.it=true;if(h){haelt=1;haeltT=performance.now()}sende()},h?1000:170);return} // kurz warten: Antippen, Halten oder Wischen?
   if(k==='qr'){try{conn?.send({m:'qr'})}catch{}return}
   fest[k]=true;bis[k]=performance.now()+120;sende()};
  b.onpointermove=e=>{if(!p)return;const d=zieh(e,p);
   if(k==='it'&&Math.abs(d)>26){yItem=Math.sign(d);yBis=0;if(t){clearTimeout(t);t=0;b.classList.remove('laedt');fest.it=true;sende()}}else if(k==='it'&&fest.it)yItem=0};
- b.onpointerup=b.onpointercancel=e=>{if(!p)return;p=null;b.classList.remove('an','laedt');if(k==='it'){if(haelt&&(!war||e.type==='pointercancel')){yItem=0;return}if(haelt){haelt=0;itemBild()}if(t){clearTimeout(t);t=0}bis.it=performance.now()+(fest.it?60:120);yBis=performance.now()+350}fest[k]=false;sende()}}
+ b.onpointerup=b.onpointercancel=e=>{if(!p)return;p=null;b.classList.remove('an','laedt');if(k==='it'){fest.roh=false;if(haelt&&(!war||e.type==='pointercancel')){yItem=0;return}if(haelt){haelt=0;itemBild()}if(t){clearTimeout(t);t=0}bis.it=performance.now()+(fest.it?60:120);yBis=performance.now()+350}fest[k]=false;sende()}}
 
 /* ---------- Verbindung ---------- */
 const ich=(()=>{const n=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>(x%36).toString(36)).join('');try{return sessionStorage.rr_ich||=n()}catch{return n()}})(); // bleibt beim Neuladen gleich, so behält man im Splitscreen seinen Platz
@@ -85,7 +90,7 @@ const sende=()=>{if(!conn?.open||!gestartet)return;const j=performance.now(),m={
  const c=schnell?.open?schnell:conn;if(c.dataChannel?.bufferedAmount>20000)return;try{c.send(m)}catch{}};
 setInterval(sende,25);
 function zustand(z){const r=z==='r';if($('renn').hidden===r){for(const k in fest)if(k!=='it'||!haelt)fest[k]=false;$('renn').hidden=!r;$('menu').hidden=r}}
-function rein(m){if(!m)return;gesehen=performance.now();if(m.m==='z'){zustand(m.z);neueWare(m.w|0);$('qr').textContent=m.q?'Schliessen':'QR Code';const p=$('pl');p.hidden=!m.p;p.textContent=m.p||'';p.style.background=/^#[0-9a-f]{6}$/.test(m.f)?m.f:''}if(m.m==='v')navigator.vibrate?.(klemm(m.ms|0,10,300));if(m.m==='weg'){schluss=true;zuEnde();st('Getrennt. Scanne den QR Code nochmals.')}}
+function rein(m){if(!m)return;gesehen=performance.now();if(m.m==='z'){zustand(m.z);start=m.s|0;neueWare(m.w|0);$('qr').textContent=m.q?'Schliessen':'QR Code';const p=$('pl');p.hidden=!m.p;p.textContent=m.p||'';p.style.background=/^#[0-9a-f]{6}$/.test(m.f)?m.f:''}if(m.m==='v')navigator.vibrate?.(klemm(m.ms|0,10,300));if(m.m==='weg'){schluss=true;zuEnde();st('Getrennt. Scanne den QR Code nochmals.')}}
 function zuEnde(){conn=schnell=null;const p=peer,u=umweg;peer=umweg=null;try{p?.destroy()}catch{}try{u?.stop()}catch{}}
 function steht(c,f){conn=c;schnell=f;gesehen=performance.now();st(gestartet?'Verbunden':'');if(gestartet)c.send({m:'hi',i:ich})}
 function verbinde(){if(schluss)return;zuEnde();const v=++versuch,gilt=()=>v===versuch&&!conn&&!schluss;gesehen=performance.now();st('Verbinde …');
